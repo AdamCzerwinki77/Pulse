@@ -62,13 +62,13 @@ Sprawdzenia dotyczą przygotowania repozytorium. Nie wykonywano pełnego scenari
 - Gotowe: implementacja, 35 testów, próba 2.18 → 2.19 → 2.20 → 2.19 na danych syntetycznych w Linuksie, 318 punktów przerwania bez utraty danych. Trzy usterki z niezależnej recenzji (ręcznie przeniesione bazy) poprawione, poprawki sprawdził koordynator.
 - Windows: UPDATE.cmd na kopii instalacji użytkownika z 2.19 do 2.20, bazy przeniesione do data, oznaczenia Read, zakładki i sprawy widoczne, 30/30 źródeł. Oryginał bez zmian.
 - Użytkownik zgodził się na publikację 30.12.2026.
-- Pozostało: próba Update now i powrotu na Windows.
+- Wydanie v2.20 opublikowane 30.12.2026, SHA-256 zgodny z paczką po testach na Windows w GitHub Actions. Update now z 2.19 do 2.20 zadziałał na instalacji użytkownika.
+- Pozostało: próba powrotu (UPDATE.cmd --rollback) na Windows i budowa kontenera.
 
 ### P-009 · odbiór na Windows i publikacja 2.19
 
 - Zależy od zgody użytkownika na wysłanie kodu oraz decyzji, czy repozytorium ma być publiczne.
-- Niewykonane testy: START.cmd --check, UPDATE.cmd i przejęcie procesu na Windows, pobranie z prawdziwego GitHub Releases, budowa kontenera.
-- Kolejność: wysłanie kodu, wynik CI na Windows, próba UPDATE.cmd na kopii instalacji, publikacja wydania v2.19, próba przycisku Updates przy następnym wydaniu.
+- Zamknięte 30.12.2026. Osobnego wydania v2.19 nie ma, zmiany weszły do v2.20. Testy na Windows wykonano w P-010.
 
 ## Szablon zadania
 
