@@ -3,9 +3,10 @@ rules in index.html so that alerts work while no browser tab is open."""
 import datetime as dt
 import json
 import re
-from pathlib import Path
 
-CATALOG = json.loads((Path(__file__).with_name('catalog.json')).read_text(encoding='utf-8'))
+import inventory
+
+CATALOG = inventory.current()
 NOT_WORD = r'[^\W_]'  # letters and digits, like [\p{L}\p{N}] in JavaScript
 
 

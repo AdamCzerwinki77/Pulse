@@ -1,20 +1,34 @@
 """Local in-place Windows update. Only package files listed at build time are replaced."""
+import argparse
 import hashlib
+import importlib.util
+import re
 import json
 import os
 from pathlib import Path
+import secrets
 import shutil
 import socket
 import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 from contextlib import closing, contextmanager
 
 SOURCE = Path(__file__).resolve().parent
-FILES = {'START.cmd': '9ad66286c0df40f1dabf994fbea9385a558d1360fc1c8eb9739d574097d90724', 'README.md': 'cf643319270f9bb03701444a15658cb8d2a238b922c8ac9286b67de7074bd736', 'README.html': '826e89c2a93ba66dcecfdc5b73bcf0fc2078e65dc21fe70976bbcc3da051c7e2', 'pulse.py': '43f3163ba23080123a61b61e49b37544b2e40ae5760df24a6d4baaf38c459d2b', 'workflow.py': '7a369af0cea8b66b11c5094ef017d344a4d963cd51e7c1bd603aa19b51dad17d', 'teams_preview.py': 'c1af41ce893a86a49ab065ca949cec07e392a8c6b8ed6c6e4f08d7be445d4900', 'lead.py': '21dec3355aa7ccb07cbcbe057e1679cb48b2ca77f6c76119bba2e2e65cd43a15', 'matcher.py': '4b9d626bed413b30d1a8cc8ae9b9123fc68c354a4c8e20f89c02cd8efd1c6bea', 'state.py': '97391d4a99fb0d94ca6522723b2badb74fa1d2ef11fa9e710180f4ef10b6cfdb', 'notify.py': 'df90b4cd11497bb08ba16d4221afa2976743d5abb6aa4f293d5862a256d62fb0', 'outlook_draft.py': '3b5f709f335ca35ca941a4d843d054520c619768695e033931a8b02c6102489d', 'vendors.py': '1a3ae9f04097d3931965e1b3400cf38754c98c13c401c95c32aa083d93801998', 'cvenow.py': '086dd0fdf381f1ab26f52cd5cdd3003b0a7c6b91e55bdb991e005ecaf32b3396', 'banner.py': '82791c93095c4e3b4ed0c1f63dddd256eba48b1fc50048bbe96c571b01229c25', 'exploits.py': 'c4db97664f3c3ead32ab6329c7843bae8e3a887ae793167cc112deb069a6d279', 'catalog.json': 'db1cae565ed34212590a6f65d71e8f952177720a03c5ce0328cc50811fb12af8', 'advisories.json': '7a3f2468e43ced73f2d40facf74edf8a33ebcb69e38f207a2c3b1728683e851f', 'index.html': '4c292ab2841e69ffebb09aafc74bc3dec08000a788f295f46b01a6d10b18460c', 'accounts.py': 'b304d5cb34d75b2b2f6203a009a7cae42452d5f56caf16d291a820c4ba35e08c', 'Accounts.cmd': '0c5d449db15ddc07dff95293e50fb4963a2d4d175826b150e3fa77e5c8783e96', 'login.html': '9d2226b3ff04f074b88409d439b0ad7fea85468cb5222d240c6f3fc8984ecc61', 'pulse-chime.wav': 'e1612d582343ad75fcddfa4455508326b45b7b602320280930dde7f99c47d0a7', 'defender.py': '1347ef2d84071d4d5d7142ab529c05a3ce468b13319d9bb3ffe28d461a1d332e'}
-OLD_START = ['9ad66286c0df40f1dabf994fbea9385a558d1360fc1c8eb9739d574097d90724']
-OLD_SERVER = ['43f3163ba23080123a61b61e49b37544b2e40ae5760df24a6d4baaf38c459d2b']
+REQUIRED_FILES = frozenset({
+    'START.cmd', 'Accounts.cmd', 'UPDATE.cmd', 'README.md', 'README.html',
+    'pulse.py', 'workflow.py', 'teams_preview.py', 'lead.py', 'matcher.py',
+    'state.py', 'notify.py', 'outlook_draft.py', 'vendors.py', 'cvenow.py',
+    'banner.py', 'exploits.py', 'catalog.example.json', 'advisories.json',
+    'index.html', 'accounts.py', 'login.html', 'pulse-chime.wav', 'defender.py',
+    'updater.py', 'github_updates.py', 'inventory.py', 'update_service.py',
+})
+OLD_START = ['3d7e80067c4c4f38844b4f7dd42e00ee3d2718fc960812e561cddc4cdeacaae6', '5c2a1df72b6bcdaa20ca3282e37c763d5de136377fd2393aa106f58595407103', 'b9800fb582ff26c484778da0811423a7b3e4b5e12f1be9daeb2c05eab5ba09c1', 'e1c52decff2391497c60187c05ecd26ea1f99235c66e96207f71a6f97956e4f9']
+OLD_SERVER = ['31ee190b85de50ca24f5ddfbaaded21cca0dfd8d234f383fb6944208ce2a9463', '6bdc34fc2ad124b7b860a39d17e8956f9370ce0f5033556cba645497564248df', '98230795112db6145e901733521226907601408f32bc8d9e9a111635c249285a', 'fc42b7260ed50fd9c9ee39c97b1e63500c3ad6dcc2453dc7a06b14a2107a64b6']
+
+handed_over = False  # True once the running PULSE has exited in favour of this process
 
 
 def digest(path):
@@ -47,15 +61,32 @@ def choose():
     return Path(name).resolve()
 
 
-@contextmanager
-def offline():
-    with socket.socket() as sock:
-        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
-            sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+def reserve(port):
+    """Bind the port, or return None when a server holds it. Closed connections do not count."""
+    # Windows: exclusive use can fail while old connections expire, a plain bind does not.
+    # Elsewhere SO_REUSEADDR skips those connections and still refuses a second listener.
+    options = ([socket.SO_EXCLUSIVEADDRUSE, None] if hasattr(socket, 'SO_EXCLUSIVEADDRUSE') else [socket.SO_REUSEADDR])
+    for option in options:
+        sock = socket.socket()
         try:
-            sock.bind(('127.0.0.1', 8765))
+            if option is not None:
+                sock.setsockopt(socket.SOL_SOCKET, option, 1)
+            sock.bind(('127.0.0.1', port))
+            return sock
         except OSError:
-            raise RuntimeError('Port 8765 jest zajęty. Zamknij konsolę PULSE i ponownie uruchom UPDATE.cmd.') from None
+            sock.close()
+    return None
+
+
+@contextmanager
+def offline(port=8765):
+    # After a handover the closing server may need a moment.
+    deadline = time.monotonic() + (15 if handed_over else 0)
+    while not (sock := reserve(port)):
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f'Port {port} jest zajęty. Zamknij konsolę PULSE i ponownie uruchom UPDATE.cmd.')
+        time.sleep(.25)
+    with sock:
         yield
 
 
@@ -94,69 +125,297 @@ def snapshot(target, backup):
     return [p.relative_to(target) for p in [files[1], *profiles]]
 
 
-def install(target):
-    target = target.resolve()
-    if not installed(target) or target == SOURCE or target.is_relative_to(SOURCE) or SOURCE.is_relative_to(target):
-        raise RuntimeError('Wymagany osobny folder starej instalacji z bazami. Rozpakuj ZIP obok starej instalacji.')
-    if os.environ.get('PULSE_DATA') or str(target).startswith('\\\\'):
-        raise RuntimeError('Aktualizator obsługuje lokalne instalacje Windows z bazami w folderze programu.')
-    if digest(target / 'pulse.py') not in OLD_SERVER or digest(target / 'catalog.json') != FILES['catalog.json']:
-        raise RuntimeError('Wymagana zgodna instalacja PULSE Sample z niezmienionym katalogiem.')
-    custom = digest(target / 'START.cmd') not in OLD_START
-    files = [name for name in FILES if not (custom and name == 'START.cmd')]
-    for name in files:
-        dest = target / name
-        if not (SOURCE / name).is_file() or digest(SOURCE / name) != FILES[name]:
+def validate_path(root, name):
+    path = root / name
+    if path.resolve() != path or path.is_symlink() or (path.exists() and not path.is_file()):
+        raise RuntimeError('Nieprawidłowa ścieżka: ' + str(name))
+    return path
+
+
+def manifest(root, exact=True):
+    # An installed release may list fewer files than the one that replaces it.
+    path = validate_path(root, 'release.json')
+    content = json.loads(path.read_bytes())
+    version, files = content['version'], content['files']
+    if not re.fullmatch(r'\d+\.\d+(?:\.\d+)?', version) or not (
+            set(files) == REQUIRED_FILES if exact else {'pulse.py', 'START.cmd'} <= set(files)):
+        raise RuntimeError('Nieprawidłowy manifest wydania.')
+    if not all(isinstance(h, str) and re.fullmatch('[a-f0-9]{64}', h) for h in files.values()):
+        raise RuntimeError('Nieprawidłowy skrót w manifeście.')
+    return version, {**files, 'release.json': digest(path)}
+
+
+def verify(root, files):
+    for name, checksum in files.items():
+        path = validate_path(root, name)
+        if not path.is_file() or digest(path) != checksum:
             raise RuntimeError('Niepełna lub zmieniona paczka: ' + name)
-        if dest.resolve() != dest or (dest.exists() and not dest.is_file()):
-            raise RuntimeError('Nieprawidłowa ścieżka: ' + name)
-    print('Aktualizuję:', target)
-    with offline():
-        backup = Path(tempfile.mkdtemp(prefix='PULSE-backup-2.18-', dir=target.parent))
-        print('Kopia lokalna:', backup)
-        profiles = snapshot(target, backup)
-        with tempfile.TemporaryDirectory(dir=target, prefix='.upgrade-') as tmp:
-            stage = Path(tmp)
-            for name in files:
-                old = target / name
-                if old.exists():
-                    (backup / name).parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(old, backup / name)
-                (stage / name).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(SOURCE / name, stage / name)
-            changed = []
-            try:
-                for name in files:
-                    dest = target / name
-                    dest.parent.mkdir(parents=True, exist_ok=True)
-                    (stage / name).replace(dest)
-                    changed.append(name)
-                    if digest(dest) != FILES[name]:
-                        raise RuntimeError('Błąd weryfikacji ' + name)
-                for rel in profiles:
-                    previous = state(backup / rel)
-                    if previous != state(target / rel):
-                        raise RuntimeError('Stan użytkownika zmienił się w czasie aktualizacji.')
-                    count = len(json.loads(previous.get(('history', 'read'), '{}')).get('$map', []))
-                    print('Zachowano ustawienia i oznaczenia Read:', count)
-            except BaseException:
-                for name in reversed(changed):
-                    if (backup / name).exists():
-                        shutil.copy2(backup / name, target / name)
-                    else:
-                        (target / name).unlink()
+
+
+def check_target(target):
+    if not installed(target) or str(target).startswith('\\\\') or os.environ.get('PULSE_DATA'):
+        raise RuntimeError('Wskaż lokalną instalację Windows z bazami w folderze programu.')
+    for name in ('pulse.py', 'START.cmd', 'pulse.sqlite', 'ui_state.sqlite', 'accounts.sqlite', 'catalog.json'):
+        validate_path(target, name)
+    for path in target.glob('config/*.json'):
+        validate_path(target, path.relative_to(target))
+    for path in target.glob('profiles/*/private.sqlite'):
+        validate_path(target, path.relative_to(target))
+
+
+def installed_version(target):
+    server = digest(target / 'pulse.py')
+    if server in OLD_SERVER:
+        if not (target / 'catalog.json').is_file():
+            raise RuntimeError('Brakuje katalogu w poprzedniej instalacji.')
+        return (2, 18), digest(target / 'START.cmd') not in OLD_START
+    if (target / 'release.json').is_file():
+        version, files = manifest(target, exact=False)
+        if server == files['pulse.py']:
+            return tuple(map(int, version.split('.'))), digest(target / 'START.cmd') != files['START.cmd']
+    raise RuntimeError('Nieznana lub zmodyfikowana wersja PULSE.')
+
+
+def backup_files(target, files):
+    backup = Path(tempfile.mkdtemp(prefix='PULSE-backup-', dir=target.parent))
+    print('Kopia lokalna:', backup, flush=True)
+    profiles = snapshot(target, backup)
+    for path in (target / 'catalog.json', *target.glob('config/*.json')):
+        if path.is_file():
+            dest = backup / path.relative_to(target)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, dest)
+    original = {}
+    for name in files:
+        path = validate_path(target, name)
+        original[name] = None
+        if path.exists():
+            shutil.copy2(path, backup / name)
+            original[name] = digest(backup / name)
+    metadata = dict(target=str(target), original=original, installed=files)
+    (backup / 'restore.json').write_text(json.dumps(metadata), encoding='utf8')
+    return backup, profiles, original
+
+
+def compare_state(target, backup, profiles):
+    for rel in profiles:
+        previous = state(backup / rel)
+        if previous != state(target / rel):
+            raise RuntimeError('Stan użytkownika zmienił się w czasie aktualizacji.')
+        count = len(json.loads(previous.get(('history', 'read'), '{}')).get('$map', []))
+        print('Zachowano ustawienia i oznaczenia Read:', count)
+
+
+def persist(action, *args):
+    """Retry a file operation for a while: antivirus scanners briefly lock new files on Windows."""
+    for attempt in range(20):
+        try:
+            return action(*args)
+        except PermissionError:
+            if attempt == 19:
                 raise
-    print('Zaktualizowano PULSE do 2.18.')
+            time.sleep(.25)
+
+
+def close_backup(backup):
+    """Stop offering this copy as the default rollback. All its files stay."""
+    persist(os.replace, backup / 'restore.json', backup / 'restore.done.json')
+
+
+def restore_files(target, backup, names, original):
+    """Put back as many files as possible, then report the ones that failed."""
+    failed = []
+    for name in names:
+        try:
+            if original[name] is None:
+                persist((target / name).unlink, True)
+            else:
+                persist(shutil.copy2, backup / name, target / name)
+        except OSError:
+            failed.append(name)
+    if failed:
+        raise RuntimeError(f'Nie przywrócono: {", ".join(failed)}. Zamknij programy używające folderu PULSE '
+                           f'i uruchom ponownie UPDATE.cmd z rozpakowanej paczki. Kopia: {backup}')
+
+
+def replace_program(target, source, files, migrate=False):
+    """Stage before replacing. Roll back program files only, never user data."""
+    backup, profiles, original = backup_files(target, files)
+    # Not tempfile: its private permissions would follow the files into the installation.
+    stage = target / ('.upgrade-' + secrets.token_hex(6))
+    changed = []
+    try:
+        stage.mkdir()
+        for name, checksum in files.items():
+            if checksum is not None:
+                shutil.copyfile(validate_path(source, name), stage / name)
+                verify(stage, {name: checksum})
+        if migrate:
+            # Always use the verified, staged helper. Legacy installations lack it.
+            spec = importlib.util.spec_from_file_location('pulse_inventory', stage / 'inventory.py')
+            helper = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(helper)
+            helper.migrate(target)
+        for name, checksum in files.items():
+            dest = validate_path(target, name)
+            changed.append(name)
+            if checksum is None:
+                persist(dest.unlink, True)
+            else:
+                persist((stage / name).replace, dest)
+        verify(target, {n: h for n, h in files.items() if h is not None})
+        compare_state(target, backup, profiles)
+    except BaseException:
+        restore_files(target, backup, changed, original)
+        close_backup(backup)
+        raise
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    return backup
+
+
+def install(target):
+    target = Path(target).resolve()
+    check_target(target)
+    if target.is_relative_to(SOURCE) or SOURCE.is_relative_to(target):
+        raise RuntimeError('Rozpakuj ZIP obok starej instalacji, do osobnego folderu.')
+    version, files = manifest(SOURCE)
+    verify(SOURCE, files)
+    with offline():
+        try:
+            old, custom = installed_version(target)
+        except RuntimeError:
+            # The power or the window went off in the middle of an update: finish undoing it first.
+            try:
+                backup = latest_backup(target)
+            except RuntimeError:
+                backup = None
+            if not backup:
+                raise
+            print('Wykryto przerwaną aktualizację. Przywracam poprzedni program z', backup)
+            restore(target, backup)
+            old, custom = installed_version(target)
+        if tuple(map(int, version.split('.'))) < old:
+            raise RuntimeError('Do cofnięcia wersji użyj --rollback.')
+        if custom:
+            del files['START.cmd']
+        replace_program(target, SOURCE, files, migrate=True)
+    print('Zaktualizowano PULSE do', version)
     return not custom
 
 
-def main():
+def restore(target, backup):
+    """Return to the program in `backup`, also from a half-finished update. The port must be reserved."""
+    meta = json.loads(validate_path(backup, 'restore.json').read_bytes())
+    original, current = meta['original'], meta['installed']
+    allowed = REQUIRED_FILES | {'release.json'}
+    if (meta['target'] != str(target) or set(original) != set(current)
+            or set(original) not in (allowed, allowed - {'START.cmd'})):
+        raise RuntimeError('Kopia nie pasuje do tej instalacji.')
+    # An interrupted update leaves a mix of both versions. Other edited files go to the new backup.
+    if digest(target / 'pulse.py') not in (current['pulse.py'], original['pulse.py']):
+        raise RuntimeError('Kopia nie pasuje do zainstalowanej wersji PULSE.')
+    verify(backup, {n: h for n, h in original.items() if h is not None})
+    if original.get('pulse.py') in OLD_SERVER and not (target / 'catalog.json').is_file():
+        raise RuntimeError('Brakuje pliku catalog.json, którego używa poprzednia wersja. Znajdziesz go w ' + str(backup))
+    if 'START.cmd' in original and digest(target / 'START.cmd') not in (current['START.cmd'], original['START.cmd']):
+        del original['START.cmd']
+        print('Zachowano własny START.cmd.')
+    saved = replace_program(target, backup, original)
+    close_backup(saved)
+    close_backup(backup)
+    return saved
+
+
+def rollback(target, backup):
+    """Restore a matching program snapshot, keeping current DBs and config intact."""
+    target, backup = Path(target).resolve(), Path(backup).resolve()
+    check_target(target)
+    if backup.parent != target.parent or not backup.name.startswith('PULSE-backup-'):
+        raise RuntimeError('Wskaż kopię obok instalacji.')
+    with offline():
+        return restore(target, backup)
+
+
+def latest_backup(target):
+    # Take the newest backup and let rollback() verify it. Skipping to an older one could mix versions.
+    found = [p.parent for p in target.parent.glob('PULSE-backup-*/restore.json')
+             if json.loads(p.read_bytes()).get('target') == str(target)]
+    if not found:
+        raise RuntimeError('Brak kopii tej instalacji.')
+    return max(found, key=lambda p: (p / 'restore.json').stat().st_mtime_ns)
+
+
+def wait_server(pid):
+    """Wait only. Never terminate a process or trust the PID to guarantee a free port."""
+    if pid <= 0 or sys.platform != 'win32':
+        raise RuntimeError('Oczekiwanie wymaga identyfikatora procesu PULSE na Windows.')
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    kernel.WaitForSingleObject.restype = wintypes.DWORD
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    handle = kernel.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+    if not handle:
+        error = ctypes.get_last_error()
+        if error == 87:  # Parent exited before we opened a handle.
+            return
+        raise ctypes.WinError(error)
+    try:
+        if kernel.WaitForSingleObject(handle, 60000) != 0:
+            raise RuntimeError('PULSE nadal działa. Nie zmieniono plików.')
+    finally:
+        kernel.CloseHandle(handle)
+
+
+def launch(target):
+    subprocess.Popen([os.environ['COMSPEC'], '/d', '/c', 'START.cmd'], cwd=target,
+                     creationflags=subprocess.CREATE_NEW_CONSOLE)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--target', type=Path)
+    group.add_argument('--rollback', type=Path, nargs='*', metavar='PATH',
+                       help='[TARGET BACKUP]; without paths restores the newest backup of this folder')
+    parser.add_argument('--wait-pid', type=int)
+    args = parser.parse_args(argv)
+    if args.rollback is not None:
+        if args.wait_pid is not None:
+            parser.error('--wait-pid wymaga --target')
+        paths = args.rollback
+        if not paths and installed(SOURCE):
+            paths = [SOURCE, latest_backup(SOURCE)]
+        if len(paths) != 2:
+            parser.error('--rollback wymaga ścieżki instalacji i kopii')
+        rollback(*paths)
+        print('Przywrócono program. Uruchom START.cmd w folderze instalacji.')
+        return
     if installed(SOURCE):
-        raise RuntimeError('Uruchom UPDATE.cmd z osobno rozpakowanej paczki, nie z folderu z danymi.')
-    target = choose()
-    if install(target):
-        subprocess.Popen([os.environ['COMSPEC'], '/d', '/c', 'START.cmd'], cwd=target,
-                         creationflags=subprocess.CREATE_NEW_CONSOLE)
+        raise RuntimeError('Uruchom UPDATE.cmd z osobno rozpakowanej paczki.')
+    if args.wait_pid is not None and not args.target:
+        parser.error('--wait-pid wymaga --target')
+    target = (args.target or choose()).resolve()
+    if args.wait_pid is not None:
+        check_target(target)
+        installed_version(target)
+        wait_server(args.wait_pid)
+        global handed_over
+        handed_over = True
+    try:
+        standard = install(target)
+    except Exception:
+        if args.wait_pid is not None:
+            # PULSE closed itself for this update, so bring the known version back.
+            # If something else took the port, START.cmd reports it.
+            launch(target)
+        raise
+    if standard or args.wait_pid is not None:
+        launch(target)
     else:
         print('Zachowano własny START.cmd. Uruchom go ręcznie w dotychczasowym folderze.')
         input('Enter, aby zakończyć...')
@@ -167,4 +426,11 @@ if __name__ == '__main__':
         main()
     except Exception as exc:
         print('Aktualizacja zatrzymana:', exc)
+        if handed_over:
+            # PULSE opened this console and it would vanish. Before the handover exit at once: PULSE watches for that.
+            input('Enter, aby zamknąć...')
         sys.exit(1)
+    finally:
+        # A download staged by PULSE. Python has already read this file, and the cwd is elsewhere.
+        if '--wait-pid' in sys.argv and SOURCE.parent.name.startswith('.upgrade-'):
+            shutil.rmtree(SOURCE.parent, ignore_errors=True)

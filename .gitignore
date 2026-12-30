@@ -37,3 +37,7 @@ build/
 .vscode/
 Thumbs.db
 .DS_Store
+config/
+catalog.json
+*.local.json
+*.local.env

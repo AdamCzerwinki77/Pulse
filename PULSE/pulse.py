@@ -3,6 +3,8 @@ import csv, gzip, hashlib, io, os, signal
 import workflow, subprocess, outlook_draft, teams_preview, vendors, lead, exploits, cvenow, state, notify, logging
 import accounts
 import defender
+import inventory
+import update_service
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from urllib.request import urlopen, Request
@@ -14,8 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parent
 PORT = 8765
-VERSION = '2.18'
-EDITION = 'sample'
+VERSION = '2.19'
 REV_FORMAT = '2'  # bump when the rev fingerprint changes; browsers carry read marks over
 URL = f'http://127.0.0.1:{PORT}'
 HOSTS = {f'127.0.0.1:{PORT}',f'localhost:{PORT}'}
@@ -58,7 +59,7 @@ NVD_KEY = os.environ.get('PULSE_NVD_API_KEY','').strip()
 VULNCHECK_TOKEN = os.environ.get('PULSE_VULNCHECK_TOKEN','').strip()
 CVENOW_KEY = os.environ.get('PULSE_CVENOW_KEY','').strip()
 SIGNALS = (cvenow.CVE_NOW,exploits.EXPLOIT_CODE,*([exploits.VULNCHECK] if VULNCHECK_TOKEN else []))
-ADVISORY_FEEDS = {k:v for k,v in json.loads((ROOT/'advisories.json').read_text(encoding='utf-8')).items()
+ADVISORY_FEEDS = {k:v for k,v in inventory.advisories().items()
                   if isinstance(v,dict) and str(v.get('url','')).startswith('https://')}
 VENDORS = ('Zimbra Security Advisories','MSRC','Palo Alto PSIRT','Fortinet PSIRT','Broadcom VMware',*ADVISORY_FEEDS)
 sources = [CVE_LIST,*VENDORS,'NVD','CISA KEV',*SIGNALS,*feeds,EPSS]
@@ -411,6 +412,14 @@ def snapshot(user=None):
             alerts=workflow.enrich(c,items)
         alerts['delivery']={'mode':'private'} if user else notify.status()
     return dict(revFormat=REV_FORMAT,alerts=alerts,epssDate=date[0] if date else '',items=list(items.values()),sources={s:status.get(s,[0,'']) for s in sources},busy=busy.locked())
+def hand_over():
+    # The updater already waits for this process. Send the reply, let a running refresh
+    # finish its writes, then exit. Every write is a SQLite transaction.
+    time.sleep(1)
+    log.info('Stopping for an update')
+    busy.acquire(timeout=30)
+    logging.shutdown()
+    os._exit(0)
 class Handler(BaseHTTPRequestHandler):
     def private_db(self):
         return accounts.user_db(self.user) if accounts.private(self.user) else db()
@@ -443,7 +452,7 @@ class Handler(BaseHTTPRequestHandler):
             with self.private_db() as c: content=json.dumps(notify.pending(c,after)).encode()
             mime='application/json'
         elif self.path=='/catalog.js':
-            content=b'window.PULSE_CATALOG='+(ROOT/'catalog.json').read_bytes()+b';'
+            content=b'window.PULSE_CATALOG='+json.dumps(workflow.matcher.CATALOG).encode()+b';'
             mime='text/javascript'
         elif self.path=='/version':
             content=(str(DB.stat().st_mtime_ns)+'-'+str(busy.locked())).encode()
@@ -476,7 +485,7 @@ class Handler(BaseHTTPRequestHandler):
         host=self.headers.get('Host')
         if host not in HOSTS or self.headers.get('Origin')!='http://'+host: return self.send_error(403)
         if not accounts.authorize(self):return
-        if self.path in ('/defender-preview','/lookup','/case','/alerts','/draft','/teams-preview','/teams-send','/versions','/state'):
+        if self.path in ('/updates','/defender-preview','/lookup','/case','/alerts','/draft','/teams-preview','/teams-send','/versions','/state'):
             if self.headers.get_content_type()!='application/json': return self.send_error(415)
             try:
                 length=int(self.headers.get('Content-Length',0))
@@ -486,6 +495,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(body,dict): raise ValueError()
                 if self.path=='/defender-preview':
                     result=defender.preview(body.get('files'))
+                elif self.path=='/updates':
+                    result=update_service.handle(body,self.user,VERSION,lambda: threading.Thread(target=hand_over,daemon=True).start())
                 elif self.path=='/lookup':
                     result=lookup_cve(body['id'])
                 elif self.path=='/state':

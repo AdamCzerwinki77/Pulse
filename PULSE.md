@@ -1,6 +1,6 @@
 # PULSE Security Desk — założenia i odbiór zmian
 
-**Punkt odniesienia: wydanie 2.18 dla Windows, Sample.** Ten dokument służy głównemu agentowi do oceny zmian. [AGENTS.md](AGENTS.md) określa zasady współpracy, [TASKS.md](TASKS.md) zawiera przydziały i dowody odbioru, a [README aplikacji](PULSE/README.md) opisuje obsługę i konfigurację.
+**Punkt odniesienia: wydanie 2.19 dla Windows.** Ten dokument służy głównemu agentowi do oceny zmian. [AGENTS.md](AGENTS.md) określa zasady współpracy, [TASKS.md](TASKS.md) zawiera przydziały i dowody odbioru, a [README aplikacji](PULSE/README.md) opisuje obsługę i konfigurację.
 
 ## 1. Po co powstał PULSE
 
@@ -19,6 +19,7 @@ Przykład kontrolny z historii projektu. Rekord UVdesk core-framework wspomina M
 | 2.15 | Lokalny import CSV z Defendera, grupa Defender Inventory, wersje i oszacowanie liczby urządzeń na podstawie ostatniego importu. |
 | 2.16 | Osobiste reguły alertów Breaking News według źródeł, kategorii, słów i wykluczeń. |
 | 2.17 | Mentioned only, niezależne ukrywanie wzmianek i wyciszanie ich alertów, pomijanie nieuzasadnionych oszacowań urządzeń. |
+| 2.19 | Katalog firmowy poza kodem, przykładowy katalog w paczce, aktualizacje z GitHub Releases w aplikacji i powrót do poprzedniej wersji. |
 | 2.18 | Exposure assessment, tabela wersji, etykiety obok CVE, menu Actions, uproszczone filtry, lokalne daty i aktualizator Windows zachowujący dane. |
 
 ## 3. Decyzje obowiązujące przy kolejnych zmianach
@@ -51,7 +52,7 @@ Podstawowe działanie pozostaje bezpłatne. Typowy cykl sprawdzania źródeł tr
 
 ### D4. Użytkownik kontroluje szum
 
-- Przykładowy katalog 2.18 obejmuje 20 produktów w grupach Desktop, Servers i Defender Inventory. Produkt może należeć do kilku grup. Przy zmianach sprawdź aliasy, CPE i oba mechanizmy dopasowań.
+- Grupy pochodzą z aktywnego katalogu. Przykładowy obejmuje 20 produktów w grupach Desktop, Servers i Defender Inventory. Nazw grup i produktów firmowych nie wpisuj do kodu ani dokumentacji. Produkt może należeć do kilku grup. Przy zmianach sprawdź aliasy, CPE i oba mechanizmy dopasowań.
 - Progi **My Threats** i **Windows banners** działają osobno. Wyjątek produktu ma pierwszeństwo. Auto dziedziczy ostatnio zmienioną regułę grupową dla danego kanału. Zachowuj kolejność grup. Próg CVSS jest włącznie i pomija rekordy bez oceny.
 - Domyślnie wzmianki są widoczne i wyciszone. Hide in My Threats i Mute alerts są niezależne. Przy mieszanym dopasowaniu nie zgub produktu wskazanego bezpośrednio.
 - **Breaking News** obejmuje także incydenty bez CVE. Wyróżniaj publikacje Sekuraka, CERT Polska i Niebezpiecznika. Filtry alertów obejmują wiadomości z ostatnich 48 godzin. Nie ograniczają pełnej listy. Kliknięcie alertu powinno otworzyć konkretny wpis albo całą sygnalizowaną grupę.
@@ -77,10 +78,10 @@ Panel szczegółów rozdziela ocenę ekspozycji, wersje i warunki ataku. Szkic O
 | Obszar | Pliki i zależności |
 |---|---|
 | Serwer i źródła | `pulse.py` uruchamia serwer, pobiera i scala rekordy, obsługuje m.in. `/health`, `/data` i akcje. `vendors.py`, `advisories.json`, `cvenow.py`, `exploits.py` dostarczają dane i sygnały. |
-| Widoki i reguły | `index.html` zawiera widoki, filtry, brief, statystyki i ocenę wersji. `catalog.json` zawiera grupy i aliasy. `matcher.py` odpowiada za reguły serwera. `defender.py` obsługuje import. |
+| Widoki i reguły | `index.html` zawiera widoki, filtry, brief, statystyki i ocenę wersji. `inventory.py` wybiera katalog, `catalog.example.json` jest przykładem. `matcher.py` odpowiada za reguły serwera. `defender.py` obsługuje import. |
 | Stan i proces obsługi | `state.py`, `accounts.py`, `login.html`, `workflow.py`, `lead.py` obsługują stan, konta, sprawy, historię EPSS, alerty i porównania czasu wykrycia. |
 | Kanały | `banner.py`, `notify.py`, `outlook_draft.py`, `teams_preview.py` odpowiadają za powiadomienia i przygotowanie komunikacji. |
-| Dystrybucja | `START.cmd` uruchamia, `Accounts.cmd` zarządza kontami, `UPDATE.cmd` wywołuje `updater.py`. Opcjonalne wdrożenie kontenerowe opisują `Dockerfile`, `compose.yaml` i README. |
+| Dystrybucja | `START.cmd` uruchamia, `Accounts.cmd` zarządza kontami, `UPDATE.cmd` wywołuje `updater.py`. `update_service.py` obsługuje `POST /updates`, `github_updates.py` pobiera i sprawdza wydanie. `tools/build_release.py` tworzy ZIP z `release.json`. Opcjonalne wdrożenie kontenerowe opisują `Dockerfile`, `compose.yaml` i README. |
 
 Domyślnie dane są w folderze programu. Sprawdź też `PULSE_DATA`. W `pulse.sqlite` mieszczą się dane źródłowe i m.in. sprawy właściciela, w `ui_state.sqlite` jego ustawienia i historia. `accounts.sqlite` zawiera dane kont. Dodatkowe konta korzystają z `profiles/<ID>/private.sqlite`. Nie pomijaj pliku kont przy przenoszeniu instalacji.
 
@@ -94,7 +95,7 @@ Zleć tylko obszary potrzebne do konkretnej zmiany. Analityk i recenzent pracuj�
 |---|---|---|
 | Interfejs | Jedyny autor całego `index.html`, ewentualnie `login.html` | Stany widoku i scenariusze dla przeglądarki |
 | Serwer i źródła | Jedyny autor `pulse.py`, uzgodnione moduły źródeł | Format rekordów, zachowanie API i przykłady błędów |
-| Dopasowania i inwentarz | `matcher.py`, `catalog.json`, `defender.py` | Te same przykłady produktów, progów i zakresów do testów Python i JS |
+| Dopasowania i inwentarz | `matcher.py`, `inventory.py`, `catalog.example.json`, `defender.py` | Te same przykłady produktów, progów i zakresów do testów Python i JS |
 | Konta i stan | `accounts.py`, `state.py`, `workflow.py`, `lead.py` | Zasady migracji, izolacji profili i zachowania historii |
 | Powiadomienia i szkice | `banner.py`, `notify.py`, `teams_preview.py`, `outlook_draft.py` | Przykładowe treści i wyniki z atrap wysyłki |
 | Wydanie | Uzgodnione skrypty CMD, aktualizator, pliki kontenera i README aplikacji | Wynik testu paczki i migracji po zakończeniu zmian w plikach objętych manifestem |
@@ -109,13 +110,13 @@ Pozostali wykonawcy zgłaszają wymagania autorom wspólnych plików. Jeśli dwi
 .\PULSE\START.cmd --check
 ```
 
-Oczekuj komunikatu `PULSE environment OK` oraz kodu wyjścia 0. Ta kontrola kończy się przed startem serwera. Nie potwierdza działania przeglądarki, alertów ani migracji. W wydaniu 2.18 nie ma gotowego zestawu testów K1–K7. Dla każdej wybranej próby zapisz procedurę lub dodaj test poza katalogiem wydania.
+Oczekuj komunikatu `PULSE environment OK` oraz kodu wyjścia 0. Ta kontrola kończy się przed startem serwera. Nie potwierdza działania przeglądarki, alertów ani migracji. Testy automatyczne w `tests/` obejmują katalog, aktualizator, API aktualizacji i panel wydania. Nie zastępują K1–K7. Dla każdej wybranej próby zapisz procedurę lub dodaj test poza katalogiem wydania.
 
 **Test pełnej aplikacji.** Użyj tymczasowej kopii bez prywatnych danych i osobnego profilu przeglądarki. Samo `PULSE_DATA` zmienia folder danych, lecz pozostawia port 8765. W kopii testowej wybierz wolny port lokalny i dostosuj do niego serwer oraz powiązane adresy testowe. Utrzymaj kontrole Host i Origin. Podstaw atrapy źródeł i wysyłki. Nie zmieniaj portu w wydaniu ani nie zatrzymuj działającej instalacji.
 
 **Test aktualizatora K7.** Użyj oddzielnych, niezmodyfikowanych kopii obsługiwanego wydania i nowej paczki. Dodaj syntetyczne bazy do starej instalacji. W procesie testowym usuń zmienną `PULSE_DATA`. Wywołaj `install(target)` z jawną ścieżką do kopii. W teście podstaw pod `offline()` kontrolę na osobnym porcie lokalnym, raz wolnym i raz zajętym przez proces testowy. Zachowaj oryginalny `pulse.py` i pliki manifestu, bo aktualizator sprawdza ich sumy. Nie uruchamiaj `main()` bez atrap wyboru folderu i uruchamiania procesu. Domyślnie może wybrać rzeczywistą instalację i otworzyć START.cmd na porcie 8765.
 
-Przypisz zadaniu decyzje D1–D6 i wybierz właściwe scenariusze. Dla każdej zmiany zapisz w TASKS.md wynik, środowisko i dowód. Oddziel sprawdzenie kodu od wykonanego testu. Zgłoszenie wykonawcy podlega ocenie koordynatora.
+Przypisz zadaniu decyzje D1–D7 i wybierz właściwe scenariusze. Dla każdej zmiany zapisz w TASKS.md wynik, środowisko i dowód. Oddziel sprawdzenie kodu od wykonanego testu. Zgłoszenie wykonawcy podlega ocenie koordynatora.
 
 | ID | Próba i oczekiwany wynik |
 |---|---|
@@ -127,10 +128,21 @@ Przypisz zadaniu decyzje D1–D6 i wybierz właściwe scenariusze. Dla każdej z
 | K6 · D6 | Na szerokim i wąskim ekranie sprawdź wyrównanie etykiet, długie nazwy, sześć wersji, stan Unknown, dostęp do Actions i Sources oraz daty. Obejrzyj szkice bez wysyłania. |
 | K7 · D5 | Rozpakuj ZIP do osobnego folderu. Sprawdź START.cmd --check, aktualizację zatrzymanej instalacji i zachowanie przy zajętym porcie, brakującym pliku i błędzie podmiany. Zweryfikuj kopię, integralność ZIP i brak danych prywatnych. |
 
-**Wydanie.** Przed wdrożeniem ustal folder danych i wykonaj spójne kopie SQLite. Zachowaj ścieżkę instalacji i autostart. Nie zatrzymuj nieznanego procesu. Po wdrożeniu porównaj stan z kopią bez przywracania starszych oznaczeń. Sprawdź wersję serwera i UI, README.md, README.html oraz manifest w updater.py. Po zmianie plików objętych manifestem przelicz ich sumy. Aktualizator Sample obsługuje tylko zgodną edycję z rozpoznanym plikiem serwera i niezmienionym katalogiem.
+**Wydanie.** Przed wdrożeniem ustal folder danych i wykonaj spójne kopie SQLite. Zachowaj ścieżkę instalacji i autostart. Nie zatrzymuj nieznanego procesu. Po wdrożeniu porównaj stan z kopią bez przywracania starszych oznaczeń. Sprawdź wersję serwera i UI, README.md i README.html. Sumy w release.json wylicza `tools/build_release.py`. Wersja 2.19 aktualizuje standardowe lokalne instalacje 2.15–2.18 ze znanym plikiem serwera.
 
 **Przykład podziału.** Dla nowej reguły alertów analityk opisuje przypadki graniczne. Koordynator ustala format ustawienia i wartość domyślną. Jeden wykonawca zmienia index.html, drugi matcher.py i workflow.py. Po połączeniu recenzent porównuje K2 i K4. Koordynator sprawdza dowody i zatwierdza wynik. Wpisy do dokumentów głównych pozostają po stronie koordynatora.
 
+### D7. Wspólny kod od 2.19
+
+Firmowy katalog i mapowania importu pozostają lokalne. Repozytorium dystrybucyjne i ZIP zawierają tylko przykład. Aktualizator zachowuje lokalne pliki, ustawienia kanałów, historię Read i profile. Przejście z 2.18 następuje przez UPDATE.cmd. Kolejne stabilne wydania są dostępne po potwierdzeniu w panelu właściciela na Windows. Kod pochodzi z zaufanego repozytorium GitHub Releases. Weryfikuj źródło, wersję, sumę zasobu i manifest. Publikację i wdrożenie odróżniaj od testu na kopii.
+
+- Kolejność katalogów to `config/catalog.local.json`, `catalog.json` ze starszej wersji, `catalog.example.json`. Błąd w pliku firmowym zatrzymuje start. Nie zastępuj go po cichu przykładem.
+- Przeglądarka przekazuje tylko wersję i skrót obejrzanego wydania. Adres i identyfikator zasobu zna wyłącznie serwer. Akcje są dostępne bez kont lub dla właściciela.
+- Pliki programu są zastępowane. Wszystko, co użytkownik ma edytować, trafia do `config/`. Wyjątkiem jest własny START.cmd.
+- Reguły rozróżniające nazwy produktów w matcher.py i index.html oraz kanały porównań Lead time pozostają w kodzie. Nie wskazują grup ani wyposażenia firmy.
+- Nowe wydanie może dodawać pliki programu. Nie usuwaj plików z REQUIRED_FILES, bo starszy klient odrzuci paczkę.
+- Od 2.19 prace prowadzimy w repozytorium bez historii firmowej. Dawne repozytorium lokalne z tagiem v2.18 zawiera katalog firmowy i nie może zostać wysłane.
+
 ## 6. Granice obecnego wydania
 
-Katalog, dane z importu i potwierdzona ekspozycja to różne informacje. Stała integracja z API Microsoft Defender i automatyczny pomiar pierwszego wykrycia w tym systemie były propozycjami. W 2.18 punktem odniesienia jest CSV. Nie zakładaj też dostępu do sesji X ani działającej subskrypcji profili z X. Nowe integracje i zmiany zasad prywatności wymagają osobnej decyzji użytkownika. Nie traktuj propozycji jako otwartych zadań.
+Katalog, dane z importu i potwierdzona ekspozycja to różne informacje. Stała integracja z API Microsoft Defender i automatyczny pomiar pierwszego wykrycia w tym systemie były propozycjami. W 2.19 punktem odniesienia jest CSV. Nie zakładaj też dostępu do sesji X ani działającej subskrypcji profili z X. Nowe integracje i zmiany zasad prywatności wymagają osobnej decyzji użytkownika. Nie traktuj propozycji jako otwartych zadań.

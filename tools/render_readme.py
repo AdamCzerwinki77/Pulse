@@ -45,7 +45,7 @@ for line in (root/'README.md').read_text(encoding='utf8').splitlines()+['']:
         out.append(f'<img alt="{html.escape(title)}" src="data:image/png;base64,{data}">')
     else:out.append('<p>'+inline(line)+'</p>')
 out.insert(1,'<nav>'+' '.join(nav)+'</nav>')
-page="""<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PULSE 2.7 · Security Desk</title>
+page="""<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PULSE · Security Desk</title>
 <style>
 pre{overflow:auto;padding:14px;background:#111b2b;border-radius:8px;line-height:1.55}
 *{box-sizing:border-box}body{margin:0;background:#0a101a;color:#c5d2e3;font:17px/1.6 "Segoe UI",sans-serif}main{max-width:1080px;padding:3vw max(18px,4vw) 80px;margin:auto}h1,h2,h3,strong,th{color:#f1f7ff}h1{font-size:clamp(28px,5vw,45px);letter-spacing:-.04em;border-top:4px solid #58e6bf;padding-top:20px}h2{font-size:26px;margin:2em 0 .55em;border-bottom:1px solid #2b3c55;padding-bottom:.25em}p,li{max-width:82ch}li{margin:.5em 0}a,code{color:#65e8c3}nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;margin-top:24px}img{border:1px solid #2b3c55;border-radius:10px;display:block;max-width:100%;margin:24px auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:10px;border:1px solid #30405a}th{background:#152234}tr td:first-child strong{color:#58e6bf}tr:nth-child(2) td:first-child strong,tr:nth-child(3) td:first-child strong{color:#ff879d}

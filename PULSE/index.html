@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090e16;color:#ebf1fa;font:14px/1.5 "Segoe UI",sans-serif;--muted:#96a6bc;--line:#253145;--mint:#58e6bf;color-scheme:dark}
 main,header{width:min(1420px,94%);margin:auto}header,.row,nav,.tools,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header{height:74px;border-bottom:1px solid var(--line)}header .byline{margin-left:9px;color:#929eae;font-weight:600;white-space:nowrap;text-transform:none}.brand{font-size:21px;font-weight:750;letter-spacing:3px;display:flex;align-items:center;gap:10px}
+header{height:74px;border-bottom:1px solid var(--line)}.brand{font-size:21px;font-weight:750;letter-spacing:3px;display:flex;align-items:center;gap:10px}
 svg{color:var(--mint)}small,.meta,footer{color:var(--muted);font-size:12px}.mono,.pill,.id,.count,.tag{font:12px Consolas,monospace}
 .push,#olderLabel[hidden]+#period{margin-left:auto}button,select,input{font:inherit;background:#111b2a;color:inherit;border:1px solid #303e52;border-radius:7px;padding:9px 14px;min-width:0}button,select,summary{cursor:pointer}button:hover,select:hover,input:focus{border-color:var(--mint)}button:disabled{opacity:.45;cursor:default}
 .primary{background:var(--mint);color:#08241e;font-weight:650}h1{font-size:30px;margin:0;letter-spacing:-.8px}h2{font-size:19px;margin:0 0 12px}.lead{margin:29px 0 23px}.mint,a,.id{color:var(--mint)}a{text-decoration:none}a:hover{text-decoration:underline}
@@ -109,7 +109,12 @@ dialog:has(#catalog){width:min(920px,96%)}
 .source.deviceRow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px 16px;overflow-wrap:anywhere}
 .source.deviceRow small{margin:0;padding:2px 6px;border:1px solid var(--line);border-radius:5px;white-space:nowrap}
 .mentionChoices{display:flex;gap:8px 20px;flex-wrap:wrap;margin:8px 0}
-/* PULSE 2.18 */
+/* PULSE 2.19 */
+#updates{font-size:13px;padding:6px 9px}
+#releaseNotice:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding:10px 14px;background:#10292e;border:1px solid #285652;border-radius:8px}
+#releaseNotice button{padding:6px 10px}
+#releaseDialog{width:min(510px,92vw);overflow-wrap:anywhere}
+#releaseNotes{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:34vh;font:inherit;line-height:1.55;background:#0b131e;padding:12px;border-radius:6px}
 .versionBox,.inventoryReview{overflow-wrap:anywhere;line-height:1.55;min-width:0}
 .versionBox section,.inventoryReview section{display:block;background:none;border:0;border-radius:0;padding:0;overflow:visible}
 .versionBox section+section,.inventoryReview section+section{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
@@ -144,8 +149,10 @@ button.fold,.extra button.fold{margin:6px 0 0;padding:4px 0;color:#9bcaff;border
 .versionBox .inventoryReview+section{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .extra .actionList{flex-basis:100%}
 </style>
-<header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 13V8L18 2L32 8V13M4 22Q7 30 18 34Q29 30 32 22M0 18H11L15 10L20 26L24 18H36"/></svg>PULSE</div><small>SECURITY DESK · 2.18 <span class="byline">Sample</span></small><button class="push" id="stats">Statistics</button><button id="alerts">Windows alerts</button><button id="health">Connecting…</button><button id="refresh">↻ Refresh</button><button id="logout" hidden></button></header><aside id="privateAlert" role="status" hidden></aside>
+<header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 13V8L18 2L32 8V13M4 22Q7 30 18 34Q29 30 32 22M0 18H11L15 10L20 26L24 18H36"/></svg>PULSE</div><small>SECURITY DESK · 2.19</small><button id="updates" title="GitHub Releases" hidden>Updates</button><button class="push" id="stats">Statistics</button><button id="alerts">Windows alerts</button><button id="health">Connecting…</button><button id="refresh">↻ Refresh</button><button id="logout" hidden></button></header><aside id="privateAlert" role="status" hidden></aside>
 <main>
+<aside id="releaseNotice" role="status" hidden><strong class="mint" id="releaseTitle"></strong><button class="push" id="releaseView">View changelog</button><button id="releaseLater">Later</button></aside>
+<dialog id="releaseDialog" aria-labelledby="releaseHeading"><button id="releaseClose" aria-label="Close" style="float:right">×</button><h2 id="releaseHeading">GitHub updates</h2><div id="releaseBody" aria-live="polite"></div></dialog>
 <div class="row lead"><div><h1>Threat overview</h1><div class="meta" id="stamp">Loading local intelligence…</div></div>
 <label class="push meta" id="olderLabel" title="Include newly published CVEs with an earlier ID year"><input type="checkbox" id="older"> Include older CVE IDs</label>
 <select id="period" aria-label="Publication period"><option value="auto" selected>Auto · Last 24 hours</option><option value="24">Last 24 hours</option><option value="72">Last 72 hours</option><option value="168">Last 7 days</option><option value="since">Since last visit</option></select>
@@ -238,7 +245,7 @@ function sendState(){
  if(!changes.length)return stateWrites
  const body=JSON.stringify({changes})
  stateWrites=stateWrites.then(()=>fetch('/state',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:body.length<60000}))
-  .then(r=>{if(!r.ok)throw new Error(r.status)}).catch(()=>{const n=document.getElementById('storage');if(n)n.textContent='Could not save to the PULSE server. Changes may be lost.'})
+  .then(r=>{if(!r.ok)throw new Error(r.status)}).catch(()=>{storageError=true;const n=document.getElementById('storage');if(n)n.textContent='Could not save to the PULSE server. Changes may be lost.'})
  return stateWrites
 }
 function queueState(kind,key,value){pendingState.set(kind+':'+key,{kind,key,value});clearTimeout(stateTimer);stateTimer=setTimeout(sendState,400)}
@@ -256,7 +263,7 @@ function included(x,scope){
  if(scope==='focus')return ['Direct','Possible','Mentioned only'].includes(x.matchType)
  return x.matchType===scope
 }
-let data={items:[],sources:{}},terms=JSON.parse(store.getItem('pulse.watch')||'["Microsoft","Google","Mozilla"]'),tab=1,page=0,rows=[],online=false
+let data={items:[],sources:{}},terms=JSON.parse(store.getItem('pulse.watch')||JSON.stringify([...vendorNames])),tab=1,page=0,rows=[],online=false
 const time=t=>{
  if(!t)return '—'
  const d=new Date(t)
@@ -270,7 +277,7 @@ function dates(x){
 }
 function score(x){return x.score>=9?'Critical':x.score>=7?'High':x.score>=4?'Medium':x.score>0?'Low':x.score===0?'None':'Unscored'}
 const inventories=window.PULSE_CATALOG.inventories
-for(const label of [...Object.keys(inventories),'Personal'])document.getElementById('group').add(new Option(label,label))
+for(const label of [...Object.keys(inventories),'Personal'])$('group').add(new Option(label,label))
 const aliases=window.PULSE_CATALOG.aliases
 const recorded={}
 Object.assign(recorded,JSON.parse(store.getItem('pulse.versions')||'{}'))
@@ -1682,10 +1689,109 @@ async function load(){
  timer=setTimeout(load,data.busy?3000:15000)
 }
 $('refresh').onclick=async()=>{try{await fetch('/refresh',{method:'POST'})}finally{setTimeout(load,450)}}
+// Only the local installation or account owner can initiate a release check.
+function setupUpdates(){
+ if(account&&!account.owner)return
+ const button=$('updates'),notice=$('releaseNotice'),dialog=$('releaseDialog'),body=$('releaseBody')
+ let release=null,checking=false,installing=false,later=''
+ button.hidden=false
+ function display(){
+  if(installing)return
+  const x=release||{}
+  const ready=x.available&&!x.error&&!checking
+  const info=x.configured?'':'<p>Set <code>PULSE_GITHUB_REPO</code> to <code>owner/name</code> or create <code>config/github.json</code> in the app folder with <code>{"repo":"owner/name"}</code>.</p>'
+  const auth='<p>For a private repository, run <code>gh auth login</code> on this computer or set <code>PULSE_GITHUB_TOKEN</code> with read access to repository contents. Restart PULSE after changing its environment. Keep tokens out of files and chat.</p>'
+  const content=checking?'<p>Checking GitHub Releases…</p>':
+   x.error?'<p class="warn">'+esc(x.error)+'</p>'+info+auth:
+   !x.configured?info+auth:ready?'<h3>Version '+esc(x.version)+' is available</h3><pre id="releaseNotes">'+esc(x.notes||'No release notes provided.')+'</pre>'+(x.manual?'<p class="warn">'+esc(x.manual)+'</p>':''):
+   '<p class="mint">PULSE is up to date.</p>'
+  body.innerHTML='<small>PULSE '+esc(x.current||'2.19')+(x.repo?' · '+esc(x.repo):'')+'</small>'+content+
+   '<div class="row">'+(ready?(x.manual?'':'<button class="primary" id="releaseInstall">Update now</button>')+'<button id="releaseDismiss">Later</button>':'')+
+   '<button id="releaseCheck" '+(checking?'disabled':'')+'>Check for updates</button></div>'
+  $('releaseCheck').onclick=()=>check('check')
+  if(ready){
+   $('releaseDismiss').onclick=dismiss
+   if(!x.manual)$('releaseInstall').onclick=()=>install(x)
+  }
+ }
+ function dismiss(){
+  later=release?.digest
+  notice.hidden=true
+  dialog.close()
+ }
+ function open(){
+  display()
+  if(!dialog.open)dialog.showModal()
+ }
+ async function check(action){
+  if(checking||installing||action==='status'&&dialog.open)return
+  checking=true
+  if(dialog.open)display()
+  try{
+   release=await post('/updates',{action})
+  }catch{release={error:'Cannot reach the local update service. Check the server and try again.'}}
+  checking=false
+  if(release.allowed===false){
+   button.hidden=notice.hidden=true
+   dialog.close()
+   return
+  }
+  const available=!!release.available&&!release.error
+  button.textContent=available?'↑ Update':release.error?'Updates · !':'Updates'
+  button.className=available?'mint':release.error?'warn':''
+  notice.hidden=!available||later===release.digest
+  $('releaseTitle').textContent=available?'PULSE '+release.version+' available':''
+  if(dialog.open)display()
+ }
+ async function install(x){
+  if(installing||checking||release!==x)return
+  if(!confirm('Install PULSE '+x.version+' from '+x.repo+'? Save work in other tabs first. The server will restart for all users.'))return
+  installing=true
+  $('releaseClose').disabled=true
+  body.textContent='Saving your settings and read history…'
+  do{await sendState()}while(pendingState.size&&!storageError)
+  let error=''
+  if(storageError||!historyDB)error='Update cancelled. Could not confirm saved settings and history. Check the local server and reload before retrying.'
+  else{
+   body.textContent='Downloading and verifying the release…'
+   try{
+    const result=await post('/updates',{action:'install',version:x.version,digest:x.digest})
+    if(!result.installing)error=result.error||'Installation could not start. Check for updates again.'
+   }catch{error='No response from the server. Check whether PULSE restarted before retrying.'}
+  }
+  if(!error){
+   clearTimeout(timer)
+   body.textContent='Installing PULSE '+x.version+'… This page will reload after restart.'
+   for(let i=0;i<60;i++){
+    await new Promise(resolve=>setTimeout(resolve,2000))
+    try{
+     const r=await nativeFetch('/health',{cache:'no-store',signal:AbortSignal.timeout(2000)})
+     if(r.ok&&(await r.text()).trim()==='PulseDesk '+x.version){location.reload();return}
+    }catch{}
+   }
+   error='Restart not confirmed. Check the updater window and reopen PULSE from its installation folder.'
+   timer=setTimeout(load,15000)
+  }
+  installing=false
+  $('releaseClose').disabled=false
+  notice.hidden=true
+  release={...x,error,available:false}
+  button.textContent='Updates · !'
+  button.className='warn'
+  display()
+ }
+ dialog.oncancel=e=>{if(installing)e.preventDefault()}
+ $('releaseClose').onclick=()=>dialog.close()
+ $('releaseView').onclick=button.onclick=open
+ $('releaseLater').onclick=dismiss
+ check('status')
+ setInterval(()=>{if(!button.hidden)check('status')},6*60*60*1000)
+}
 $('reading').value='Unread';preferredOrder()
 startHistory().then(()=>{
  const saved=store.getItem('pulse.period')
  if([...$('period').options].some(o=>o.value===saved))$('period').value=saved
  restoreThreatFilters()
+ setupUpdates()
  visitAlert();render();load()})
 </script></html>

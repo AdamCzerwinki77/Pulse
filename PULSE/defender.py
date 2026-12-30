@@ -6,14 +6,18 @@ import re
 import time
 from collections import defaultdict
 
-mapping=dict(line.split('|',1) for line in """7-zip|7-Zip
-chrome|Google Chrome
-edge_chromium-based|Microsoft Edge
-firefox|Firefox
-git|Git
-nodejs|Node.js
-windows_server_2019|Windows Server""".splitlines())
+import inventory
 
+# Defender names of the example catalog. config/defender.local.json adds the company ones.
+mapping = {
+    '7-zip': '7-Zip',
+    'chrome': 'Google Chrome',
+    'edge_chromium-based': 'Microsoft Edge',
+    'firefox': 'Firefox',
+    'git': 'Git',
+    'nodejs': 'Node.js',
+    'windows_server_2019': 'Windows Server',
+}
 VENDOR_PRODUCTS = {
     ('microsoft', 'defender_for_endpoint'): 'Microsoft Defender for Endpoint',
     ('microsoft', 'windows_11'): 'Windows 11',
@@ -21,14 +25,28 @@ VENDOR_PRODUCTS = {
     ('putty', 'putty'): 'PuTTY',
     ('libreoffice', 'libreoffice'): 'LibreOffice',
 }
+local = inventory.defender_maps()
+mapping.update(local['products'])
+VENDOR_PRODUCTS.update(local['vendors'])
 
 
 def product_name(vendor, name):
-    mapped = VENDOR_PRODUCTS.get((vendor, name))
+    # "product_-_details" is one product with a per-installation suffix.
+    mapped = VENDOR_PRODUCTS.get((vendor, name)) or VENDOR_PRODUCTS.get((vendor, name.partition('_-_')[0]))
     if mapped:
         return mapped
-    return mapping.get(name)
-
+    if vendor == 'google\\chrome' or (name == 'copilot' and vendor != 'microsoft'):
+        return None
+    label = name
+    for base in local['versioned']:  # the version is part of the name: product_1.2.3
+        if re.match(re.escape(base) + r'_\d', name):
+            label = base
+    for base in local['prefixes']:
+        if name.startswith(base + '_'):
+            label = base
+    if vendor == 'microsoft' and 'microsoft_365' in name and 'android' not in name:
+        label = 'microsoft_365'
+    return mapping.get(label)
 
 def parse(files):
     if not isinstance(files,list) or not 1 <= len(files) <= 2:

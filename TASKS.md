@@ -1,14 +1,74 @@
-# Zadania PULSE Sample
+# Zadania PULSE
 
-Pracę koordynuje jeden agent zgodnie z [AGENTS.md](AGENTS.md) i [PULSE.md](PULSE.md).
+Koordynator prowadzi rejestr według [AGENTS.md](AGENTS.md). Decyzje D1–D7 i scenariusze odbioru K1–K7 znajdują się w [PULSE.md](PULSE.md).
+
+## Zakończone · organizacja pracy nad 2.18
+
+| ID | Właściciel | Wynik odbioru |
+| --- | --- | --- |
+| P-001 | Koordynator | Ustalono cel i scenariusz na podstawie README 2.18. Wszystkie 35 plików w PULSE/ porównano bajt po bajcie z ZIP. |
+| P-002 | Analityk | Sprawdzono moduły i zależności. W PULSE.md opisano wspólną logikę dopasowań UI i alertów oraz podział odpowiedzialności. |
+| P-003 | Koordynator | Po przeglądzie zasad pracy przez recenzenta oraz jego analizie stanu i aktualizacji uwzględniono ochronę profili i manifest. Zgodne 29 z 29 sum FILES. START.cmd --check zwrócił PULSE environment OK. |
+
+Sprawdzenia dotyczą przygotowania repozytorium. Nie wykonywano pełnego scenariusza w przeglądarce ani aktualizacji instalacji.
+
+### P-004 · dokumentacja koordynatora
+
+- DOC-01 — koordynator, zapis wyłącznie PULSE.md i TASKS.md. Opisać historię 2.18, decyzje D1–D6, podział odpowiedzialności i K1–K7 na podstawie kodu i README.
+- DOC-02 — recenzent, tylko odczyt, po DOC-01. Sprawdzić opis wobec kodu, rejestru i AGENTS.md. Odbiór wymaga zgodnych odwołań, mapy wykonawców i weryfikowalnych kryteriów.
+- Odbiór — zaakceptowane przez koordynatora po recenzji statycznej. Uzgodniono identyfikatory, dodano tabelę wykonawców i doprecyzowano K1 i K2. Kontrola PowerShell potwierdziła poprawność lokalnych odnośników, obecność D1–D6 i K1–K7 oraz wskazanych modułów. Scenariusze są planem weryfikacji przyszłych zmian. W tym zadaniu nie uruchamiano aplikacji.
+
+### P-005 · gotowość do pracy z głównym czatem
+
+- Cel — sprawdzić, czy nowy koordynator potrafi wznowić zadania, rozdzielić zapis i bezpiecznie sprawdzić wydanie zgodnie z D5 i sekcją 5 PULSE.md.
+- P-005A — analityk z nowego kontekstu, tylko odczyt. Wskazał luki w przekazaniu pracy, porównywaniu plików bez HEAD oraz izolacji portu.
+- P-005B — koordynator po analizie, zapis w AGENTS.md, PULSE.md i TASKS.md. Uzupełnić instrukcje i zweryfikować stan wydania.
+- P-005C — recenzent po P-005B, tylko odczyt. Sprawdzić spójność instrukcji i możliwość przejęcia zadania bez historii rozmowy.
+- Odbiór — zaakceptowane po niezależnej recenzji. Rozdzielono test serwera i aktualizatora K7 z uwagi na sumy plików oraz automatyczne uruchamianie START.cmd. Na Windows potwierdzono poprawność odnośników, modułów, D1–D6, K1–K7 oraz 29/29 sum FILES. Na tymczasowej kopii START.cmd --check zwrócił PULSE environment OK i kod 0. Nie wykonywano testów funkcjonalnych ani wdrożenia. Podczas odbioru Git nie miał jeszcze pierwszego commitu.
+
+### P-006 · lokalna wersja bazowa 2.18
+
+- Koordynator · D5. Do pierwszego commitu wybrano 35 plików wydania i 5 plików organizacyjnych. Zweryfikowano 29 sum manifestu, pusty szablon konfiguracji i wykluczenia danych prywatnych.
+- Punkt odniesienia do kolejnych porównań to lokalny tag `v2.18`. Weryfikacja przez `git log -1 v2.18` oraz `git diff v2.18`. Nowe pliki sprawdzaj dodatkowo przez `git status --short`.
+
+## Zakończone · przygotowanie osobnego repozytorium
+
+### P-007 · przygotowanie do prywatnego GitHub
+
+- Cel D5 — przygotować repozytorium lokalnie, bez publikacji. Zachować punkt odniesienia v2.18.
+- P-007A — analityk, tylko odczyt. Wskazać dane prywatne w plikach i historii.
+- P-007B — koordynator, README.md w katalogu głównym, .gitignore i TASKS.md. Sprawdzić zawartość, reguły wykluczeń i wersję przeznaczoną do wysłania po ustaleniu zakresu.
+- P-007C — recenzent po P-007B, tylko odczyt. Zweryfikować granice publikacji i spójność plików. Kryterium odbioru obejmuje sprawdzenie historii, odnośników, manifestu i braku wysyłki.
+- Stan — lokalne przygotowanie sprawdzone. Recenzent potwierdził 7 lokalnych odnośników README, 29/29 sum manifestu i reguły wykluczeń. Nie skonfigurowano zdalnego repozytorium i niczego nie wysłano.
+- Decyzja użytkownika — wariant A. Odrębne repozytorium Sample bez wcześniejszej historii i prywatnego katalogu. Zachować aplikację lokalną i tag v2.18.
+- P-007D — analityk odczytał zależności katalogu. Koordynator przygotował oddzielny folder Pulse-GitHub, przykładowe grupy, filtrowanie, instrukcję i ochronę aktualizatora. P-007E — recenzent potwierdził 23 sumy i wskazał konflikt konfiguracji kontenerów. Rozdzielono projekt, obraz, kontener i wolumen Compose.
+- Odbiór — nowy commit 5e072aa na main w osobnym repozytorium. START.cmd --check, syntetyczny import CSV w Edge, trzy grupy, granice wersji, kontrola manifestu i odrzucenie innej edycji przed zapisem przeszły. Kontenera nie uruchamiano. Brak wysyłki do GitHub.
+
+## Zakończone · PULSE 2.19
+
+### P-008 · jeden kod i konfiguracja lokalna
+
+- D3–D7, K2–K7. Integracja: `inventory.py`, `defender.py`, `matcher.py`, `pulse.py`, `update_service.py`, `tools/build_release.py`, dokumentacja i CI.
+- P-008A–C — przejęte z poprzedniej sesji. Poprawiono odrzucanie wydań z nowymi plikami, rozpoznawanie wolnego portu po zamknięciu serwera i ponowne uruchomienie po błędzie.
+- P-008D — na kopii 2.18 z danymi syntetycznymi wykonano 2.18 → 2.19 z ZIP i 2.19 → próbne 2.20 z przeglądarki, z atrapą GitHuba i oczekiwania na proces Windows. Zachowano 300 z 300 produktów, reguły grup, Read i mapowanie Defendera.
+- P-008E — recenzent zgłosił osiem problemów z odzyskiwaniem, rollbackiem, własnymi kanałami RSS i Dockerem. Wszystkie poprawiono. Odzyskiwanie, rollback, kanały i dysk bez twardych dowiązań mają testy. Ponownej recenzji poprawek nie wykonano.
+- Dowód — 28 testów Python i `edge219.py` w Chromium na Linuksie.
 
 ## Otwarte zadania
 
-Brak otwartych zadań. Zacznij od S-001.
+### P-009 · odbiór na Windows i publikacja 2.19
+
+- Zależy od zgody użytkownika na wysłanie kodu oraz decyzji, czy repozytorium ma być publiczne.
+- Niewykonane testy: START.cmd --check, UPDATE.cmd i przejęcie procesu na Windows, pobranie z prawdziwego GitHub Releases, budowa kontenera.
+- Kolejność: wysłanie kodu, wynik CI na Windows, próba UPDATE.cmd na kopii instalacji, publikacja wydania v2.19, próba przycisku Updates przy następnym wydaniu.
 
 ## Szablon zadania
 
-- ID, cel, decyzja D1–D6, stan i właściciel
-- Zależności i pliki przydzielone do zapisu
-- Kryteria, próby K1–K7, wynik, ograniczenia i uwagi recenzenta
-- Ostatni krok, następny krok, blokady i decyzja koordynatora
+- ID, stan i wynik oczekiwany przez użytkownika —
+- Cel, decyzja lub reguły z PULSE.md —
+- Właściciel, zależności i pliki do zmiany —
+- Ostatni potwierdzony krok, następny krok, blokady i nadal przydzielone pliki —
+- Niewykonane testy i powód —
+- Kryteria odbioru i przykładowe dane —
+- Wynik testów oraz uwagi recenzenta —
+- Decyzja koordynatora po sprawdzeniu całości i pozostałe ograniczenia —
