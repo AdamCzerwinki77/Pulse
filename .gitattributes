@@ -1,0 +1,2 @@
+# Preserve release bytes used by updater.py for SHA-256 verification.
+PULSE/** -text

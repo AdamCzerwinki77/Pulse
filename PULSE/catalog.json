@@ -1,0 +1,72 @@
+{
+  "vendorNames": [
+    "microsoft",
+    "google",
+    "mozilla"
+  ],
+  "inventories": {
+    "Desktop": "Google Chrome|Firefox|Microsoft Edge|7-Zip|LibreOffice|Git",
+    "Servers": "Windows Server|Ubuntu|NGINX|PostgreSQL|Redis|PHP|Node.js|Docker|Kubernetes|Grafana",
+    "Defender Inventory": "Windows 11|Microsoft Defender for Endpoint|OpenSSL|PuTTY"
+  },
+  "aliases": {
+    "Ubuntu": [
+      "Ubuntu Linux"
+    ],
+    "Kubernetes": [
+      "K8s"
+    ],
+    "PostgreSQL": [
+      "Postgres"
+    ],
+    "PHP": [
+      "PHP-FPM",
+      "PHP CGI",
+      "PHP core"
+    ],
+    "Google Chrome": [
+      "Chrome"
+    ],
+    "Microsoft Edge": [
+      "MS Edge",
+      "Edge browser"
+    ],
+    "LibreOffice": [
+      "Libre Office"
+    ],
+    "7-Zip": [
+      "7zip",
+      "7 zip"
+    ],
+    "Node.js": [
+      "nodejs",
+      "node js"
+    ],
+    "Microsoft Defender for Endpoint": [
+      "Defender for Endpoint",
+      "Microsoft Defender ATP",
+      "Windows Defender Advanced Threat Protection"
+    ],
+    "Windows 11": [
+      "Microsoft Windows 11"
+    ]
+  },
+  "ambiguous": [],
+  "cpeNames": {
+    "Grafana": "grafana:grafana"
+  },
+  "cpeAliases": {
+    "canonical:ubuntu_linux": "Ubuntu",
+    "php:php": "PHP",
+    "microsoft:windows_11": "Windows 11",
+    "microsoft:defender_for_endpoint": "Microsoft Defender for Endpoint",
+    "openssl:openssl": "OpenSSL",
+    "putty:putty": "PuTTY",
+    "the_document_foundation:libreoffice": "LibreOffice"
+  },
+  "productExtras": {
+    "googlechrome": "Google Chrome",
+    "microsoftedge": "Microsoft Edge",
+    "mozillafirefox": "Firefox"
+  }
+}

@@ -1,0 +1,32 @@
+name: pulse-sample
+# docker compose up -d --build     start (and rebuild after an update)
+# docker compose logs -f           live log
+# docker compose down              stop (data stays in the pulse-sample-data volume)
+services:
+  pulse:
+    build:
+      context: .
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.12-slim}
+    image: pulse-sample:2.18
+    container_name: pulse-sample
+    restart: unless-stopped
+    init: true
+    # Only this computer can reach PULSE: the port is published on 127.0.0.1 alone.
+    ports:
+      - "127.0.0.1:8765:8765"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+    volumes:
+      - pulse-sample-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  pulse-sample-data:

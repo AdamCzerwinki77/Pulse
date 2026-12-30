@@ -1,0 +1,399 @@
+# PULSE 2.18 · Security Desk
+
+**PULSE zbiera nowe podatności i wiadomości o incydentach w jednym lokalnym dashboardzie.** Pobiera je bezpośrednio z oficjalnej listy CVE, komunikatów producentów, katalogów wykorzystywanych luk i serwisów branżowych. Na początek otwórz **My Threats**. Zobaczysz wpisy powiązane z oprogramowaniem używanym w firmie. PULSE porównuje publiczne zgłoszenia z listą produktów. Nie skanuje Twojej stacji.
+
+**Windows 10/11** · **Python 3.11+** · **Edge lub Chrome** · **Dostęp do internetu** · opcjonalnie **Docker w WSL** do pracy w tle
+
+
+## Widok szczegółów w 2.18
+
+Obok identyfikatora CVE znajdziesz status dopasowania. **Mentioned** oznacza **Mentioned only**. Najedź na liczbę grup lub ustaw na niej fokus klawiaturą, aby poznać ich nazwy. Wyjaśnienia dopasowań są w **Filter guide**, a zasady sortowania **Smart Priority** pod ikoną ⓘ obok sortowania.
+
+Panel **Exposure assessment** pokazuje ocenę dopasowania i dane Defendera. Tabela zawiera do pięciu wersji, najpierw te w podatnym zakresie. **Show all versions** rozwija resztę. **In range** oznacza zgodność z zakresem wersji. **Outside** oznacza wersję poza zakresem. **Unknown** oznacza brak podstaw do rozstrzygnięcia. Sekcja **Who is exposed** pojawia się tylko przy dostępnych informacjach. Rozwiń **Attack conditions**, aby sprawdzić szczegóły CVSS.
+
+Pod opisem są **Sources**, oznaczanie przeczytania, zakładka i sprawa. Menu **Actions** zawiera **Draft in Outlook**, **Teams preview**, **Check versions** i **EPSS history**. Czas publikacji i aktualizacji jest lokalny w formacie YYYY-MM-DD, HH:MM. Jeśli obie daty wypadają w tej samej minucie, widzisz jedną. Starsze ilustracje mogą różnić się układem.
+
+## Pierwsze pięć minut z PULSE 2.18
+
+1. Po uruchomieniu kliknij liczbę **Critical** w **Morning Brief**, aby przejrzeć krytyczne CVE z okresu podanego w podsumowaniu.
+2. Przejdź do **My Threats** i w filtrze **All groups** wybierz grupę, za którą odpowiadasz. Jeśli lista jest pusta, sprawdź okres i wybierz **All statuses**.
+3. Rozwiń CVE. Porównaj nazwę podatnego produktu z dopasowaniem na watchliście. Sprawdź **Affected versions**, **Fixed versions** i warunki ataku. W **Case** możesz zapisać ustalenia, a **Draft in Outlook** przygotuje szkic wiadomości po polsku.
+4. W **Breaking News** sprawdź doniesienia o incydentach. W **Windows alerts** możesz przetestować powiadomienia i włączyć je dla swojego profilu.
+
+**Co dostajesz w ZIP-ie?** Gotowy katalog produktów i instrukcję. Przy pierwszym uruchomieniu PULSE pobiera publiczne dane. Każda instalacja ma własną historię, sprawy i ustawienia. Liczby urządzeń pojawią się po [imporcie CSV z Defendera](#import-csv-z-microsoft-defender). Możesz zacząć przegląd CVE od razu po pobraniu źródeł.
+
+## Uruchomienie
+
+PULSE można uruchomić na dwa sposoby. **START.cmd** to najprostszy start, ale PULSE działa tylko przy otwartym oknie konsoli. **Docker w WSL** trzyma PULSE w tle także po zamknięciu wszystkich okien, z logami i automatycznym restartem, zob. [Działanie w tle: Docker w WSL](#działanie-w-tle-docker-w-wsl). Interfejs, dane i funkcje są w obu wariantach te same.
+
+1. Zainstaluj **Python 3.11 lub nowszy** z python.org, jeśli go nie masz. Domyślna instalacja zawiera wymagany moduł tkinter i polecenie `py`.
+2. Rozpakuj cały ZIP do własnego lokalnego folderu z prawem zapisu, np. `C:\Users\<login>\PULSE`. Nie uruchamiaj PULSE bezpośrednio z archiwum ani z dysku sieciowego.
+3. Otwórz folder **PULSE** i kliknij dwukrotnie **START.cmd**. Okno konsoli możesz zminimalizować, ale go nie zamykaj.
+4. W przeglądarce otworzy się [PULSE na tym komputerze](http://127.0.0.1:8765/). Pierwsze pobranie danych trwa kilka minut. Kliknij **feeds** w prawym górnym rogu, żeby sprawdzić, które źródła odpowiedziały.
+
+Katalog przykładowy zawiera 20 produktów w grupach Desktop, Servers i Defender Inventory.
+
+
+
+### Aktualizacja do nowej wersji
+
+Wydanie Sample korzysta z osobnego katalogu. Rozpakuj je do nowego folderu. Nie kopiuj plików do innych instalacji ani nie ustawiaj PULSE_DATA na ich bazy. Używaj tylko jednej lokalnej instancji na porcie 8765. W tej edycji UPDATE.cmd akceptuje wyłącznie zgodną instalację Sample z niezmienionym katalogiem i rozpoznawanym plikiem serwera. Przed aktualizacją zamknij instancję docelową i zachowaj kopię danych.
+
+## Konta lokalne na Windows
+
+Domyślnie PULSE działa bez logowania. Od wersji 2.12 ustawienia i historia są przechowywane w lokalnych bazach. Przy aktualizacji zachowaj komplet baz opisany powyżej.
+
+1. Opcjonalnie uruchom **Accounts.cmd** z folderu działającego PULSE. Pierwsze konto zostaje właścicielem istniejących danych. Utwórz je samodzielnie przed udostępnieniem aplikacji. Użyj nazwy z 2–40 liter alfabetu angielskiego, cyfr, kropek, myślników lub podkreśleń oraz hasła o długości co najmniej 15 znaków.
+2. Odśwież kartę i zaloguj się. Aby dodać następną osobę, ponownie uruchom **Accounts.cmd** i potwierdź hasłem właściciela. Użytkownik może sam wpisać swoje nowe hasło. Program nie wyświetla wpisywanych znaków.
+3. Wyloguj się przyciskiem **Sign out**. W jednym profilu przeglądarki działa jedna sesja. Do równoczesnej pracy użyj oddzielnych profili. Sesja wygasa po 12 godzinach lub restarcie serwera.
+
+Każde konto ma własne progi, historię wizyt, stan przeczytania, sprawy, notatki, linki Jira i zakładki. Wspólne są publiczne źródła, historia sygnałów i katalog produktów. Nowe konto otrzymuje ustawienia domyślne. W trybie kont powiadomienia **Private alerts** pojawiają się tylko wewnątrz otwartej, zalogowanej aplikacji. Wysyłka do Teams i ntfy jest wyłączona. Podgląd Teams pozostaje dostępny.
+
+Konta rozdzielają dane w aplikacji. Nie chronią plików przed osobą mającą dostęp do folderu PULSE lub uprawnienia administratora Windows. Nie udostępniaj portu 8765 w sieci ani folderu z danymi. Przechowuj hasło właściciela w bezpiecznym miejscu. Nie ma automatycznego odzyskiwania hasła.
+
+### Import z przeglądarki po aktualizacji z wersji 2.11 lub starszej
+
+Otwórz PULSE w dawnym profilu i pod dawnym adresem, nawet jeśli pierwsze uruchomienie było w innej przeglądarce. Wybierz **More filters → Edit watchlist → Import browser data**. Sprawdź liczbę ustawień i oznaczeń, następnie wybierz **Import and reload**. PULSE zastąpi odpowiednie ustawienia watchlisty i widoku, doda brakujące oznaczenia przeczytania i pozostawi sprawy bez zmian. Import jest dostępny w trybie bez kont lub dla właściciela. Przeglądarka musi nadal zawierać stare dane.
+
+## Działanie w tle: Docker w WSL
+
+Edycja Sample ma własny projekt Compose i kontener `pulse-sample` oraz wolumen `pulse-sample-data`. Nie przenoś do niego danych z innych edycji.
+
+W tym wariancie PULSE działa w kontenerze Docker w WSL (Linux w Windows). Wraca sam po awarii i restarcie Dockera, a dane i logi trzyma w wolumenie Dockera. Do instalacji nie są potrzebne żadne skrypty Windows ani prawa administratora poza samą instalacją WSL. Banery pokazuje przeglądarka jako powiadomienia systemowe, dopóki karta PULSE jest otwarta (może być w tle).
+
+**Jednorazowa instalacja** (ok. 15 minut):
+
+1. W PowerShell uruchomionym jako administrator wpisz `wsl --install -d Ubuntu` i uruchom komputer ponownie. Przy pierwszym starcie Ubuntu podaj nazwę użytkownika i hasło dla Linuksa. Jeśli WSL jest już zainstalowany przez IT, pomiń ten krok.
+2. W terminalu Ubuntu sprawdź, czy włączony jest systemd: `cat /etc/wsl.conf` powinno pokazać `systemd=true`. Jeśli nie, wpisz `printf '[boot]\nsystemd=true\n' | sudo tee /etc/wsl.conf`, a w PowerShell `wsl --shutdown`.
+3. Zainstaluj Docker Engine: `curl -fsSL https://get.docker.com | sudo sh`, potem `sudo usermod -aG docker $USER`. Zamknij i otwórz terminal Ubuntu ponownie. Docker uruchamia się teraz sam przy każdym starcie Ubuntu.
+4. Rozpakuj ZIP PULSE (prawy przycisk → **Wyodrębnij wszystkie**, nie uruchamiaj plików z wnętrza archiwum) do folderu w Windows, np. `C:\Users\<login>\PULSE`. W terminalu Ubuntu przejdź do niego: `cd /mnt/c/Users/<login>/PULSE`.
+5. Skopiuj ustawienia: `cp .env.example .env` i uzupełnij w `.env` to, czego używasz (klucz NVD, token VulnCheck, Teams, ntfy). Wszystkie pola są opcjonalne.
+6. Uruchom PULSE: `docker compose up -d --build`. Po minucie otwórz [PULSE](http://127.0.0.1:8765/) w przeglądarce Windows.
+7. Kliknij **Windows alerts → Test banner** i zezwól stronie na powiadomienia. Po chwili zobaczysz powiadomienie PULSE. Potem kliknij **Save & enable alerts**.
+
+**Żeby WSL nie wyłączał się po zamknięciu terminala.** WSL domyślnie zatrzymuje Ubuntu kilkanaście sekund po zamknięciu ostatniego okna, a razem z nim PULSE. Utwórz w Notatniku plik `%UserProfile%\.wslconfig` (np. `C:\Users\<login>\.wslconfig`) z treścią poniżej, a potem w PowerShell wpisz `wsl --shutdown`:
+
+```
+[general]
+instanceIdleTimeout=-1
+
+[wsl2]
+vmIdleTimeout=-1
+```
+
+Te ustawienia działają w Windows 11 z aktualnym WSL (`wsl --version`, `wsl --update`).
+
+**Po włączeniu komputera** WSL nie startuje sam. Wystarczy raz otworzyć Ubuntu z menu Start i zamknąć okno: Docker uruchomi PULSE, a dzięki `.wslconfig` WSL zostanie w tle. Żeby nie robić tego ręcznie, możesz w **Terminalu Windows** w **Ustawieniach → Uruchamianie** ustawić Ubuntu jako profil domyślny i włączyć opcję uruchamiania przy starcie komputera (po angielsku **Launch on machine startup**). To ustawienie samego Terminala Windows, bez żadnych skryptów. Jeśli firma ma licencję Docker Desktop, możesz go użyć zamiast Docker Engine w WSL: sam startuje z Windows, a kontener PULSE wróci razem z nim.
+
+
+
+**Na co dzień:**
+
+| Zadanie | Polecenie (terminal Ubuntu, folder PULSE) |
+| --- | --- |
+| Stan kontenera | `docker compose ps` (powinno być `healthy`) |
+| Log na żywo | `docker compose logs -f` |
+| Log z pliku (5 plików po 5 MB) | `docker compose exec pulse tail -n 200 /data/logs/pulse.log` |
+| Aktualizacja | rozpakuj nowy ZIP do tego samego folderu, potem `docker compose up -d --build` |
+| Restart | `docker compose restart` |
+| Zatrzymanie | `docker compose down` (dane zostają w wolumenie `pulse-sample-data`) |
+| Kopia zapasowa | `docker compose exec -T pulse python -c "import sqlite3;s=sqlite3.connect('/data/pulse.sqlite');d=sqlite3.connect('/data/backup.sqlite');s.backup(d);d.close()"`, potem `docker compose cp pulse:/data/backup.sqlite ./pulse-backup.sqlite` |
+
+Port PULSE jest dostępny tylko z tego komputera (`127.0.0.1:8765`). Kontener działa jako zwykły użytkownik, nie root. **Draft in Outlook** otwiera szkic przez przeglądarkę (link `mailto:`), bo kontener nie może sam uruchomić Outlooka.
+
+**Firmowe proxy.** Jeśli internet działa tylko przez proxy, dopisz w `.env` linię `HTTPS_PROXY=http://adres-proxy:port`. Jeśli proxy podmienia certyfikaty (inspekcja TLS), dodaj w `compose.yaml` w sekcji `volumes` plik z firmowym certyfikatem CA, np. `- ./firma-ca.pem:/certs/ca.pem:ro`, a w `.env` linię `SSL_CERT_FILE=/certs/ca.pem`. Sam Docker potrzebuje dostępu do `registry-1.docker.io`, żeby pobrać obraz Pythona. Jeśli Docker Hub odrzuca pobieranie (limit zapytań lub blokada), wskaż firmowe lustro rejestru: `PYTHON_IMAGE=<lustro>/python:3.12-slim docker compose up -d --build`.
+
+## Poranny przegląd
+
+- **Morning Brief** podsumowuje zmiany. W poniedziałek obejmuje czas od piątku od 00:00, w pozostałe dni ostatnie 24 godziny.
+- **My Threats** domyślnie pokazuje nieprzeczytane dopasowania, a przy kolejnych wizytach przywraca Twoje filtry. Wybierz **All groups → Defender Inventory**, aby zobaczyć dopasowania dla czterech przykładowych produktów. Zmień **Newest first** na **Highest CVSS**, aby zacząć od najwyższych ocen.
+- **All Vulnerabilities** pokazuje także CVE spoza watchlisty. Jeśli nie widzisz szukanego CVE, rozszerz okres, sprawdź status przeczytania i opcję **Include older CVE IDs**.
+- **Since last visit** (lista okresu lub przycisk pod zakładkami) pokazuje tylko nowe i zmienione wpisy od poprzedniej wizyty. Wizyta kończy się po 30 minutach bez otwartego PULSE. Odświeżenie strony nie zaczyna nowej wizyty, a wybrany okres jest zapamiętywany.
+
+Kliknij liczbę w **Morning Brief**, aby zobaczyć wpisy z tego podsumowania. Przykładowo **Critical** otwiera wszystkie krytyczne CVE z okresu podanego obok nagłówka, również przeczytane. Wyniki można dalej filtrować. Kliknij ponownie ten sam licznik lub **Back to previous view**, aby przywrócić poprzedni widok. Kreska oznacza brak danych do porównania.
+
+Po przeczytaniu kliknij **✓ Mark read** w prawym górnym rogu briefu. Brief zwinie się do jednej linii z godziną następnego briefu. **Show** przywraca go, gdyby kliknięcie było przypadkowe. Nowy brief pojawi się o 6:00 następnego dnia i obejmie tylko to, co przyszło po kliknięciu **Mark read**, np. **Since 22 Dec, 10:15** zamiast znowu od piątku. **Mark read** w briefie nie oznacza samych CVE jako przeczytanych.
+
+### Wyszukiwanie po pełnym numerze CVE
+
+Wpisz lub wklej pełny identyfikator, np. CVE-2026-137834. Wielkość liter jest dowolna. Wynik obejmuje wszystkie daty, grupy, poziomy istotności i stany przeczytania. Jeśli lokalnie brakuje rekordu, PULSE wysyła identyfikator do publicznego rejestru CVE i zapisuje opublikowany wpis. Po błędzie połączenia naciśnij **Enter**, aby ponowić próbę.
+
+W **My Threats** PULSE zapamiętuje filtry, sortowanie, tekst wyszukiwania i rozwinięcie dodatkowych opcji dla bieżącego profilu. Przywraca je po odświeżeniu i przy powrocie do zakładki.
+
+### Jak ocenić dopasowanie?
+
+Kliknij wiersz CVE. **Direct** wskazuje zgodność pola produktu lub identyfikatora CPE z katalogiem. **Possible** obejmuje m.in. dopasowania przy niepełnych danych produktu i własne słowa kluczowe. **Mentioned only** oznacza, że w tytule lub opisie znaleziono produkt z katalogu, ale rekord wskazuje inny produkt. PULSE pomija wtedy liczenie urządzeń dla samej wzmianki.
+
+W **Edit watchlist → Mentioned only** zaznacz **Hide in My Threats**, aby ukryć takie wpisy. Domyślnie pozostają widoczne. Niezależnie działa **Mute alerts**, domyślnie włączone również dla zakładek. Po odznaczeniu obowiązują zwykłe progi alertów. Kliknij **Save watchlist**. Obie opcje dotyczą Twojego profilu. W **All Vulnerabilities** nadal znajdziesz te CVE. W **More filters → Watchlist match** możesz wybrać same wzmianki, gdy ich nie ukrywasz.
+
+
+
+**Affected versions** wskazuje podatne wersje, a **Fixed versions** zgłoszone poprawki. Dane pochodzą z oficjalnego rekordu CVE. **Check versions** porównuje proste numery wersji wpisane w watchliście z tymi zakresami. Jeśli brakuje danych, sprawdź komunikat producenta. Samo dopasowanie nie potwierdza podatności instalacji.
+
+**CVSS** określa dotkliwość błędu. **EPSS** szacuje prawdopodobieństwo jego wykorzystania w ciągu 30 dni. W **EPSS history** zobaczysz pomiary z ostatnich 30 dni. Kolumna **Exploitation** pokazuje najmocniejszy sygnał wykorzystania:
+
+| Oznaczenie | Znaczenie |
+| --- | --- |
+| **CISA KEV** | CISA potwierdziła wykorzystanie luki w atakach |
+| **Vendor · exploited** | Wykorzystanie potwierdził producent w swoim komunikacie, często kilka dni przed wpisem do KEV |
+| **VulnCheck KEV** | Luka jest w katalogu wykorzystywanych podatności VulnCheck (wymaga tokenu, zob. [Konfiguracja](#konfiguracja)) |
+| **Exploit code** | Istnieje publiczny moduł Metasploit lub szablon nuclei. To nie dowód ataków, ale atak jest łatwy do przeprowadzenia |
+
+**Attack conditions** tłumaczy wektor CVSS 3.x lub 4.0 na wymagany dostęp, uprawnienia, udział użytkownika i złożoność ataku. **Who is exposed** pokazuje, czy CVSS 4.0 wskazuje szczególne warunki wdrożenia. Opis narażonych konfiguracji znajdziesz w komunikacie producenta. **Not reported** oznacza brak danych. Dostęp sieciowy sam w sobie nie oznacza dostępności z internetu.
+
+**Smart Priority** wybiera pierwszą pasującą regułę.
+
+| Priorytet | Kiedy PULSE go nadaje |
+| --- | --- |
+| **P0** | Produkt z katalogu i wpis w CISA KEV lub VulnCheck KEV albo wykorzystanie potwierdzone przez producenta |
+| **P1** | Pozostałe KEV i potwierdzone wykorzystania, EPSS ≥ 50% lub produkt z katalogu z CVSS ≥ 9 albo z publicznym exploitem |
+| **P2** | Inne dopasowanie do watchlisty, CVSS ≥ 9 lub wzrost EPSS o co najmniej 10 punktów procentowych |
+| **P3** | Pozostałe wpisy |
+
+W filtrze **More filters → Review reason** możesz zawęzić listę do jednego powodu, np. **Actively exploited (KEV)**, **Exploited per vendor advisory**, **Exploited per VulnCheck KEV** lub **Public exploit (Metasploit, nuclei)**.
+
+## Statistics
+
+W **Time range** wybierz ostatnie 24 godziny, 7 dni, 30 dni lub całą lokalną historię. Po pierwszej wizycie dostępne jest też **Since last visit** dla nowych i zmienionych CVE, w tym wzrostów EPSS o co najmniej 10 punktów procentowych. Domyślny okres to 30 dni. Przeglądarka zapamiętuje wybór niezależnie od filtrów dashboardu.
+
+Kliknij nazwę, pasek lub liczbę, aby zobaczyć CVE składające się na wynik, również przeczytane i ze starszymi identyfikatorami. **Top products** i pozostałe zestawienia publikacji używają daty publikacji. **KEV additions** uwzględnia datę dodania do KEV (znany jest dzień UTC, bez godziny), a **Tracked cases** datę ostatniej aktywności w sprawie.
+
+Listę możesz przeszukiwać, filtrować i eksportować. **← Statistics** otwiera ponownie wykresy. **Back to previous view** przywraca widok i filtry sprzed wyboru statystyki.
+
+### Lead time: o ile PULSE jest szybszy
+
+Sekcja **Lead time** na początku **Statistics** pokazuje, o ile wcześniej PULSE dowiedział się o CVE niż inne kanały. PULSE zapisuje moment, w którym po raz pierwszy zobaczył każde CVE w każdym źródle, oraz pierwszy sygnał o wykorzystaniu luki.
+
+- **Earlier than NVD**: o ile wcześniej CVE pojawiło się w PULSE (np. z CVE List lub od producenta) niż w NVD, z którego korzysta wiele narzędzi.
+- **Not in NVD yet**: CVE, które PULSE już ma, a NVD jeszcze nie. Wiek takich wpisów to dolna granica wyprzedzenia.
+- **Exploitation (vendor or VulnCheck) before CISA KEV**: o ile wcześniej producent lub VulnCheck potwierdził wykorzystanie luki, niż CISA dodała ją do KEV. **Exploited per vendor or VulnCheck, not in KEV yet** pokazuje luki, na które KEV jeszcze nie zareagował.
+- **Earlier than Microsoft Defender / SOCRadar / CERT Polska**: porównanie z czasami, które sami wpiszecie. W oknie **Case** danego CVE wybierz kanał w **Also reported by**, podaj czas i kliknij **Add**. Wynik dodatni oznacza, że PULSE był szybszy.
+- **From publication to PULSE**: ile czasu mija od publikacji CVE do jego pojawienia się w PULSE.
+- **First source to report**: które źródło najczęściej dostarcza informację jako pierwsze.
+
+Każdy wiersz pokazuje medianę i liczbę CVE. Po kliknięciu wiersza zobaczysz listę CVE. Liczą się tylko CVE opublikowane po rozpoczęciu śledzenia. Wpisy z pierwszej synchronizacji źródła i dane sprzed aktualizacji są pomijane, bo PULSE nie wie, kiedy naprawdę się pojawiły. Pierwsze wyniki zobaczysz po kilku godzinach pracy PULSE, a sensowne mediany po kilku dniach.
+
+## Watchlista i progi
+
+Otwórz **More filters → Edit watchlist**. W **Group defaults** wybierasz grupę do edycji. Pozostałe grupy nadal działają. Do filtrowania wyników służy **All groups** na głównym ekranie.
+
+
+
+Tak ustawisz osobne progi dla **grupy Servers**:
+
+1. Ustaw **My Threats → CVSS ≥ 8.0**. Wpisy bez oceny nie spełnią tego progu.
+2. Ustaw **Windows banners → P0 + P1**. Powiadomienia mogą mieć inne kryteria niż lista.
+3. Wyszukaj **PHP**. Pozostaw **Auto**, żeby odziedziczyć regułę grupy, lub wybierz **Off** tylko w kolumnie banerów. W **Installed versions** możesz wpisać wersje oddzielone przecinkami.
+4. Kliknij **Save watchlist**. PULSE zapisze ustawienia dla bieżącego konta albo dla lokalnej instalacji, jeżeli konta są wyłączone.
+
+Reguła produktu ma pierwszeństwo. Przy kilku grupach **Auto** stosuje ostatnio zmienioną regułę osobno dla każdego kanału. **No rule** usuwa regułę grupy. Odznaczenie produktu wycisza oba kanały. To samo CVE może nadal pasować do innego produktu.
+
+### Defender Inventory
+
+Grupa zawiera Windows 11, Microsoft Defender for Endpoint, OpenSSL i PuTTY. Import CSV rozpoznaje wybrane nazwy z katalogu. Mapowanie można rozszerzyć w defender.py.
+
+## Import CSV z Microsoft Defender
+
+1. W Advanced Hunting wyeksportuj do CSV wynik poniższego zapytania. Po jednym wierszu przypada na każdą wersję produktu.
+
+```
+DeviceTvmSoftwareInventory
+| summarize Devices = dcount(DeviceId) by SoftwareVendor, SoftwareName, SoftwareVersion
+```
+
+2. Opcjonalnie wyeksportuj podsumowanie z tego samego zakresu urządzeń. Łączna liczba urządzeń na produkt pomaga ograniczyć podwójne liczenie. Sam plik zbiorczy zawiera listę wersji i liczebność dla całego produktu.
+
+```
+DeviceTvmSoftwareInventory
+| summarize Devices = dcount(DeviceId), Versions = make_set(SoftwareVersion),
+    VersionCount = dcount(SoftwareVersion) by SoftwareVendor, SoftwareName
+```
+
+3. Zapisz zmiany watchlisty. Wybierz **More filters → Edit watchlist → Import Defender CSV**, zaznacz jeden lub oba pliki UTF-8, sprawdź podgląd i kliknij **Import inventory**. Import zastępuje poprzedni zestaw Defendera i wersje dopasowanych produktów. Ręczne wpisy dla pozostałych produktów pozostają w profilu.
+4. Sprawdź status pod tytułem CVE. Najedź na niego, aby zobaczyć datę importu. Po rozwinięciu wpisu PULSE uzupełnia ocenę o dostępne zakresy z publicznego rekordu CVE. W panelu zobaczysz szczegóły dla każdego dopasowanego produktu.
+
+| Status Defendera | Jak go czytać |
+| --- | --- |
+| **Potentially affected** | Wersja mieści się w podanym zakresie. Sprawdź jeszcze platformę, edycję i konfigurację. |
+| **Outside range** | Wszystkie porównane wersje są poza wskazanymi zakresami liczbowymi. |
+| **Mentioned only** | Wzmianka w tekście o innym produkcie. Bez oszacowania liczby urządzeń. |
+| **Unknown** | Dostępne dane nie wystarczają do oceny wszystkich wersji. |
+| **In range · Device count unknown** | Co najmniej jedna wersja mieści się w zakresie, ale brakuje danych do ustalenia liczby urządzeń. |
+| **No matching inventory** | W zapisanym imporcie brakuje pasującej pozycji. Sprawdź nazwę produktu i zasięg inwentarza. |
+
+**Przykład.** Jeśli dwie wersje mieszczą się w zakresie i występują na 8 i 6 urządzeniach, PULSE może pokazać **8–14**. Dolna granica zakłada, że wszystkie urządzenia z drugiej grupy występują też w pierwszej. Górna zakłada osobne instalacje na różnych urządzeniach.
+
+**Aktualność danych.** PULSE korzysta z ostatniego importu także po ponownym uruchomieniu. Automatyczne odświeżanie publicznych źródeł co 5 minut działa niezależnie od inwentarza. Aby uwzględnić aktualizacje oprogramowania, wczytaj świeży eksport. Przy rozbieżnych listach wersji w dwóch plikach użyj samego CSV z kolumną SoftwareVersion albo ponownie wyeksportuj oba zestawy.
+
+Wartości dcount są szacunkowe. Jeżeli urządzenia mogą się powtarzać, PULSE pokazuje przedział od największej liczby dla pojedynczej wersji do sumy ograniczonej dostępną liczbą urządzeń produktu. Wynik opiera się na ostatnim ręcznym imporcie. PULSE zapisuje lokalnie dopasowane wersje i liczby w profilu.
+
+## Powiadomienia Windows
+
+Poniższe opcje systemowe dotyczą pracy bez kont. Po włączeniu kont korzystaj z **Private alerts → Save & enable alerts** w zalogowanej karcie.
+
+Wybierz **Windows alerts → Test banner**, a później **Save & enable alerts**. Powiadomienia sprawdza serwer PULSE po każdym pobraniu danych, także przy zamkniętej karcie przeglądarki. Wystarczy otwarte okno konsoli albo działający kontener. W wariancie Docker banery pokazuje przeglądarka jako powiadomienia systemowe, dopóki karta PULSE jest otwarta, także w tle (zob. [Docker w WSL](#działanie-w-tle-docker-w-wsl)). Kliknięcie powiadomienia otwiera CVE w PULSE. Pierwsze włączenie i zapis watchlisty ustalają punkt odniesienia, więc starsze wpisy nie wywołują serii powiadomień.
+
+
+
+Przy widocznym banerze Windows usłyszysz krótki dwuton. Gdy kilka banerów pojawia się jednocześnie, sygnał towarzyszy pierwszemu.
+
+W powiadomieniu o pojedynczej podatności kliknij **Open PULSE**, aby od razu otworzyć rozwinięte CVE z nagłówka banera. Widok obejmuje również starsze i przeczytane wpisy. Kliknięcie nie zmienia statusu przeczytania. Wybierz **← My Threats**, aby wrócić do kolejki.
+
+Gdy baner zniknie, naciśnij **Win + N** w Windows 11. W Centrum powiadomień znajdziesz wpisy **PULSE Security Desk** z krótkim opisem i odnośnikiem do CVE. Aby otworzyć szczegóły, pozostaw uruchomiony serwer PULSE. Windows może usuwać starsze wpisy. Jeśli widzisz tylko baner, sprawdź ustawienia powiadomień Windows dla PULSE. Zapis korzysta z lokalnego Windows PowerShell i rejestruje nazwę aplikacji w profilu użytkownika.
+
+Banery uwzględniają bezpośrednie dopasowania, aktualizacje zakładek i opcjonalnie wzmianki. Wyciszenie wzmianek obejmuje też zakładki. Domyślne **Urgent only** obejmuje KEV (CISA i VulnCheck), wykorzystanie potwierdzone przez producenta, publiczny exploit (Metasploit, nuclei, GitHub PoC zgłoszony przez cve.now), CVSS ≥ 9 lub EPSS ≥ 50%. Kilka zmian może trafić do jednego banera. Nagłówek banera podaje powód, np. **CISA KEV**, **EXPLOITED · VENDOR**, **VULNCHECK KEV** lub **PUBLIC EXPLOIT**.
+
+### Powiadomienia na telefon (ntfy)
+
+PULSE może dodatkowo wysyłać te same alerty do aplikacji [ntfy](https://ntfy.sh) na telefonie. Zainstaluj ntfy, zasubskrybuj temat o trudnej do odgadnięcia nazwie i ustaw `PULSE_NTFY_URL` na jego adres, np. `https://ntfy.sh/pulse-soc-<losowy-ciąg>`. Treść alertu (CVE, produkt, powód) trafia wtedy do serwera ntfy, więc dla danych wewnętrznych lepszy jest firmowy serwer ntfy lub temat z tokenem (`PULSE_NTFY_TOKEN`). Działa w obu wariantach uruchomienia.
+
+### Personalizacja Breaking News
+
+Wybierz **Windows alerts** lub **Private alerts** na koncie. Zaznacz **Breaking News alerts**. PULSE sprawdza tytuły i opisy wiadomości z ostatnich 48 godzin. Ustawienia dotyczą powiadomień w Twoim profilu. Pełny przegląd artykułów znajdziesz w zakładce Breaking News.
+
+- **Default** zachowuje wcześniejsze zasady. Obejmuje polskie incydenty i wycieki opisane przez Sekuraka, CERT Polska lub Niebezpiecznik oraz pilne newsy o produktach z watchlisty.
+- **Custom** pozwala ustawić każdy kanał osobno. CERT Polska ma osobne kanały PL i EN. **Off** wycisza źródło, **Filtered** sprawdza kategorie i frazy, a **All articles** wybiera każdy artykuł z danego źródła.
+- **Categories** i **Keywords** działają łącznie. Wystarczy jedna kategoria lub jedna fraza. Oddzielaj frazy przecinkami. PULSE pomija wielkość liter i szuka całych słów. Kategoria ataków na polskie firmy opiera się na słowach występujących w artykule.
+- **Exclude** ma pierwszeństwo, również przy **All articles**. Możesz wpisać np. webinar, szkolenie, oferta pracy.
+
+**Przykład.** Ustaw dla CERT Polska PL opcję **All articles**, a dla Sekuraka i Niebezpiecznika **Filtered**. Zaznacz **Data breach** i **Security incident**. Wpisz w Keywords nazwy firm, które chcesz obserwować. Pozostałe źródła ustaw na **Off**.
+
+Kliknij **Save & enable alerts** lub **Save preferences**. Nowe reguły dotyczą kolejnych wiadomości. Wyłączenie samego **Breaking News alerts** i zapisanie preferencji pozostawia aktywne alerty CVE. **Turn off all alerts** wyłącza oba rodzaje powiadomień. Pojedynczą publikację otworzysz przez **Open article**, a listę ze zbiorczego powiadomienia przez **View all**.
+
+## Co zrobić po przeczytaniu CVE?
+
+W **All Vulnerabilities** przycisk **Mark page read** oznacza bieżącą stronę. **Mark all as read** otwiera okno z liczbą nieprzeczytanych CVE. Wybierz **Current results**, aby oznaczyć wszystkie strony przefiltrowanych wyników, lub **All local CVEs**, aby objąć również CVE spoza widoku. Breaking News ma oddzielny status przeczytania.
+
+
+- **Mark read** usuwa wpis z kolejki Unread. Aby go przywrócić, wybierz **Read → Mark unread**. Wpis wraca jako nieprzeczytany tylko po istotnej zmianie: nowej ocenie CVSS, nowej poprawce, wpisie do KEV, potwierdzeniu wykorzystania lub pojawieniu się exploita. Sama zmiana opisu go nie przywraca. Oznaczenie wpisu jako przeczytanego nie zamyka sprawy.
+- **Bookmark** zapisuje wpis w **Bookmarks**. W **Case** ustawisz status, dodasz lokalną notatkę i link do istniejącego zgłoszenia Jira. PULSE nie tworzy zgłoszenia w Jira. W sekcji **Lead time** zobaczysz, kiedy PULSE pierwszy raz zobaczył CVE. Możesz tam też dopisać, kiedy to samo CVE dotarło z Defendera, SOCRadar lub CERT Polska.
+- **Draft in Outlook** otwiera polski szkic bez adresatów w domyślnej aplikacji pocztowej. **Teams preview** pokazuje to samo podsumowanie do skopiowania. Jeśli skonfigurowano kanał Teams (zob. [Konfiguracja](#konfiguracja)), pojawi się też przycisk wysyłki na kanał. Przed przekazaniem wiadomości sprawdź opis, wersje i link do źródła.
+
+
+
+## Breaking News
+
+Tu znajdziesz informacje o incydentach, wyciekach i phishingu, także bez numeru CVE. Najwyżej trafiają artykuły Sekuraka, CERT Polska i Niebezpiecznika, a następnie pozostałe źródła. W każdej grupie najnowsze wpisy są na górze. Filtry **All topics** i **All publishers** zawężają listę do tematu lub wydawcy.
+
+
+
+## Źródła danych
+
+PULSE sprawdza źródła co 5 minut. Niektóre odpytuje rzadziej, bo zmieniają się wolniej albo mają limity zapytań. Stan każdego źródła zobaczysz po kliknięciu **feeds**.
+
+| Źródło | Co daje | Jak często |
+| --- | --- | --- |
+| **CVE List** (CVE Program) | Każde nowe CVE kilkanaście minut po publikacji, z produktami, wersjami i oceną od producenta | co 5 min |
+| **MSRC**, **Palo Alto PSIRT**, **Fortinet PSIRT**, **Broadcom VMware** | Komunikaty producentów, często przed nadaniem numeru CVE w NVD, z informacją o wykorzystaniu | co 5 min, pełne odczytanie co godzinę |
+| **Cisco PSIRT**, **Jenkins**, **Grafana**, **Elastic**, **Ivanti** | Komunikaty z kanałów RSS opisanych w `advisories.json` | co 5 min, pełne odczytanie co godzinę |
+| **CISA KEV** | Luki wykorzystywane w atakach według CISA | co 5 min |
+| **VulnCheck KEV** | Luki wykorzystywane w atakach, zwykle szybciej niż CISA KEV (wymaga tokenu) | co 30 min |
+| **Exploit code** | Nowe moduły Metasploit i szablony nuclei | co godzinę |
+| **CVE.now** | Sygnały „wymaga uwagi”, np. pierwszy publiczny exploit na GitHubie, oraz nowe CVE | co 5 min |
+| **NVD** | Oceny CVSS, identyfikatory CPE i CWE dodawane przez NIST | co 2 godziny, z kluczem API co 30 min |
+| **FIRST EPSS** | Prawdopodobieństwo wykorzystania w ciągu 30 dni | co 6 godzin |
+| **Newsy** | Sekurak, CERT Polska (PL i EN), Niebezpiecznik, Zaufana Trzecia Strona, BleepingComputer, The Hacker News, SecurityWeek, Dark Reading, Security Affairs, Microsoft Security, Google Threat Intelligence, Unit 42, Cisco Talos | co 5 min |
+
+### Komunikaty producentów
+
+- **Zimbra Security Advisories** podaje wersje Zimbra Collaboration z poprawkami, także dla dołączonych komponentów, np. NGINX. PULSE sprawdza biuletyn co godzinę.
+
+- **MSRC** (Microsoft Security Update Guide): CVE Microsoftu i CVE Chromium naprawione w Edge, z oceną, listą produktów i CPE.
+- **Palo Alto PSIRT**: komunikaty PAN-OS, GlobalProtect, Cortex XDR i innych produktów.
+- **Fortinet PSIRT**: komunikaty FortiOS, FortiClient, FortiAP, FortiSwitch i innych produktów, z zaleceniami aktualizacji.
+- **Broadcom VMware**: komunikaty VMSA dla ESX/ESXi, vCenter, Workstation i Cloud Foundation.
+- **Cisco PSIRT**, **Jenkins** (rdzeń i wtyczki), **Grafana**, **Elastic** (Elasticsearch, Kibana) i **Ivanti**.
+
+Gdy producent napisze, że luka jest już wykorzystywana, wpis dostaje oznaczenie **Vendor · exploited** i jest traktowany jak CISA KEV. Dane producenta uzupełniają CVE List i NVD: produkty i CPE są łączone, opis zostaje. Komunikaty są odczytywane ponownie co godzinę, bo producenci często dopisują informację o wykorzystaniu później.
+
+**Własne kanały.** Aby obserwować kolejnego producenta, który publikuje komunikaty w RSS lub Atom, dopisz wpis w `advisories.json` (adres `url`, nazwę `vendor`, opcjonalnie `"page": true`, gdy numery CVE są tylko na stronie komunikatu) i uruchom PULSE ponownie. Opis pól jest na początku pliku. GitLab, Atlassian i Zabbix nie mają kanału, który da się czytać bez przeglądarki. Ich CVE przychodzą jednak przez **CVE List** zaraz po publikacji, bo każdy z nich sam nadaje numery CVE.
+
+### Exploity i VulnCheck KEV
+
+- **Exploit code** (bez konta): moduły **Metasploit** i szablony **nuclei** z ich publicznych repozytoriów na GitHubie. Gdy dla CVE pojawi się nowy moduł lub szablon, wpis dostaje oznaczenie **Exploit code**, a w szczegółach link do kodu. Produkt z katalogu z publicznym exploitem ma priorytet **P1** i baner **Urgent only**, nawet przy średnim CVSS. Pierwsze pobranie jest punktem wyjścia: istniejące moduły są oznaczone, ale nie wywołują alertów.
+- **VulnCheck KEV** (wymaga darmowego konta VulnCheck): wpis jest traktowany jak CISA KEV. Bez tokenu źródło jest wyłączone i nie pojawia się w **feeds**. Przed użyciem w firmie sprawdź warunki licencji VulnCheck.
+
+### CVE.now
+
+[cve.now](https://cve.now) zbiera dane o CVE z wielu źródeł i oznacza wpisy, które **wymagają uwagi**, np. *First public exploit on GitHub Dec 17*. PULSE czyta jego listę zmian co 5 minut, bez konta:
+
+- **Sygnał uwagi** jest widoczny w szczegółach CVE jako linia **cve.now · …**.
+- **Exploit na GitHubie:** PULSE pobiera nazwę repozytorium i dodaje je jako **Exploit code: GitHub PoC unverified** z linkiem. Taki wpis jest traktowany jak inny publiczny exploit, więc produkt z katalogu dostaje P1 i baner **PUBLIC EXPLOIT**. Repozytoriów nikt nie weryfikuje: część to fałszywki albo pułapki z malware. Nie uruchamiaj ich poza izolowanym labem.
+- **Resurfaced** oznacza powrót starszego CVE na listę. Pod tytułem zobaczysz źródło i datę sygnału, np. CISA KEV, VulnCheck KEV lub informację o publicznym kodzie. Data publikacji CVE pozostaje bez zmian.
+- Tytuły, opisy, oceny i produkty nadal pochodzą z CVE List, NVD i komunikatów producentów. CVE.now ich nie nadpisuje.
+- Bez klucza lista zmian sięga 3 dni wstecz. Jeśli PULSE był wyłączony dłużej, część sygnałów z przerwy przepadnie. Darmowy klucz (`PULSE_CVENOW_KEY`) wydłuża to do 30 dni.
+- Licencja cve.now pozwala na bezpłatne użycie wewnętrzne przez zespół bezpieczeństwa, z podaniem źródła. Komercyjne użycie lub dalsza dystrybucja danych wymagają płatnego planu.
+
+Przykład: CVE-2026-20961 (Microsoft Entra Connect, opublikowane 8 grudnia) dostało publiczny exploit na GitHubie 17 grudnia. Przed 2.12 PULSE miał to CVE, ale bez sygnału exploita, i ukrywał je, bo data publikacji wypadała poza wybrany okres.
+
+## Konfiguracja
+
+Przy **START.cmd** ustawienia dopisuje się w `START.cmd` jako linie `set "NAZWA=wartość"`, przed linią uruchamiającą PULSE. W wariancie Docker wpisuje się je w pliku `.env` jako `NAZWA=wartość` (wzór w `.env.example`) i uruchamia `docker compose up -d`. Wszystkie są opcjonalne.
+
+| Zmienna | Do czego służy |
+| --- | --- |
+| `PULSE_NVD_API_KEY` | Darmowy klucz API NVD. NVD jest wtedy sprawdzane co 30 minut zamiast co 2 godziny |
+| `PULSE_VULNCHECK_TOKEN` | Token API z darmowego konta VulnCheck. Włącza źródło **VulnCheck KEV** |
+| `PULSE_CVENOW_KEY` | Darmowy klucz API cve.now. Wydłuża zasięg listy zmian z 3 do 30 dni i podnosi limity zapytań |
+| `PULSE_TEAMS_WORKFLOW_URL` | Adres przepływu Power Automate typu „When a Teams webhook request is received”, który publikuje wiadomość na kanale. Akceptowane są tylko adresy w domenach `*.environment.api.powerplatform.com` i `*.logic.azure.com` |
+| `PULSE_TEAMS_DESTINATION` | Nazwa kanału pokazywana na przycisku wysyłki, np. `SOC Alerts`. Bez niej przycisk się nie pojawi |
+| `PULSE_NTFY_URL` | Adres tematu ntfy (`https://…`) do powiadomień na telefon |
+| `PULSE_NTFY_TOKEN` | Token dostępu do tematu ntfy, jeśli serwer go wymaga |
+| `PULSE_DATA` | Folder na bazy i logi przy bezpośrednim uruchomieniu Pythona. START.cmd i Accounts.cmd w edycji Sample korzystają z lokalnego folderu aplikacji. Kontener korzysta z /data |
+
+Pliki w folderze PULSE:
+
+- `catalog.json`: lista przykładowych produktów, ich grupy, aliasy i mapowanie CPE. Po zmianie uruchom PULSE ponownie (w wariancie Docker: `docker compose up -d --build`).
+- `advisories.json`: dodatkowe kanały RSS producentów.
+- `pulse.sqlite`: lokalna baza (pobrane wpisy, sprawy, ustawienia alertów, historia Lead time). Tworzy się sama.
+- `ui_state.sqlite`: przeczytane wpisy, watchlista i ustawienia widoku. Tworzy się sama.
+- `logs/pulse.log`: log serwera (do 5 plików po 5 MB).
+- `Dockerfile`, `compose.yaml`, `.env.example`: pliki wariantu Docker w WSL.
+
+PULSE działa pod adresem `http://127.0.0.1:8765` i przyjmuje połączenia tylko z tego komputera.
+
+### Dostęp do sieci
+
+Jeśli firmowy proxy lub firewall ogranicza ruch, PULSE potrzebuje połączeń HTTPS do tych hostów:
+
+- **CVE, exploity i KEV:** cveawg.mitre.org, `raw.githubusercontent.com`, `services.nvd.nist.gov`, `epss.empiricalsecurity.com`, `cve.now`, `api.vulncheck.com` (tylko z tokenem)
+- **Producenci:** wiki.zimbra.com, `api.msrc.microsoft.com`, `security.paloaltonetworks.com`, `filestore.fortinet.com`, `support.broadcom.com`, `sec.cloudapps.cisco.com`, `www.jenkins.io`, `grafana.com`, `discuss.elastic.co`, `www.ivanti.com`
+- **Newsy:** `sekurak.pl`, `cert.pl`, `niebezpiecznik.pl`, `zaufanatrzeciastrona.pl`, `www.bleepingcomputer.com`, `feeds.feedburner.com`, `www.securityweek.com`, `www.darkreading.com`, `securityaffairs.com`, `www.microsoft.com`, `cloudblog.withgoogle.com`, `unit42.paloaltonetworks.com`, `blog.talosintelligence.com`
+- **Teams i ntfy (opcjonalnie):** hosty z `PULSE_TEAMS_WORKFLOW_URL` i `PULSE_NTFY_URL`
+- **Docker (tylko przy budowie obrazu):** `registry-1.docker.io` (obraz Pythona)
+
+Niedostępny host wyłącza tylko jedno źródło. Pozostałe działają dalej, a **feeds** pokaże, które źródło nie odpowiada.
+
+## Dane i prywatność
+
+- **Na tym komputerze, w `pulse.sqlite`:** pobrane wpisy, sprawy (status, notatki, linki Jira, zakładki), ustawienia banerów, historia Lead time.
+- **Na tym komputerze, w `ui_state.sqlite`:** przeczytane wpisy, watchlista, wybrany okres, stan Morning Brief i inne preferencje widoku.
+- Przy włączonych kontach plik accounts.sqlite przechowuje dane logowania. Właściciel korzysta z dotychczasowych baz, a prywatne ustawienia, sprawy i oznaczenia kolejnych użytkowników trafiają do pliku private.sqlite w ich katalogu profilu.
+- **Gdzie leżą te pliki:** przy **START.cmd** w folderze PULSE, w wariancie Docker w wolumenie `pulse-sample-data` w WSL. Usunięcie folderu lub wolumenu (`docker compose down -v`) kasuje dane.
+- **Wysyłane na zewnątrz:** tylko zapytania do źródeł z listy powyżej. Przy otwieraniu szczegółów PULSE pobiera publiczny rekord CVE z GitHuba (`raw.githubusercontent.com`), wysyłając sam identyfikator CVE. Zapytania do cve.now też zawierają tylko identyfikatory CVE i znacznik czasu. Nazwy produktów, wersje i notatki nie opuszczają komputera, chyba że sam wyślesz wiadomość na kanał Teams albo włączysz ntfy (wtedy treść alertu trafia do serwera ntfy).
+
+Nie wpisuj poufnych danych w notatkach. Katalog produktów, baza i raporty są przeznaczone do użytku wewnętrznego. **Export HTML** zapisuje raport z aktualnie wybranych wyników. Przed przekazaniem raportu sprawdź szczegóły CVE, ponieważ mogą zawierać wersje i liczby urządzeń z importu Defendera.
+
+## Rozwiązywanie problemów
+
+- **PULSE nie startuje.** Otwórz terminal w rozpakowanym folderze i uruchom `.\START.cmd --check`. Sprawdź, czy masz Pythona 3.11+ i prawo zapisu w folderze. Jeśli firmowe zabezpieczenia blokują uruchomienie, skontaktuj się z IT.
+- **Komunikat „Port 8765 is already used”.** Działa już inny PULSE albo inny program. Zamknij okno konsoli starego PULSE (albo zakończ `python.exe` lub `py.exe` w Menedżerze zadań) i uruchom **START.cmd** ponownie.
+- **Obok logo widać starszy numer wersji.** Przeglądarce nadal odpowiada poprzedni PULSE. Postępuj jak wyżej.
+- **Źródło na czerwono w feeds.** Najczęściej blokuje je proxy lub firewall, zob. [Dostęp do sieci](#dostęp-do-sieci). Po błędzie zostają wcześniej pobrane dane.
+- **Brak banerów.** Sprawdź **Windows alerts → Test banner**, ustawienia powiadomień Windows i czy okno konsoli PULSE jest otwarte. Banery wymagają modułu tkinter (jest w domyślnej instalacji Pythona).
+- **Docker: kontener nie startuje lub nie jest `healthy`.** Sprawdź `docker compose ps` i `docker compose logs --tail 100`. Jeśli `docker` nie działa, uruchom `sudo service docker start` i sprawdź `systemd=true` w `/etc/wsl.conf`.
+- **Docker: błąd przy budowie obrazu („toomanyrequests” lub brak połączenia).** Docker Hub ogranicza pobieranie albo blokuje je proxy. Spróbuj później albo użyj firmowego lustra przez `PYTHON_IMAGE`, zob. [Docker w WSL](#działanie-w-tle-docker-w-wsl).
+- **Docker: PULSE nie otwiera się w przeglądarce po restarcie komputera.** WSL nie startuje sam: otwórz Ubuntu z menu Start. Jeśli PULSE znika po zamknięciu okna Ubuntu, sprawdź plik `.wslconfig`.
+- **Docker: brak banerów.** Karta PULSE musi być otwarta. W **Windows alerts** sprawdź, czy powiadomienia są dozwolone. Jeśli są zablokowane, kliknij ikonę kłódki obok adresu i zezwól na powiadomienia. Sprawdź też, czy Windows nie wycisza powiadomień przeglądarki (Ustawienia → System → Powiadomienia, tryb **Nie przeszkadzać**).
+- **Szukane CVE nie jest widoczne.** W **All Vulnerabilities** rozszerz okres, ustaw status na wszystkie i zaznacz **Include older CVE IDs**.
+
+## Znane ograniczenia
+
+- Każda osoba uruchamia własny PULSE. Przeczytane wpisy i watchlista nie są współdzielone w zespole.
+- Przy **START.cmd** PULSE działa tylko, gdy otwarte jest okno konsoli. W obu wariantach dane z czasu wyłączenia komputera są uzupełniane przy kolejnym uruchomieniu, ale banery za ten czas się nie pojawią.
+- Banery działają tylko w Windows. W wariancie Docker szkic w Outlooku otwiera się przez link `mailto:` i zależy od domyślnego programu pocztowego.
+- W wariancie Docker banery pojawiają się tylko przy otwartej karcie PULSE. Przy zamkniętej karcie użyj ntfy na telefonie.
+- Tryb kont jest przeznaczony do pracy lokalnej. Dostęp przez sieć nie jest skonfigurowany.
+- Dopasowanie **Possible** opiera się na tekście opisu i bywa mylące. Zawsze potwierdź produkt i wersję w komunikacie producenta.
+- Połączenie z API VulnCheck nie było jeszcze sprawdzone na prawdziwym koncie. Po dodaniu tokenu zobacz w **feeds**, czy źródło odpowiada.
+- Statystyki **Lead time** potrzebują kilku dni pracy PULSE, zanim mediany będą miarodajne.

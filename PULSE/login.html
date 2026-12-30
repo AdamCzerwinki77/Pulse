@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in · PULSE</title>
+<style>*{box-sizing:border-box}body{display:grid;place-items:center;min-height:100vh;margin:0;font:15px "Segoe UI",sans-serif;background:#090e16;color:#e8f2ff}form{width:min(380px,92vw);padding:30px;border:1px solid #2c394d;border-radius:12px;background:#111b2a}strong{color:#5ceac7;letter-spacing:3px}input,button{display:block;width:100%;margin:7px 0 16px;padding:11px;border:1px solid #394659;border-radius:6px;color:inherit;background:#0d1624;font:inherit}button{background:#57dfbe;color:#0b1c29;cursor:pointer;font-weight:600}output{color:#ffb773}</style>
+<form id="signin"><strong>PULSE</strong><h2>Sign in</h2><label>Account<input name="name" autocomplete="username" required autofocus maxlength="40"></label><label>Password<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label><button>Sign in</button><output></output></form>
+<script>document.querySelector('form').onsubmit=async e=>{
+e.preventDefault()
+const form=e.target
+try{
+const r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))})
+if(r.ok){location.reload();return}
+form.querySelector('output').textContent='Sign-in failed. Check your credentials or retry in one minute.'
+}catch{form.querySelector('output').textContent='Server unreachable.'}
+form.reset()
+}</script></html>

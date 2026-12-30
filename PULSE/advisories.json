@@ -1,0 +1,8 @@
+{
+ "_help": "Vendor advisory RSS/Atom feeds. Add an entry to watch another vendor; restart PULSE afterwards. Fields: url (HTTPS feed), vendor (name added to the product), page (true: read CVE IDs from the advisory page for new or changed entries), productPattern / titleProduct (optional regular expressions with one group for the product name), maxAgeDays (ignore older entries, default 45).",
+ "Cisco PSIRT": {"vendor": "Cisco", "url": "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml", "page": true, "stripQuery": true},
+ "Jenkins": {"vendor": "Jenkins", "url": "https://www.jenkins.io/security/advisories/rss.xml", "page": true, "productPattern": "Affected (?:plugins?|core):\\s*([\\w.-]+)"},
+ "Grafana": {"vendor": "Grafana", "url": "https://grafana.com/security/security-advisories/index.xml", "upperLink": true},
+ "Elastic": {"vendor": "Elastic", "url": "https://discuss.elastic.co/c/announcements/security-announcements/31.rss", "titleProduct": "^(.*?)\\s+v?\\d[\\w.]*(?:\\s*(?:,|and)\\s*v?\\d[\\w.]*)*\\s+Security Update"},
+ "Ivanti": {"vendor": "Ivanti", "url": "https://www.ivanti.com/blog/topics/security-advisory/rss", "titleProduct": "^(?:\\w+ \\d{4} )?(.*?)\\s*Security Update"}
+}

@@ -1,0 +1,1691 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse / Security desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090e16;color:#ebf1fa;font:14px/1.5 "Segoe UI",sans-serif;--muted:#96a6bc;--line:#253145;--mint:#58e6bf;color-scheme:dark}
+main,header{width:min(1420px,94%);margin:auto}header,.row,nav,.tools,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{height:74px;border-bottom:1px solid var(--line)}header .byline{margin-left:9px;color:#929eae;font-weight:600;white-space:nowrap;text-transform:none}.brand{font-size:21px;font-weight:750;letter-spacing:3px;display:flex;align-items:center;gap:10px}
+svg{color:var(--mint)}small,.meta,footer{color:var(--muted);font-size:12px}.mono,.pill,.id,.count,.tag{font:12px Consolas,monospace}
+.push,#olderLabel[hidden]+#period{margin-left:auto}button,select,input{font:inherit;background:#111b2a;color:inherit;border:1px solid #303e52;border-radius:7px;padding:9px 14px;min-width:0}button,select,summary{cursor:pointer}button:hover,select:hover,input:focus{border-color:var(--mint)}button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--mint);color:#08241e;font-weight:650}h1{font-size:30px;margin:0;letter-spacing:-.8px}h2{font-size:19px;margin:0 0 12px}.lead{margin:29px 0 23px}.mint,a,.id{color:var(--mint)}a{text-decoration:none}a:hover{text-decoration:underline}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.card,section,dialog{background:#101825;border:1px solid var(--line);border-radius:11px}.card{text-align:left;padding:16px 19px;position:relative;overflow:hidden}.card b{display:block;font:600 30px "Segoe UI";margin-top:5px;color:var(--accent)}.card:after{content:'';position:absolute;right:17px;top:21px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+nav{gap:26px;margin-top:22px;border-bottom:1px solid var(--line)}nav button{background:none;border:none;border-radius:0;color:var(--muted);padding:13px 0;border-bottom:2px solid transparent;font-weight:600}nav .active{color:var(--mint);border-color:var(--mint)}
+.tools{margin:18px 0}#query{flex:1;min-width:180px}.head,summary{display:grid;grid-template-columns:154px minmax(0,1fr) 108px 101px 105px 14px;gap:16px;align-items:center;padding:15px 20px}.head{font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;padding-block:12px}
+details{border-top:1px solid var(--line)}summary{list-style:none}summary:hover,details[open]{background:#152234}summary:after{content:'⌄';color:var(--muted)}details[open] summary:after{content:'⌃'}summary::-webkit-details-marker{display:none}.title{font-weight:550;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pill,.tag{display:inline-block;padding:4px 7px;border-radius:5px;background:#243146;color:#bdcce1;width:fit-content}.Critical,.kev{background:#451f2d;color:#ff879d}.High{background:#402f20;color:#ffb773}.Medium,.watch{color:#f3d37c;background:#3a3321}.Low{color:#73ddcc;background:#173634}.watch{margin-right:6px}.extra{padding:0 22px 20px;color:#cad6e5;overflow-wrap:anywhere}.extra a{margin-right:16px}.news summary{grid-template-columns:160px 1fr 106px 18px}.news .id{font-family:inherit}.empty{padding:54px;text-align:center;color:var(--muted)}footer{margin:16px 0 30px}dialog{color:inherit;width:min(560px,96%);padding:24px}dialog::backdrop{background:#030712bd}#terms{width:100%;margin-bottom:16px}.source{padding:12px 0;border-top:1px solid var(--line)}.warn{color:#ffbc83}.report{padding:24px}p{max-width:100ch}
+@media(max-width:900px){.cards{grid-template-columns:repeat(3,1fr)}.head{display:none}summary,.news summary{grid-template-columns:1fr auto auto;gap:7px}.subject{grid-column:1/-1;grid-row:2}summary:after,header small{display:none}.card{padding:12px}.card:after{display:none}header{height:auto;padding:12px 0}.tools{gap:6px}}
+@media(max-width:540px){.cards{grid-template-columns:1fr 1fr;gap:6px}nav{gap:14px}.push,#olderLabel[hidden]+#period{margin-left:0}h1{font-size:24px}.lead{margin:15px 0}button,select{padding:8px}.head,summary{padding:12px}.card b{font-size:23px}}
+@media(min-width:901px){.head,section:not(.news) summary{grid-template-columns:145px minmax(0,1fr) 106px 75px 96px 98px 12px;gap:12px;padding-inline:14px}}
+.activity{margin-top:16px;gap:10px}.activity button,.activity select,.extra button{font-size:13px;padding:7px 10px}
+.id .flags{gap:5px}.id .flags small{padding:0!important}.id .flags :is(.tag,.matchBadge,small){display:inline-flex;align-items:center;box-sizing:border-box;height:22px;margin:0;padding:0 6px;font:600 11px/1 system-ui;border-radius:4px}.extra button{margin-right:12px}.report button{display:none}
+@media(max-width:900px){section:not(.news) summary{grid-template-columns:1fr auto auto}summary .mono{grid-row:3}summary .mono:before{content:'EPSS '}}
+details.unread>summary{box-shadow:inset 3px 0 var(--mint)}
+details.unread .title{font-weight:650}
+details.read:not([open])>summary{background:#0b111b;color:#8795a9;--muted:#7d8ba0}
+details.read:not([open]) .title{font-weight:400}
+details.read:not([open]) :is(.id,.subject .mint){color:#8292a8}
+details.read:not([open]) :is(.watch,.id .tag){filter:saturate(.35) brightness(.85)}
+details.read:not([open])>summary:is(:hover,:focus-visible){background:#131e2d;color:#b5c3d6}
+details.read .id small{font-weight:600;letter-spacing:.3px}
+#brief{padding:14px 20px;margin-bottom:16px;background:linear-gradient(105deg,#10282b,#101925 72%);border-color:#25504e}
+#brief strong{font-size:17px}#brief.folded{padding:8px 18px;background:#101825;border-color:var(--line)}#brief.folded strong{font-size:14px}#brief .row small{color:var(--muted,#8a96a8)}#brief button,#rules{color:var(--mint);padding:6px 12px}
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);margin:12px 0 2px;gap:12px}
+.metrics div{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.metrics b{font-size:21px;font-variant-numeric:tabular-nums}
+.topic{font-size:11px;padding:3px 6px;margin:3px 4px 3px 0;font-weight:600}
+.priority{font:inherit;line-height:1.15;padding:1px 5px;margin:0 5px 0 0;vertical-align:baseline;border-radius:4px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 35%,transparent)}
+.p0{background:#ff6685;color:#220814}.p1{background:#451f2d;color:#ff879d}.p2{color:#ff986b;background:#48251e}.p3{color:#abcef3;background:#1a304a}
+.topic{color:#87cfec;background:#143044}.reason{border-left:2px solid #58e6bf;padding-left:12px}
+#context{margin:-6px 0 12px}nav{margin-top:4px}#levels{margin-top:14px;gap:8px}#levels button{padding:5px 12px;font-weight:600}#levels button[aria-pressed=true]{border-color:currentColor}#levels[hidden]{display:none}.metrics div{gap:6px}#brief{padding:12px 18px;margin-bottom:8px}
+@media(max-width:1050px){.metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:550px){.metrics{grid-template-columns:repeat(2,1fr)}}
+#caseForm label{display:block;color:var(--muted);margin:12px 0}#caseForm select,#caseForm input,textarea{display:block;width:100%;margin-top:5px}textarea{background:#09111c;color:#eef;border:1px solid #354453;border-radius:6px;padding:10px;font:inherit;resize:vertical}
+.note{white-space:pre-wrap;overflow-wrap:anywhere}.workflow{margin:14px 0}.star{color:#ffd27a}.stat{display:grid;grid-template-columns:45% 1fr 50px;align-items:center;gap:8px;margin:6px 0;overflow-wrap:anywhere}.stat meter{width:100%;height:13px}.stat b{text-align:right}.bars{height:94px;display:flex;align-items:end;gap:4px;margin:12px 0;border-bottom:1px solid #415466;background:linear-gradient(transparent 49%,#243548 50%,transparent 51%)}
+.bars i{flex:1;background:var(--mint);border-radius:3px 3px 0 0}.bars i:hover{background:#fff}header{height:auto;min-height:74px;padding:10px 0}.report .workflow{display:none}
+.extra button.mail{display:inline-flex;align-items:center;color:#a6d6ff;background:#142e49;border-color:#37638c;padding:7px 12px;font-weight:600;margin:6px 0}.extra button.mail:hover{background:#1b4168;border-color:#87c5ff}
+.tools{gap:9px;margin:15px 0}.tools select,.tools button{padding:9px 11px}#query{min-width:210px}
+#advanced{padding:15px 18px;margin:0 0 16px}#advanced button{padding:6px 12px}
+.advancedFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:14px;margin-top:12px}
+.advancedFields label{color:var(--muted);font-size:12px}.advancedFields select{display:block;width:100%;margin-top:5px;color:#ebf1fa;font-size:14px}
+#body h3{color:var(--mint)}#context:empty{display:none}#rules{font-size:13px;border-color:transparent;background:transparent}#more[aria-expanded=true]{border-color:var(--mint)}
+.tools>input,.tools>select,.tools>button{height:38px}
+.tools{gap:8px;margin:10px 0 14px}.tools #query{padding:0 11px}
+.tools>select,.tools>#more{appearance:none;box-sizing:border-box;width:134px;padding:0 25px 0 11px;text-align:left;text-align-last:left;line-height:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' stroke='%23dae4f1' stroke-width='1.7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+.tools>#more[aria-expanded=true]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 8 6 4.5 9.5 8' stroke='%2358e6bf' stroke-width='1.7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.tools>select option{text-align:left}.tools :is(#publisher,#topic,#savedView){width:205px}
+@media(max-width:980px){#query{flex-basis:100%}.tools>select,.tools>#more{flex:1 1 134px}.tools :is(#publisher,#topic,#savedView){flex-basis:205px}}
+.stock:not([hidden]){display:grid;grid-template-columns:1fr minmax(100px,40%);gap:10px;align-items:center}.build{font-size:13px;padding:7px}.stock small{font-size:11px}.stock label{cursor:pointer}#teamsText{line-height:1.55}
+dialog:has(#catalog){width:min(920px,96%)}
+#catalog .stock:not([hidden]){grid-template-columns:minmax(160px,1.4fr) minmax(100px,1fr) repeat(2,minmax(178px,1fr))}
+.stock :is(.build,select,input[type=number]){width:100%;min-width:0;font-size:13px;padding:7px}
+.stock small{display:block;color:var(--muted);margin-bottom:4px}
+.stock .rule{display:flex;gap:4px}.stock input[type=number]{max-width:65px}
+.stock:has(input:checked) label small{color:#99afc9}
+.stock:has(input:not(:checked)[type=checkbox]){opacity:.62}
+.detailGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(265px,1fr);gap:24px;align-items:start}
+.versionBox{border:1px solid var(--line);border-radius:8px;padding:14px;background:#101926;font-size:13px}
+.versionBox b{display:block;color:#ffac80;margin:10px 0 3px}.versionBox b.fixed{color:#58e6bf}
+.versionBox section+section{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+@media(max-width:850px){#catalog .stock:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}.detailGrid{grid-template-columns:1fr;gap:8px}.versionBox{margin-bottom:12px}}
+@media(max-width:490px){#catalog .stock:not([hidden]){grid-template-columns:1fr}}
+#groupPolicy.stock{display:grid;grid-template-columns:1fr 2fr;gap:12px;padding:12px;background:#101926;border:1px solid var(--line);border-radius:8px;align-items:end}
+#groupFields>div:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#groupPolicy select{height:36px}
+@media(max-width:720px){#groupPolicy.stock,#groupFields>div:not([hidden]){grid-template-columns:1fr}}
+#brief .metrics{gap:6px;margin:6px -7px -5px}
+#brief .metrics button{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;text-align:left;min-width:0;padding:5px 6px;border:1px solid transparent;background:transparent;color:inherit}
+#brief .metrics button:enabled{cursor:pointer}
+#brief .metrics button:enabled:hover,#brief .metrics button:focus-visible{background:#1b3441;border-color:#42776f}
+#brief .metrics button[aria-pressed=true]{background:#153a39;border-color:var(--mint)}
+#brief .metrics button[aria-pressed=true] :is(b,small){color:var(--mint)}
+#brief .metrics button:disabled{opacity:.7;cursor:default}
+#brief .metrics small{white-space:normal}
+#brief #exitBrief{margin-left:auto;padding:3px 9px;font-size:12px}
+#body button.stat{width:100%;padding:7px 9px;text-align:left;background:transparent;border-color:transparent;white-space:normal}
+#body button.stat:is(:hover,:focus-visible){background:#173135;border-color:#42776f}
+#body button.stat b,#statName{color:var(--mint)}
+#body button.stat meter{pointer-events:none}
+#statView:not([hidden]){display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+#statName{overflow-wrap:anywhere}
+#statView button{padding:5px 10px;font-size:13px}
+.versionBox .exposure{margin-top:13px;border-top:1px solid var(--line);line-height:1.45}
+.versionBox .exposure b{color:#8ed8fb}
+.exposure dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0}
+.exposure dt,.exposure small{color:var(--muted)}
+.exposure dd{margin:0}
+.returned{color:#ffd27a;font-size:12px;margin:4px 0 1px;overflow-wrap:anywhere}
+#privateAlert{position:fixed;bottom:18px;right:18px;max-width:min(420px,92vw);background:#122236;border:1px solid #58e6bf;padding:16px;border-radius:10px;z-index:90}
+#privateAlert button{margin-right:8px}
+#logout{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.newsToggle,#newsTopics label{display:flex;align-items:center;gap:8px;padding:5px 0}
+.newsToggle{font-weight:600;margin:12px 0}
+.newsToggle input,#newsTopics input{min-width:0;width:16px;height:16px;padding:0;accent-color:#58e6bf}
+#newsSources,#newsTopics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 20px}
+#newsSources label{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}
+#newsSources select{min-width:116px;padding:6px 9px}
+#newsMode,#newsCustom>label input{display:block;width:100%;margin:6px 0 12px}
+.newsActions{position:sticky;bottom:0;background:#101825;padding:10px 0;border-top:1px solid var(--line);margin-top:12px}
+.newsActions .row{margin-top:7px}
+@media(max-width:740px){#newsSources,#newsTopics{grid-template-columns:1fr}}
+.source.deviceRow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px 16px;overflow-wrap:anywhere}
+.source.deviceRow small{margin:0;padding:2px 6px;border:1px solid var(--line);border-radius:5px;white-space:nowrap}
+.mentionChoices{display:flex;gap:8px 20px;flex-wrap:wrap;margin:8px 0}
+/* PULSE 2.18 */
+.versionBox,.inventoryReview{overflow-wrap:anywhere;line-height:1.55;min-width:0}
+.versionBox section,.inventoryReview section{display:block;background:none;border:0;border-radius:0;padding:0;overflow:visible}
+.versionBox section+section,.inventoryReview section+section{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.eyebrow{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#a6bad2;font-weight:650;margin-bottom:8px}
+.versionBox strong,.versionBox small,.inventoryReview small{display:block;margin:4px 0}
+.pairs{display:grid;grid-template-columns:45% minmax(0,1fr);gap:5px 10px;margin:8px 0}
+.pairs dt,.devices .labels,.groupsHint{color:var(--muted)}
+.pairs dd{margin:0}
+.outside{color:#66e1c0}
+.possibleMatch,.uncertain{color:#ffb578}
+.mentionMatch{color:#9bcaff}
+.directMatch,.risk{color:#ff8599}
+.deviceCount{display:block;font-size:23px;font-weight:650;line-height:1.35}
+.devices>div,.devices .remaining>div{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.82fr) minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
+.devices>div>:last-child,.devices .remaining>div>:last-child{text-align:right}
+.devices .remaining{display:block;border:0;padding:0}
+.devices .remaining[hidden]{display:none}
+button.fold,.extra button.fold{margin:6px 0 0;padding:4px 0;color:#9bcaff;border:none;background:none;text-align:left}
+.fold:after{content:'  ⌄'}.fold[aria-expanded=true]:after{content:'  ⌃'}
+.matchBadge{display:inline-block;font:600 11px/1.5 system-ui;border-radius:4px;padding:2px 6px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.id .flags,.sourceLinks,.rowActions,.extra .actionList:not([hidden]){display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:6px}
+.sourceLinks{margin:14px 0}.sourceLinks a{margin-right:5px}
+.extra .rowActions button,.extra .actionList button{margin:0}
+.extra .actionList{padding:6px 0}
+.groupsHint{cursor:help;border-bottom:1px dotted;position:relative}
+.groupsHint:is(:hover,:focus):after{content:attr(data-groups);position:absolute;left:0;bottom:110%;width:min(230px,46vw);z-index:3;background:#212f41;color:#eef6ff;padding:9px;border-radius:6px;box-shadow:0 4px 14px #0006}
+#sortHelp{padding:0 5px;color:var(--mint);background:none;border:0}
+@media(min-width:950px){.detailGrid{grid-template-columns:minmax(0,1fr) clamp(340px,34%,470px);gap:24px}}
+@media(max-width:949px){.detailGrid{grid-template-columns:1fr}}
+@media(min-width:951px){.head,section:not(.news) summary{grid-template-columns:145px minmax(0,1fr) 100px 65px 96px 118px 12px}}
+.report .fold{display:none}.report .fold+div[hidden]{display:block!important}
+.versionBox .inventoryReview+section{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.extra .actionList{flex-basis:100%}
+</style>
+<header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 13V8L18 2L32 8V13M4 22Q7 30 18 34Q29 30 32 22M0 18H11L15 10L20 26L24 18H36"/></svg>PULSE</div><small>SECURITY DESK · 2.18 <span class="byline">Sample</span></small><button class="push" id="stats">Statistics</button><button id="alerts">Windows alerts</button><button id="health">Connecting…</button><button id="refresh">↻ Refresh</button><button id="logout" hidden></button></header><aside id="privateAlert" role="status" hidden></aside>
+<main>
+<div class="row lead"><div><h1>Threat overview</h1><div class="meta" id="stamp">Loading local intelligence…</div></div>
+<label class="push meta" id="olderLabel" title="Include newly published CVEs with an earlier ID year"><input type="checkbox" id="older"> Include older CVE IDs</label>
+<select id="period" aria-label="Publication period"><option value="auto" selected>Auto · Last 24 hours</option><option value="24">Last 24 hours</option><option value="72">Last 72 hours</option><option value="168">Last 7 days</option><option value="since">Since last visit</option></select>
+<button class="primary" id="save">↓ Export HTML</button></div>
+<section id="brief"></section>
+<nav id="tabs"></nav>
+<div class="row activity"><button class="mint" id="since">Since last visit</button><small id="visit"></small><span class="warn" id="storage"></span>
+<select class="push" id="reading" aria-label="Read status"><option>All statuses</option><option>Unread</option><option>Read</option><option>New</option><option>Updated</option></select>
+<button id="pageRead" disabled>✓ Mark page read</button><button id="allRead" hidden disabled>✓ Mark all as read</button></div>
+<div class="tools"><input type="search" id="query" placeholder="Search CVE, product or keyword…" aria-label="Search">
+<select id="sev" aria-label="Severity"><option>All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Unscored</option></select>
+<select id="order" aria-label="Sort"><option>Newest first</option><option>Highest CVSS</option><option>KEV first</option><option>Watchlist first</option><option>Highest EPSS</option><option>Smart Priority</option></select>
+<button id="sortHelp" hidden aria-label="Smart Priority explained" title="P0 first, then P1–P3. Ties use KEV, EPSS, CVSS and publication time.">ⓘ</button>
+<select id="topic"  aria-label="Topic" hidden><option value="">All topics</option></select>
+<select id="publisher" aria-label="News source" hidden><option value="">All publishers</option></select>
+<select id="group" aria-label="Watchlist group" hidden><option value="">All groups</option></select>
+<select id="savedView" hidden aria-label="Saved scope"><option>Bookmarks only</option><option>All tracked cases</option></select>
+<button id="more" aria-controls="advanced" aria-expanded="false">More filters</button>
+<button id="rules" title="How sorting, matching and priorities work">ⓘ Filter guide</button></div>
+<section id="advanced" hidden>
+<div class="row"><strong>More filters</strong><button class="push" id="resetMore">Reset filters</button><button id="edit">☆ Edit watchlist</button></div>
+<div class="advancedFields">
+<label>Watchlist match<select id="scope" aria-label="Match type"><option value="focus">Product matches</option><option>Direct</option><option>Possible</option><option>Mentioned only</option><option>Vendor only</option><option value="all">All matches + global alerts</option></select></label>
+<label>Case status<select id="stage" aria-label="Case status"><option value="">All case statuses</option></select></label>
+<label>Review reason<select id="trigger" aria-label="Review reason"><option value="">All reasons</option><option>Inventory only</option><option value="KEV">Actively exploited (KEV)</option><option value="Vendor exploited">Exploited per vendor advisory</option><option value="VulnCheck KEV">Exploited per VulnCheck KEV</option><option value="Public exploit">Public exploit (Metasploit, nuclei, GitHub PoC)</option><option>New KEV</option><option>New fix</option><option>High EPSS</option><option>EPSS rise</option><option>Urgent review</option></select></label>
+<label>Priority<select id="priority" aria-label="Priority"><option value="">All priorities</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option></select></label>
+</div>
+<div id="levels" class="row" aria-label="Filter by priority"></div>
+
+</section>
+<div class="meta" id="context"></div>
+<div id="statView" hidden><button id="backStats">← Statistics</button><strong id="statName"></strong><button class="push" id="exitStat">Back to previous view</button></div>
+<div id="alertView" hidden style="margin:10px 0"><button id="leaveAlert">← My Threats</button> <small id="alertHint"></small></div>
+
+<section id="list"></section>
+<footer><span id="total"></span><button class="push" id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></footer>
+<div class="meta">Times are local. Lists use publication dates. A recent KEV entry or public exploit signal can bring back an older CVE without changing its publication date. Other updates do not reset it. News retains its original language.<br>This product uses data from the NVD API but is not endorsed or certified by the NVD.</div>
+</main>
+<dialog id="dialog"><button style="float:right" onclick="this.parentNode.close()">×</button><div id="body"></div></dialog>
+<script src="/state.js"></script>
+<script src="/catalog.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const labels=['All Vulnerabilities','My Threats','Breaking News','Bookmarks'],size=25
+// Settings, read marks and visit history live on the PULSE server (ui_state.sqlite),
+// not in this browser: they survive a cleared browser, another browser and container
+// restarts. /state.js delivers them before this script runs; changes are written back.
+const STATE=window.PULSE_STATE||{prefs:{},history:{},empty:true,offline:true}
+const account=window.PULSE_ACCOUNT
+const allowLegacy=!account||account.owner
+const nativeFetch=window.fetch.bind(window)
+const sessions='BroadcastChannel' in window?new BroadcastChannel('pulse-signout'):null
+function leaveSession(){
+ pendingState.clear()
+ document.body.replaceChildren()
+ location.replace(location.pathname)
+}
+if(sessions)sessions.onmessage=()=>leaveSession()
+window.fetch=async (url,options={})=>{
+ if(account&&new URL(url,location.href).origin===location.origin){
+ const headers=new Headers(options.headers)
+ headers.set('X-Pulse-Session',account.tab)
+ options={...options,headers}
+ }
+ const response=await nativeFetch(url,options)
+ if(response.status===401){leaveSession();throw Error('Sign in again')}
+ return response
+}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+if(account){
+ const logout=$('logout')
+ logout.hidden=false;logout.textContent=account.name+' · Sign out'
+ logout.onclick=async()=>{
+ logout.disabled=true
+ try{
+ await sendState()
+ const r=await fetch('/logout',{method:'POST'})
+ if(!r.ok)throw Error()
+ sessions?.postMessage('logout');leaveSession()
+ }catch{logout.disabled=false;logout.textContent='Retry sign out'}
+ }
+}
+const pack=v=>JSON.parse(JSON.stringify(v,(k,x)=>x instanceof Map?{$map:[...x]}:x))
+const unpack=v=>v==null?v:JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&Array.isArray(x.$map)?new Map(x.$map):x)
+const pendingState=new Map()
+let stateTimer=0,stateWrites=Promise.resolve()
+function sendState(){
+ clearTimeout(stateTimer)
+ const changes=[...pendingState.values()];pendingState.clear()
+ if(!changes.length)return stateWrites
+ const body=JSON.stringify({changes})
+ stateWrites=stateWrites.then(()=>fetch('/state',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:body.length<60000}))
+  .then(r=>{if(!r.ok)throw new Error(r.status)}).catch(()=>{const n=document.getElementById('storage');if(n)n.textContent='Could not save to the PULSE server. Changes may be lost.'})
+ return stateWrites
+}
+function queueState(kind,key,value){pendingState.set(kind+':'+key,{kind,key,value});clearTimeout(stateTimer);stateTimer=setTimeout(sendState,400)}
+addEventListener('pagehide',sendState)
+const store={
+ getItem:k=>Object.hasOwn(STATE.prefs,k)?STATE.prefs[k]:null,
+ setItem:(k,v)=>{STATE.prefs[k]=String(v);queueState('prefs',k,String(v))},
+ removeItem:k=>{delete STATE.prefs[k];queueState('prefs',k,null)}
+}
+// The owner can import from an older browser at any time, including after first launch.
+const vendorNames=new Set(window.PULSE_CATALOG.vendorNames)
+function included(x,scope){
+ if(x.muted||(x.matchType==="Mentioned only"&&rules.$mentions?.hide))return false
+ if(scope==='all')return x.hit.length>0||x.actionable
+ if(scope==='focus')return ['Direct','Possible','Mentioned only'].includes(x.matchType)
+ return x.matchType===scope
+}
+let data={items:[],sources:{}},terms=JSON.parse(store.getItem('pulse.watch')||'["Microsoft","Google","Mozilla"]'),tab=1,page=0,rows=[],online=false
+const time=t=>{
+ if(!t)return '—'
+ const d=new Date(t)
+ if(!Number.isFinite(d.getTime()))return '—'
+ const two=n=>String(n).padStart(2,'0')
+ return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+', '+two(d.getHours())+':'+two(d.getMinutes())
+}
+function dates(x){
+ const start=time(x.date),updated=time(x.changed)
+ return 'Published '+start+(updated!=='—'&&updated!==start?' · Updated '+updated:'')
+}
+function score(x){return x.score>=9?'Critical':x.score>=7?'High':x.score>=4?'Medium':x.score>0?'Low':x.score===0?'None':'Unscored'}
+const inventories=window.PULSE_CATALOG.inventories
+for(const label of [...Object.keys(inventories),'Personal'])document.getElementById('group').add(new Option(label,label))
+const aliases=window.PULSE_CATALOG.aliases
+const recorded={}
+Object.assign(recorded,JSON.parse(store.getItem('pulse.versions')||'{}'))
+const catalog=new Map()
+for(const [group,list] of Object.entries(inventories)){
+ for(const name of list.split('|')){
+ if(!catalog.has(name))catalog.set(name,[])
+ catalog.get(name).push(group)
+ }
+}
+const normalize=s=>String(s||'').toLowerCase().replace(/[_‐‑–-]/g,' ').replace(/\s+/g,' ').trim()
+const ambiguous=new Set(window.PULSE_CATALOG.ambiguous)
+const patterns=new Map()
+for(const name of catalog.keys()){
+ for(const alias of [name,...(aliases[name]||[])]){
+ const key=normalize(alias)
+ patterns.set(key,name)
+ }
+}
+const quote=s=>s.replace(/[.*+?^$()|[\]\\]/g,'\\$&')
+const rx=new RegExp('(?<![\\p{L}\\p{N}])(?=('+[...patterns.keys()].sort((a,b)=>b.length-a.length).map(quote).join('|')+')(?![\\p{L}\\p{N}]))','gu')
+const disabled=new Set(JSON.parse(store.getItem('pulse.muted')||'[]'))
+function match(x){
+ const raw=[x.product,x.title,x.desc].filter(Boolean).join('\n'),text=normalize(raw),found=new Set()
+ for(const m of text.matchAll(rx)){
+ const name=patterns.get(m[1])
+ if(!x.includeMuted&&disabled.has(name))continue
+ const tail=text.slice(m.index),before=text.slice(0,m.index)
+ if(name==='Go'&&m[1]==='go'&&normalize(x.product)!=='go'&&!/\bGo(?:\s+v?1\.\d+|\s+(?:packages?|modules?|compiler|stdlib|versions?|programs?|applications?|libraries|library)\b)|^Go$/m.test(raw))continue
+ if(name==='file-type'&&!/\bfile-type\b/i.test(raw)&&normalize(x.product)!=='file type')continue
+ if(name==='PHP'&&(before.endsWith('.')||/^php (?:storm|stan|my admin)\b/.test(tail)))continue
+ if(name==='Linux Kernel'&&/(?:wsl2?|wsl 2|windows subsystem for) $/.test(before))continue
+ if(name==='NGINX'&&before.endsWith('ingress '))continue
+ if(name==='NGINX Ingress Controller (F5)'&&before.endsWith('kubernetes '))continue
+ if(name==='Kubernetes'&&/^kubernetes (?:nginx ingress controller|ingress nginx)\b/.test(tail))continue
+ if(name==='Kubernetes'&&before.endsWith('cloud on '))continue
+ if(name==='Microsoft SQL Server'&&/^sql server integration services\b/.test(tail))continue
+ if(ambiguous.has(name)&&!raw.includes(name)&&!normalize(x.product).split(' ').includes(m[1])&&normalize(x.product)!==m[1])continue
+ if(name==='Visual Studio'&&text.slice(m.index).startsWith('visual studio code'))continue
+ if(name==='Git'&&text.slice(m.index-1,m.index+3)==='.git')continue
+ if(name==='Git'&&before.endsWith('jenkins '))continue
+ if(name==='Fusion'&&/\bvmware\b/.test(text))continue
+ found.add(name)
+ }
+ return [...found]
+}
+function readRules(){
+ const saved=JSON.parse(store.getItem('pulse.rules')||'{}')
+ // Earlier versions stored default values for every row, including untouched ones.
+ if(!saved.$groups){
+ for(const rule of Object.values(saved)){
+ if(rule.mine==='all')delete rule.mine
+ if(rule.banner==='urgent')delete rule.banner
+ }
+ saved.$groups={mine:{},banner:{}}
+ }
+ return saved
+}
+let rules=readRules()
+function inherited(name,key,groups){
+ const source=Object.keys(groups[key]).reverse().find(g=>catalog.get(name)?.includes(g))
+ return {source,value:source?groups[key][source]:key==='mine'?'all':'urgent'}
+}
+function effective(name,key){
+ return rules[name]?.[key]??inherited(name,key,rules.$groups).value
+}
+function gate(rule,x){
+ if(typeof rule==='number')return x.score!=null&&x.score>=rule
+ return rule==='all'||(rule==='p0'&&x.p===0)||(rule==='p1'&&x.p<=1)
+}
+function ruleField(n,key,title,group=false){
+ const rule=(group?rules.$groups[key][n]:rules[n]?.[key])??'inherit',numeric=typeof rule==='number'
+ const options={inherit:group?'No rule':'Auto',all:'All',p0:'P0 only',p1:'P0 + P1',score:'CVSS ≥',off:'Off'}
+ if(key==='banner')options.urgent='Urgent only'
+ const label=esc(n+' '+title)
+ return '<div><small>'+title+'</small><div class="rule"><select aria-label="'+label+'" class="'+key+'">'+Object.entries(options).map(([v,t])=>'<option value="'+v+'" '+(v===(numeric?'score':rule)?'selected':'')+'>'+t+'</option>').join('')+'</select><input aria-label="'+label+' minimum CVSS" type="number" min="0" max="10" step=".1" required value="'+(numeric?rule:9.8)+'" '+(numeric?'':'hidden')+'></div></div>'
+}
+function groupEditor(){
+ const draft=structuredClone(rules.$groups)
+ const picker=$('groupPicker'),fields=$('groupFields')
+ for(const [name,list] of Object.entries(inventories)){
+ picker.add(new Option(name+' · '+list.split('|').length,name))
+ const row=document.createElement('div')
+ row.dataset.group=name
+ row.innerHTML=ruleField(name,'mine','My Threats',true)+ruleField(name,'banner','Windows banners',true)
+ fields.append(row)
+ }
+ function showGroup(){
+ for(const row of fields.children)row.hidden=row.dataset.group!==picker.value
+ }
+ picker.onchange=showGroup
+ showGroup()
+ function preview(){
+ for(const row of $('catalog').children){
+ const name=row.querySelector('.build').dataset.name
+ for(const key of ['mine','banner']){
+ const select=row.querySelector('.'+key),{source,value}=inherited(name,key,draft)
+ const caption=typeof value==='number'?'CVSS ≥ '+value:select.querySelector('option[value="'+value+'"]').text
+ select.options[0].text='Auto · '+caption
+ select.closest('.rule').previousElementSibling.textContent=(key==='mine'?'My Threats':'Windows banners')+(select.value==='inherit'&&source?' · '+source:'')
+ }
+ }
+ }
+ function edit(e){
+ const select=e.target.closest('.rule').querySelector('select'),num=select.nextElementSibling
+ num.hidden=select.value!=='score'
+ if(!num.hidden&&!num.validity.valid)return
+ const name=select.closest('[data-group]').dataset.group
+ const channel=draft[select.className]
+ delete channel[name]
+ if(select.value!=='inherit')channel[name]=num.hidden?select.value:num.valueAsNumber
+ preview()
+ }
+ fields.oninput=edit
+ $('catalog').addEventListener('change',e=>{if(e.target.tagName==='SELECT')preview()})
+ preview()
+ return ()=>{
+ for(const num of fields.querySelectorAll('input:not([hidden])')){
+ if(!num.checkValidity()){
+ picker.value=num.closest('[data-group]').dataset.group;showGroup();num.focus();num.reportValidity();return
+ }
+ }
+ return draft
+ }
+}
+function inventoryEditor(){
+ const box=$('catalog')
+ box.innerHTML=[...catalog].sort(([a],[b])=>a.localeCompare(b)).map(([n,g])=>'<div class="source stock"><label><input type="checkbox" value="'+esc(n)+'" '+(disabled.has(n)?'':'checked')+'> '+esc(n)+'<br><small>'+esc(g.join(' · '))+'</small></label><div><small>Installed versions</small><input class="build" data-name="'+esc(n)+'" aria-label="'+esc(n)+' versions" maxlength="30000" placeholder="Versions" value="'+esc(recorded[n])+'"></div>'+ruleField(n,'mine','My Threats')+ruleField(n,'banner','Windows banners')+'</div>').join('')
+ for(const row of box.children){
+ const on=row.querySelector('input[type=checkbox]')
+ on.onchange=()=>{for(const e of row.querySelectorAll('.rule select,.rule input'))e.disabled=!on.checked}
+ on.onchange()
+ }
+ box.onchange=e=>{if(e.target.tagName==='SELECT')e.target.nextElementSibling.hidden=e.target.value!=='score'}
+ $('lookup').oninput=()=>{for(const l of box.children){l.hidden=!normalize([l.querySelector('label').textContent,...(aliases[l.querySelector('.build').dataset.name]||[])].join(' ')).includes(normalize($('lookup').value));l.querySelector('label').hidden=l.hidden}}
+}
+let previous,historyDB,readMap=new Map(),away=0,visitStarted=Date.now(),storageError=false
+function failed(){storageError=true;$('storage').textContent='History unavailable. Changes may not persist.'}
+function getHistory(key){return Promise.resolve(unpack(STATE.history[key]))}
+function putHistory(key,value){STATE.history[key]=pack(value);queueState('history',key,STATE.history[key])}
+// Read marks and snapshots from IndexedDB (PULSE 2.11 and older), copied once to the server.
+async function browserHistory(){
+ const db=await new Promise((resolve,reject)=>{const req=indexedDB.open('PulseHistory',1);req.onupgradeneeded=()=>req.result.createObjectStore('state');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})
+ const legacy={}
+ for(const key of ['read','snapshot','visit','revFormat']){
+  const value=await new Promise(resolve=>{const req=db.transaction('state').objectStore('state').get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(undefined)})
+  if(value!==undefined)legacy[key]=value
+ }
+ db.close();return legacy
+}
+async function importBrowser(){
+ if(!allowLegacy)return
+ const prefs={}
+ for(const k of ['watch','versions','muted','rules','period','sort','statsPeriod']){
+ const key='pulse.'+k,v=localStorage.getItem(key)
+ if(v!==null){
+ if(['watch','versions','muted','rules'].includes(k)){
+ const value=JSON.parse(v)
+ if(!value||typeof value!=='object'||Array.isArray(value)!==['watch','muted'].includes(k))throw Error('Invalid settings')
+ }
+ prefs[key]=v
+ }
+ }
+ const legacy=await browserHistory()
+ const marks=legacy.read instanceof Map?legacy.read:new Map()
+ const count=Object.keys(prefs).length
+ if(!count&&!marks.size&&!legacy.snapshot){modal('Import browser data','<p>No older PULSE data found here. Open this page in the browser profile and address previously used for PULSE.</p>');return}
+ modal('Import browser data','<p>Found '+count+' settings and '+marks.size+' read marks in this browser.</p><p>Replace corresponding watchlist and view settings, merge missing read marks and keep your current cases. This does not change the original browser data.</p><button class="primary" id="confirmImport">Import and reload</button> <small id="importStatus"></small>')
+ $('confirmImport').onclick=async()=>{
+ $('confirmImport').disabled=true
+ try{
+ await sendState()
+ const changes=Object.entries(prefs).map(([key,value])=>({kind:'prefs',key,value}))
+ const merged=new Map(readMap)
+ const latest=new Map(data.items.map(x=>[x.id,x.rev]))
+ for(const [key,value] of marks)if(!merged.has(key))merged.set(key,legacy.revFormat===data.revFormat?value:latest.get(key)||value)
+ changes.push({kind:'history',key:'read',value:pack(merged)})
+ if(legacy.snapshot&&(!previous?.at||previous.at>=visitStarted)){
+ changes.push({kind:'history',key:'visit',value:pack({base:legacy.snapshot,started:Date.now()})})
+ }
+ changes.push({kind:'prefs',key:'pulse.socradarBaseline',value:null})
+ await post('/state',{changes})
+ pendingState.clear();location.reload()
+ }catch{$('importStatus').textContent='Import failed. Retry after checking the local server.';$('confirmImport').disabled=false}
+ }
+}
+// A visit ends after 30 minutes without PULSE open in front. Reloading the page keeps
+// the same visit, so "Since last visit" still compares with the end of the previous one.
+const VISIT_GAP=1800000
+async function beginVisit(force){
+ const last=await getHistory('snapshot'),visit=await getHistory('visit')
+ if(!force&&visit&&last&&Date.now()-last.at<VISIT_GAP){previous=visit.base;visitStarted=visit.started;return}
+ previous=last;visitStarted=Date.now()
+ putHistory('visit',{base:last,started:visitStarted})
+}
+// A new fingerprint format would make every CVE look unread and updated. Keep the
+// read marks: anything read under the previous format stays read.
+async function carryReadMarks(){
+ if(!historyDB||!data.revFormat)return
+ const format=await getHistory('revFormat')
+ if(format===data.revFormat)return
+ for(const x of data.items)if(readMap.has(x.id))readMap.set(x.id,x.rev)
+ putHistory('read',readMap)
+ putHistory('revFormat',data.revFormat)
+}
+async function startHistory(){
+ try{
+ if(STATE.offline)throw new Error('PULSE server state unavailable')
+ // Legacy browser data is imported only after an explicit selection by the owner.
+ historyDB=true
+ await beginVisit(false)
+ readMap=await getHistory('read')||new Map()
+ }catch(e){failed()}
+}
+function saveSnapshot(){
+ if(!historyDB||!data.items.length||!data.items[0].rev||document.hidden)return
+ const snap={at:Date.now(),format:data.revFormat,signals:new Map(data.items.filter(x=>!x.news).map(x=>[x.id,signals(x)])),items:new Map(data.items.map(x=>[x.id,x.rev]))}
+ putHistory('snapshot',snap)
+ if(!previous)previous=snap
+}
+function classify(x){
+ const earlier=previous?.items.get(x.id)
+ x.activity=!previous||!x.rev?'':!earlier?'New':earlier!==x.rev&&previous.format===data.revFormat?'Updated':''
+ if(!x.news)prioritize(x)
+ else if(x.activity==='New'&&x.t<previous?.at&&!previous?.signals)x.activity=''
+ x.read=!!x.rev&&readMap.get(x.id)===x.rev
+}
+function setRead(items,value){
+ for(const x of items){
+ if(value)readMap.set(x.id,x.rev)
+ else readMap.delete(x.id)
+ classify(x)
+ }
+ if(historyDB)putHistory('read',readMap)
+ render()
+}
+document.addEventListener('visibilitychange',async()=>{
+ if(document.hidden){away=Date.now();return}
+ if(historyDB){
+ if(away&&Date.now()-away>VISIT_GAP)await beginVisit(true)
+ readMap=await getHistory('read')||new Map()
+ data.items.forEach(classify);render();saveSnapshot()
+ }
+ load()
+})
+const pct=p=>p==null?'—':p>0&&p<.0001?'<0.01%':(p*100).toFixed(2)+'%'
+const phases=['New','Investigating','Patch pending','Resolved','Not affected','Accepted risk']
+for(const s of phases)$('stage').add(new Option(s,s))
+function phase(x){return x.work?.stage||'New'}
+function pin(x){return !!x.work?.pinned}
+function stages(x){
+ if(x.news)return ''
+ return (pin(x)?'<span class="star" title="Bookmarked">★ </span>':'')+(phase(x)==='New'?'':'<span class="tag topic">'+esc(phase(x))+'</span> ')
+}
+function compareVersion(a,b){
+ if(!/^\d+(\.\d+)*$/.test(a)||!/^\d+(\.\d+)*$/.test(b))return null
+ const v=a.split('.').map(Number),w=b.split('.').map(Number)
+ for(let i=0;i<Math.max(v.length,w.length);i++){
+ const d=(v[i]||0)-(w[i]||0)
+ if(d)return Math.sign(d)
+ }
+ return 0
+}
+function inRange(v,c){
+ const part=c.criteria?c.criteria.split(':')[5]:'*'
+ if(part!=='*'){const d=compareVersion(v,part);if(d!==0)return d===null?null:false}
+ let bounded=part!=='*'
+ for(const [key,allowed] of [['versionStartIncluding',d=>d>=0],['versionStartExcluding',d=>d>0],['versionEndIncluding',d=>d<=0],['versionEndExcluding',d=>d<0]]){
+ if(!c[key])continue
+ bounded=true
+ const d=compareVersion(v,c[key])
+ if(d===null)return null
+ if(!allowed(d))return false
+ }
+ return bounded?true:null
+}
+const cpeNames=window.PULSE_CATALOG.cpeNames
+const cpeAliases=window.PULSE_CATALOG.cpeAliases
+function productKey(s){return normalize(s).replace(/[\s._-]/g,'')}
+const productIndex=new Map([...patterns].map(([alias,name])=>[productKey(alias),name]))
+for(const [k,v] of Object.entries(window.PULSE_CATALOG.productExtras))productIndex.set(k,v)
+function cpeProduct(c){
+ const [vendor,product]=c.criteria.split(':').slice(3,5)
+ const mapped=cpeAliases[vendor+':'+product]
+ if(mapped)return mapped
+ if(vendor==='microsoft'&&/^windows_server(?:_|$)/.test(product))return 'Windows Server'
+ const exact=Object.keys(cpeNames).find(n=>cpeNames[n]===vendor+':'+product)
+ if(exact)return exact
+ const name=productIndex.get(productKey(product))||productIndex.get(productKey(vendor+' '+product))
+ return name&&!ambiguous.has(name)&&!cpeNames[name]?name:null
+}
+function cpeHits(x){
+ return [...new Set((x.cpe||[]).map(cpeProduct).filter(n=>n))]
+}
+let defender=JSON.parse(store.getItem('pulse.defender')||'null')
+function importedVersions(groups){
+ return [...new Set(groups.flatMap(g=>Object.keys(g.counts)))].sort((a,b)=>b.localeCompare(a,'en',{numeric:true}))
+}
+function defenderImport(){
+ modal('Import Defender CSV','<p>Choose the per-version export and optionally the product summary. A summary alone provides product totals only.</p><input type="file" id="csvFiles" accept=".csv" multiple><div id="csvPreview" role="status"></div><button id="csvSave" class="primary" disabled>Import inventory</button>')
+ const input=$('csvFiles'),save=$('csvSave'),preview=$('csvPreview')
+ input.onchange=async()=>{
+  save.disabled=true
+  if(!input.files.length||input.files.length>2){preview.textContent='Select one or two CSV files.';return}
+  input.disabled=true
+  try{
+   const files=await Promise.all([...input.files].map(f=>f.text()))
+   const result=await post('/defender-preview',{files})
+   if(result.error){preview.textContent=result.error;return}
+   const updated={...recorded}
+   for(const [name,groups] of Object.entries(defender?.products||{})){
+    const previous=new Set(importedVersions(groups))
+    const manual=inventoryVersions(name).filter(v=>!previous.has(v))
+    updated[name]=manual.join(', ')
+   }
+   const entries=Object.entries(result.products)
+   for(const [name,groups] of entries)updated[name]=importedVersions(groups).join(', ')
+   preview.innerHTML='<p>'+entries.length+' watchlist products · '+(result.rows-result.matched)+' source products skipped</p><p>Replaces the previous Defender snapshot and installed versions for matching products. Save any watchlist edits before importing.</p><div style="max-height:35vh;overflow:auto">'+entries.map(([name,groups])=>'<p><strong>'+esc(name)+'</strong><br>'+esc(updated[name])+'</p>').join('')+'</div>'
+   save.disabled=false
+   save.onclick=async()=>{
+    save.disabled=input.disabled=true
+    try{
+     await sendState()
+     const changes=[['pulse.versions',updated],['pulse.defender',result]].map(([key,v])=>({kind:'prefs',key,value:JSON.stringify(v)}))
+     await post('/state',{changes})
+     for(const change of changes)STATE.prefs[change.key]=change.value
+     Object.assign(recorded,updated)
+     defender=result
+     $('dialog').close()
+     render()
+    }catch{preview.textContent='Save failed. Select the files again.';input.disabled=false}
+   }
+  }catch{preview.textContent='Unable to read CSV. Check file size (12 MB combined) and encoding.'}
+  finally{input.disabled=false}
+ }
+}
+function deviceBounds(groups,selected){
+ let lower=0,upper=0
+ for(const group of groups){
+  const values=Object.entries(group.counts).filter(([v])=>selected.has(v)).map(([,count])=>count)
+  if(!values.length)continue
+  if(group.complete&&group.total&&values.length===Object.keys(group.counts).length){
+   lower=Math.max(lower,group.total)
+   upper+=group.total
+  }else{
+   if(values.includes(null))return 'Unknown'
+   lower=Math.max(lower,...values)
+   upper+=Math.min(group.total??Infinity,values.reduce((sum,n)=>sum+n,0))
+  }
+ }
+ return lower===upper?String(lower):lower+'–'+upper
+}
+function defenderAssessment(x,result){
+ if(!defender||x.news)return []
+ const assessments=[]
+ const cpes=x.cpe||[]
+ const products=result?.products||[]
+ const candidates=new Set([...x.hit.filter(n=>!x.mentions?.includes(n)),...cpes.map(cpeProduct),...products.map(p=>productIndex.get(productKey(p.product)))])
+ for(const name of candidates){
+  if(!name||!Object.hasOwn(defender.products,name))continue
+  const groups=defender.products[name]
+  const installed=inventoryVersions(name)
+  if(!installed.length)continue
+  const ranges=cpes.filter(c=>cpeProduct(c)===name&&(c.criteria.split(':')[5]!=='*'||Object.keys(c).some(k=>k.startsWith('version'))))
+  for(const product of products){
+   if(productIndex.get(productKey(product.product))===name)ranges.push(...product.ranges)
+  }
+  const affected=new Set()
+  let unknown=false
+  const versions=installed.map(version=>{
+   const checks=ranges.map(c=>inRange(version,c))
+   const hit=checks.includes(true)
+   const uncertain=!checks.length||checks.includes(null)
+   const present=groups.some(g=>Object.hasOwn(g.counts,version))
+   if(hit)affected.add(version)
+   if(!present||(!hit&&uncertain))unknown=true
+   return {version,hit,uncertain,present}
+  })
+  const total=unknown?'Unknown':deviceBounds(groups,affected)
+  assessments.push({name,groups,versions,total,affected:affected.size})
+ }
+ return assessments
+}
+function defenderLabel(x,result){
+ if(!defender||x.news)return ''
+ const items=defenderAssessment(x,result)
+ if(!items.length)return x.matchType==='Mentioned only'?'':x.hit.length?'<div class="meta">Defender · No matching inventory</div>':''
+ return items.map(({name,total,affected,versions})=>{
+  const label=total==='Unknown'?(affected?'In range · Device count unknown':'Unknown · Verify versions'):
+   total==='0'?'Outside range · 0 devices':'Potentially affected · '+total+(total==='1'?' device':' devices')
+  const color=affected?'warn':total==='0'?'mint':''
+  const detail=items.length>1||x.hit[0]!==name?esc(name)+' · ':''
+  return '<div class="meta '+color+'" title="Defender · Imported '+esc(time(defender.at))+' · '+versions.length+' versions">Defender · '+detail+label+'</div>'
+ }).join('')
+}
+function pair(k,v,cls=''){
+ return '<dt>'+k+'</dt><dd class="'+cls+'">'+v+'</dd>'
+}
+function fold(label,content,less=label){
+ return '<button type="button" class="fold" data-less="'+esc(less)+'" data-more="'+esc(label)+'" aria-expanded="false">'+esc(label)+'</button><div hidden>'+content+'</div>'
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button.fold,button.actionToggle')
+ if(!b)return
+ const panel=b.nextElementSibling
+ panel.hidden=!panel.hidden
+ b.setAttribute('aria-expanded',String(!panel.hidden))
+ if(b.dataset.more)b.textContent=panel.hidden?b.dataset.more:b.dataset.less
+})
+function defenderPanel(x,result){
+ const items=defenderAssessment(x,result)
+ const panels=items.map(({name,groups,versions,total,affected})=>{
+  const rows=versions.slice().sort((a,b)=>Number(b.hit)-Number(a.hit)||Number(b.uncertain)-Number(a.uncertain)).map(({version,present,hit,uncertain})=>{
+   const count=present?deviceBounds(groups,new Set([version])):'—'
+   return '<div><span>'+esc(version)+'</span><span>'+esc(String(count))+'</span><span class="'+(hit?'risk':uncertain?'uncertain':'outside')+'">'+(hit?'In range':uncertain?'Unknown':'Outside')+'</span></div>'
+  })
+  const unknown=total==='Unknown',zero=total==='0'
+  const state=affected?'Potentially affected':unknown?'Unknown':zero?'Outside range':'Potentially affected'
+  const tone=affected?'risk':unknown?'uncertain':zero?'outside':'risk'
+  const extra=rows.length>5?fold('Show all versions ('+rows.length+')',rows.slice(5).join(''),'Show fewer versions').replace('<div hidden>','<div class="remaining" hidden>'):''
+  return '<section><strong>'+esc(name)+'</strong><div class="'+tone+'">'+state+'<span class="deviceCount">'+(unknown?'Device count unknown':esc(String(total))+(total==='1'?' device':' devices'))+'</span></div><div class="devices"><div class="labels"><span>Version</span><span>Devices</span><span>Status</span></div>'+rows.slice(0,5).join('')+extra+'</div><small>Defender · Last import '+time(defender.at)+'</small><small>Numeric ranges only. Device counts may overlap.</small></section>'
+ })
+ const mentioned=x.mentions?.filter(n=>x.hit.includes(n)&&!items.some(i=>i.name===n)&&!result?.products?.some(p=>productIndex.get(productKey(p.product))===n))
+ if(mentioned?.length)panels.push('<section><strong class="mentionMatch">Mentioned only</strong><dl class="pairs">'+pair('Affected product',esc(x.product||'See CVE record'))+pair('Mentioned',esc(mentioned.join(', ')))+'</dl><small>These names appear in the text only. Device counts omitted.</small></section>')
+ if(!items.length&&(!mentioned?.length||x.matchType==='Direct'))panels.unshift('<section class="meta">No inventory data'+(defender?' · No matching inventory':' · No Defender import')+'</section>')
+ return '<div class="inventoryReview"><div class="eyebrow">Exposure assessment</div>'+panels.join('')+'</div>'
+}
+function inventoryVersions(n){
+ return String(recorded[n]||'').split(/[,/]/).map(s=>s.trim()).filter(Boolean)
+}
+function checkRows(name,ranges){
+ return inventoryVersions(name).map(v=>{
+ const checks=ranges.map(c=>inRange(v,c))
+ const label=checks.includes(true)?'Potentially affected':!checks.length||checks.includes(null)?'Verification required':'Outside listed numeric ranges'
+ return '<div class="source deviceRow"><span>'+esc(name)+' · '+esc(v)+'</span> <span class="'+(checks.includes(true)?'warn':'meta')+'">'+label+'</span></div>'
+ }).join('')
+}
+function versionRows(x){
+ const rows=x.hit.filter(n=>!x.mentions?.includes(n)&&catalog.has(n)&&inventoryVersions(n).length&&!defender?.products[n]).map(n=>checkRows(n,(x.cpe||[]).filter(c=>cpeProduct(c)===n))).join('')
+ return rows?'<h3>Inventory · NVD</h3>'+rows+'<small>Numeric comparisons only. Confirm platform and build with the vendor.</small>':''
+}
+function versionDialog(x,result){
+ const sections=result.products.map(p=>{
+ const name=productIndex.get(productKey(p.product))
+ const matches=name&&!disabled.has(name)&&inventoryVersions(name).length?checkRows(name,p.ranges):'<small>No matching version saved for this product.</small>'
+ return '<h3>'+esc(p.product)+'</h3><p>'+p.ranges.map(r=>esc(r.label)).join('<br>')+'</p>'+matches
+ }).join('')
+ modal('Check versions · '+x.id,defenderPanel(x,result)+versionRows(x)+'<h3>CVE record · reported ranges</h3>'+(sections||'<p class="warn">'+(result.available?'No unambiguous range reported.':'Source unavailable. Try again later.')+'</p>')+'<p class="meta">Only the public CVE ID is sent for lookup. Product names and versions are compared locally. Verify vendor, edition, platform and build before closing a case.</p><a target="_blank" rel="noopener noreferrer" href="https://www.cve.org/CVERecord?id='+encodeURIComponent(x.id)+'">CVE record ↗</a>')
+}
+function teamsDialog(result){
+ modal('Teams · message preview','<textarea id="teamsText" rows="13" readonly aria-label="Teams message"></textarea><p id="teamsNote" class="meta"></p><div class="row"><button id="copyTeams" class="primary">Copy message</button>'+(result.token?'<button id="toChannel">Send to '+esc(result.label)+'</button>':'')+'</div>')
+ const text=$('teamsText'),hint=$('teamsNote')
+ text.value=result.text
+ hint.textContent=result.token?'Review before sending. Preview valid for five minutes.':'Copy and paste into Teams. No channel configured.'
+ $('copyTeams').onclick=async()=>{
+ try{await navigator.clipboard.writeText(text.value);hint.textContent='Copied. Paste into Teams.'}
+ catch{text.select();hint.textContent='Press Ctrl+C to copy.'}
+ }
+ if(result.token)$('toChannel').onclick=async e=>{
+ const button=e.currentTarget
+ if(!confirm('Send this exact preview to '+result.label+' via Teams Workflows?'))return
+ button.disabled=true
+ hint.textContent='Sending…'
+ try{
+ const sent=await post('/teams-send',{token:result.token})
+ hint.textContent=sent.accepted?'Workflow accepted the request. Check Teams for delivery.':'Delivery uncertain. Check Teams before retrying.'
+ }catch{hint.textContent='Preview expired or delivery uncertain. Check Teams before retrying.'}
+ }
+}
+$('list').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-versions],button[data-teams]')
+ if(!b)return
+ const x=rows.find(v=>v.id===(b.dataset.teams||b.dataset.versions))
+ if(!x)return
+ const teams=!!b.dataset.teams
+ modal(teams?'Teams · message preview':'Check versions','<p id="waiting">Loading public details…</p>')
+ const wait=$('waiting')
+ try{
+ const result=await (teams?post('/teams-preview',{id:x.id}):loadVersions(x))
+ if(!$('dialog').open||wait!==$('waiting'))return
+ if(teams)teamsDialog(result)
+ else versionDialog(x,result)
+ }catch{wait.textContent='Details unavailable. Check Pulse and try again.'}
+})
+function plot(x){
+ const t=x.trend||[]
+ if(!t.length)return '<p class="meta">No EPSS history yet.</p>'
+ const delta=t.length>1?(t.at(-1)[1]-t.at(-2)[1])*100:null
+ return '<div class="trend"><b>EPSS history</b> <small>'+esc(t[0][0])+' — '+esc(t.at(-1)[0])+' · '+t.length+' observations</small> '+(delta===null?'':'<strong class="'+(delta>=10?'warn':'mint')+'">'+(delta>0?'+':'')+delta.toFixed(2)+' pp</strong>')+
+ '<div class="bars">'+t.map(([d,p])=>'<i title="'+esc(d)+' · '+esc(pct(p))+'" style="height:'+Math.max(3,100*p)+'%"></i>').join('')+'</div><small>0–100% · hover for daily scores · change vs previous observation</small></div>'
+}
+function controls(x){
+ const id=esc(x.id)
+ const read='<button data-review="'+id+'">'+(x.read?'Mark unread':'✓ Mark read')+'</button>'
+ if(x.news)return read
+ return versionRows(x)+'<div class="rowActions">'+read+'<button data-pin="'+id+'">'+(pin(x)?'★ Remove bookmark':'☆ Bookmark')+'</button><button data-case="'+id+'">Case · '+esc(phase(x))+'</button><button class="actionToggle" aria-expanded="false">Actions ▾</button><div class="actionList" hidden>'+mailButton(x,false)+'<button data-versions="'+id+'">Check versions</button><button data-trend="'+id+'">EPSS history</button></div></div>'
+}
+async function post(path,payload){
+ const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+ if(!res.ok)throw Error('Local request failed: '+res.status)
+ return res.json()
+}
+function modal(title,content){
+ $('body').innerHTML='<h2>'+esc(title)+'</h2>'+content
+ if(!$('dialog').open)$('dialog').showModal()
+}
+async function updateCase(id,patch){
+ const value=await post('/case',{id,...patch})
+ const x=data.items.find(r=>r.id===id)
+ if(x)x.work=value
+ version='';render()
+}
+function span(h){const a=Math.abs(h);return a<48?a.toFixed(a<10?1:0)+' h':(a/24).toFixed(1)+' d'}
+const externalSources=['Microsoft Defender','SOCRadar','CERT Polska','Other']
+function leadText(x,at){
+ if(!x.firstSeen||!x.firstTrusted)return '<small>PULSE saw it before lead tracking started</small>'
+ const h=(at-x.firstSeen)/3600000
+ return Math.abs(h)<1/60?'<small>same time as PULSE</small>':'<b class="'+(h>0?'mint':'warn')+'">PULSE '+span(h)+(h>0?' earlier':' later')+'</b>'
+}
+function localInput(ms){const d=new Date(ms-new Date(ms).getTimezoneOffset()*60000);return d.toISOString().slice(0,16)}
+function caseDialog(x){
+ const w=x.work||{}
+ modal(x.id,'<form id="caseForm"><label>Workflow status<select id="nextStage">'+phases.map(s=>'<option'+(s===phase(x)?' selected':'')+'>'+s+'</option>').join('')+'</select></label><label>Jira ticket URL<input id="jira" type="url" pattern="https://.+" maxlength="1024" placeholder="https://…" value="'+esc(w.jira)+'"></label>'+(w.jira&&/^https:\/\//i.test(w.jira)?'<a href="'+esc(w.jira)+'" target="_blank" rel="noopener noreferrer">Open ticket ↗</a>':'')+'<label>Add local note<textarea id="comment" rows="3" maxlength="4000"></textarea></label><button class="primary">Save changes</button> <small id="saveState">Local to this PC · read status stays separate</small></form>'+externalBlock(x)+'<h3>Activity</h3>'+([...(w.log||[])].reverse().map(([at,msg])=>'<div class="source"><small>'+esc(new Date(at).toLocaleString('en-GB'))+'</small><div class="note">'+esc(msg)+'</div></div>').join('')||'<small>No activity yet.</small>'))
+ $('caseForm').onsubmit=async e=>{
+ e.preventDefault()
+ const button=e.target.querySelector('button')
+ button.disabled=true
+ try{await updateCase(x.id,{stage:$('nextStage').value,note:$('comment').value,jira:$('jira').value});$('dialog').close()}
+ catch{$('saveState').textContent='Could not save. Check the URL and local server.';button.disabled=false}
+ }
+}
+function externalBlock(x){
+ const ext=(x.work||{}).external||{}
+ return '<h3>Lead time</h3><p class="meta">'+(x.firstSeen?'PULSE first saw this CVE '+esc(time(x.firstSeen))+' via '+esc(x.firstSource)+(x.firstTrusted?'':' (before lead tracking started)'):'First sighting not recorded')+'. Add when another channel reported it to measure the lead.</p>'+
+ Object.entries(ext).map(([s,at])=>'<div class="source">'+esc(s)+' · '+esc(time(at))+' · '+leadText(x,at)+' <button type="button" data-ext-remove="'+esc(s)+'">Remove</button></div>').join('')+
+ '<form id="extForm" class="row"><label>Also reported by<select id="extSource">'+externalSources.map(s=>'<option>'+s+'</option>').join('')+'</select></label><label>When<input id="extAt" type="datetime-local" required value="'+localInput(Date.now())+'"></label><button>Add</button></form>'
+}
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='extForm')return
+ e.preventDefault()
+ const id=$('body').querySelector('h2')?.textContent,at=new Date($('extAt').value).getTime()
+ if(!id||!at)return
+ try{await updateCase(id,{external:{source:$('extSource').value,at}});const x=data.items.find(r=>r.id===id);if(x)caseDialog(x)}
+ catch{$('extForm').insertAdjacentHTML('beforeend','<small class="warn">Could not save.</small>')}
+})
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-ext-remove]')
+ if(!b)return
+ const id=$('body').querySelector('h2')?.textContent
+ await updateCase(id,{external:{source:b.dataset.extRemove,at:null}});const x=data.items.find(r=>r.id===id);if(x)caseDialog(x)
+})
+$('list').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-case],button[data-pin],button[data-trend]')
+ if(!b)return
+ const x=rows.find(v=>v.id===(b.dataset.pin||b.dataset.case||b.dataset.trend))
+ if(!x)return
+ if(b.dataset.case)return caseDialog(x)
+ if(b.dataset.trend)return modal(x.id,plot(x)+(x.trend||[]).slice().reverse().map(([d,p])=>'<div class="source">'+esc(d)+' · '+esc(pct(p))+'</div>').join(''))
+ b.disabled=true
+ try{await updateCase(x.id,{pinned:!pin(x)})}catch{b.disabled=false;modal('Bookmark unavailable','Check the local server and try again.')}
+})
+function counts(items,by){
+ const m=new Map()
+ for(const x of items)for(const k of by(x)){
+ if(!m.has(k))m.set(k,new Set())
+ m.get(k).add(x.id)
+ }
+ return [...m].sort((a,b)=>b[1].size-a[1].size)
+}
+const statPeriods=new Map([['24','Last 24 hours'],['168','Last 7 days'],['720','Last 30 days'],['since','Since last visit'],['all','All time']])
+async function showStatistics(scroll=0,period=store.getItem('pulse.statsPeriod')||'720'){
+ const hasVisit=previous?.at>0&&previous.at<visitStarted
+ if(!statPeriods.has(period)||(period==='since'&&!hasVisit))period='720'
+ const now=Date.now(),since=period==='since',all=period==='all'
+ const cutoff=all?-Infinity:since?previous.at:now-Number(period)*3600000
+ const inRange=t=>t>=cutoff&&t<=now
+ const range=statPeriods.get(period)
+ const cv=data.items.filter(x=>!x.news)
+ const selection=cv.filter(x=>since?x.activity||x.rise:inRange(x.t))
+ const cases=cv.filter(x=>x.work&&(all||inRange(x.work.log?.at(-1)?.[0])))
+ const kevs=cv.filter(x=>x.kev&&(since?x.newKev:inRange(Date.parse(x.kev))))
+ const choices=[]
+ function chart(title,pairs){
+ const max=Math.max(1,...pairs.map(p=>p[1].size))
+ return '<h3>'+title+'</h3>'+(pairs.slice(0,8).map(([key,ids])=>{
+ const index=choices.push({label:title+' · '+key+' · '+range,ids,period})-1
+ return '<button type="button" class="stat" data-stat="'+index+'"><span>'+esc(key)+'</span><meter aria-hidden="true" min="0" max="'+max+'" value="'+ids.size+'"></meter><b>'+ids.size+'</b></button>'
+ }).join('')||'<small>No data collected yet.</small>')
+ }
+ const selector='<div class="row"><label for="statPeriod">Time range</label><select class="push" id="statPeriod">'+
+ [...statPeriods].map(([value,label])=>'<option value="'+value+'" '+(period===value?'selected ':'')+(value==='since'&&!hasVisit?'disabled':'')+'>'+label+'</option>').join('')+'</select></div>'
+ const hint=since?'New and updated CVEs since '+time(cutoff)+' · includes EPSS rises.':(all?'All locally stored publication dates.':'Published from '+time(cutoff)+' to '+time(now)+'.')
+ const summary=[[since?'New or updated CVEs':'Published CVEs',new Set(selection.map(x=>x.id))]]
+ let L=null
+ try{L=await (await fetch('/lead?since='+(all?0:cutoff/1000)+'&until='+now/1000)).json()}catch{}
+ function leadRow(title,block,describe){
+  const st=block?.stats
+  if(!st)return '<button type="button" class="stat" disabled><span>'+title+'</span><small>No data yet</small><b>0</b></button>'
+  const index=choices.push({label:'Lead time · '+title+' · '+range,ids:new Set(block.ids),period})-1
+  return '<button type="button" class="stat" data-stat="'+index+'" title="Median, quartiles '+st.p25+'–'+st.p75+' h"><span>'+title+'</span><small>'+describe(st)+'</small><b>'+st.n+'</b></button>'
+ }
+ const leadHtml=!L?'<h3>Lead time</h3><small>Unavailable. Check the local server.</small>':'<h3>Lead time</h3><p class="meta">'+(L.trackingSince?'Tracking since '+esc(time(L.trackingSince*1000))+'. Only CVEs that PULSE saw first after that count.':'Collecting data. Numbers appear as new CVEs arrive after the first sync.')+' Click a row to list its CVEs.</p>'+
+  leadRow('Earlier than NVD',L.nvd,st=>'median '+span(st.median)+' earlier · '+st.earlier+' before NVD')+
+  leadRow('Not in NVD yet',L.nvdPending,st=>'already in PULSE · median '+span(st.median)+' so far')+
+  leadRow('Exploitation (vendor or VulnCheck) before CISA KEV',L.kev,st=>'median '+span(st.median)+' before KEV')+
+  leadRow('Exploited per vendor or VulnCheck, not in KEV yet',L.pending,st=>'waiting for KEV · median '+span(st.median))+
+  externalSources.filter(s=>L.external[s]).map(s=>leadRow('Earlier than '+s,L.external[s],st=>'median '+(st.median>=0?span(st.median)+' earlier':span(st.median)+' later')+' · '+st.earlier+' of '+st.n+' first in PULSE')).join('')+
+  leadRow('From publication to PULSE',L.delay,st=>'median '+span(st.median)+' after publication')+
+  chart('First source to report',L.firstSource.map(([k,ids])=>[k,new Set(ids)]))+
+  '<small>Add Defender, SOCRadar or CERT Polska times in a CVE’s Case window to compare with those channels.</small>'
+ modal('Statistics',selector+'<p class="meta">'+hint+' Independent of dashboard filters. Local coverage may be partial.'+(!hasVisit?' Since last visit requires a previous visit.':'')+'</p>'+
+ leadHtml+
+ chart(since?'Changes':'Publications',summary)+
+ chart('Watchlist groups',counts(selection,x=>x.groups))+
+ chart('Top products',counts(selection,x=>x.product?[x.product]:[]))+
+ chart('NVD vendors',counts(selection,x=>(x.cpe||[]).map(c=>c.criteria.split(':')[3])))+
+ chart('Weaknesses',counts(selection,x=>x.cwe||[]))+
+ chart('KEV additions',counts(kevs,x=>[x.kev]))+
+ chart('Tracked cases',counts(cases,x=>[phase(x)]))+
+ '<small>Groups may overlap. KEV uses the date added (UTC, day precision). Cases use the latest local activity.</small>')
+ $('statPeriod').onchange=e=>{
+ const value=e.target.value
+ store.setItem('pulse.statsPeriod',value)
+ showStatistics(0,value)
+ $('statPeriod').focus({preventScroll:true})
+ }
+ $('dialog').scrollTop=scroll
+ for(const button of $('body').querySelectorAll('[data-stat]'))button.onclick=()=>{
+ const stat=choices[button.dataset.stat]
+ stat.scroll=$('dialog').scrollTop
+ const back=briefView?.stat?briefView.back:{...captureView(),previous:briefView}
+ $('dialog').close()
+ change(0,0,'',{stat,back})
+ $('statView').scrollIntoView({block:'nearest'})
+ }
+}
+$('stats').onclick=()=>showStatistics()
+$('backStats').onclick=()=>showStatistics(briefView.stat.scroll,briefView.stat.period)
+$('exitStat').onclick=()=>restoreView(briefView.back)
+function notificationTerms(){
+ return [...patterns].filter(([alias,name])=>!disabled.has(name)).map(([alias])=>alias)
+}
+function newsControls(options){
+ const prefs=options.preferences||{mode:'default',sources:{},topics:['Data breach','Security incident'],keywords:'',exclude:''}
+ const inputs=options.sources.map(source=>{
+  const selected=options.preferences?prefs.sources[source]:['Sekurak','CERT Polska','CERT Polska PL','Niebezpiecznik'].includes(source)?'filtered':'off'
+  const label=source==='CERT Polska'?'CERT Polska EN':source
+  return '<label>'+esc(label)+'<select data-publisher="'+esc(source)+'">'+
+   [['off','Off'],['filtered','Filtered'],['all','All articles']].map(([value,text])=>'<option value="'+value+'" '+(selected===value?'selected':'')+'>'+text+'</option>').join('')+'</select></label>'
+ }).join('')
+ const topics=options.topics.map(name=>'<label><input type="checkbox" value="'+esc(name)+'" '+(prefs.topics.includes(name)?'checked':'')+'> '+esc(name)+'</label>').join('')
+ return '<label class="newsToggle"><input type="checkbox" id="newsAlerts" '+(options.news?'checked':'')+'> Breaking News alerts · last 48 h</label>'+
+ '<div id="newsOptions"><select id="newsMode" aria-label="Breaking News preferences"><option value="default">Default · Polish incidents and urgent watchlist news</option><option value="custom" '+(prefs.mode==='custom'?'selected':'')+'>Custom · Choose sources and filters</option></select>'+
+ '<div id="newsCustom"><div class="row"><h3>Sources</h3><button class="push" id="filterAll">Filter all</button><button id="clearSources">All off</button></div>'+
+ '<div id="newsSources">'+inputs+'</div><h3>Categories</h3><div id="newsTopics">'+topics+'</div>'+
+ '<p class="meta">Filtered sources need a category or keyword match in the headline or description. Polish company attacks are estimated from the wording.</p>'+
+ '<label>Keywords · comma separated<input id="newsKeywords" maxlength="1200" placeholder="Example Corp, data breach, phishing" value="'+esc(prefs.keywords)+'"></label>'+
+ '<label>Exclude from all selected sources<input id="newsExclude" maxlength="1200" placeholder="webinar, szkolenie, oferta pracy" value="'+esc(prefs.exclude)+'"></label></div></div>'
+}
+function readNewsPreferences(){
+ const sources={}
+ for(const field of $('newsSources').querySelectorAll('select')){
+  if(field.value!=='off')sources[field.dataset.publisher]=field.value
+ }
+ return {mode:$('newsMode').value,sources,topics:[...$('newsTopics').querySelectorAll(':checked')].map(e=>e.value),
+  keywords:$('newsKeywords').value.trim(),exclude:$('newsExclude').value.trim()}
+}
+$('alerts').onclick=async()=>{
+ modal(account?'Private alerts':'Windows alerts','<p id="loadingNews">Loading preferences…</p>')
+ const loading=$('loadingNews')
+ let options
+ try{options=await post('/alerts',{profile,newsOptions:true})}
+ catch{loading.textContent='Could not load preferences. Reopen this window to retry.';return}
+ if(!loading.isConnected||!$('dialog').open)return
+ const a={...data.alerts,enabled:options.enabled}
+ modal(account?'Private alerts':'Windows alerts',
+ '<p class="meta">'+(account?'Alerts appear inside this signed-in tab only.':'CVE alerts follow your watchlist rules. Keep the PULSE server running.')+'</p>'+
+ newsControls(options)+'<div class="newsActions"><small id="alertState" role="status">'+esc(a.error||(a.enabled?'Enabled':'Off'))+'</small><div class="row"><button id="enable" class="primary">'+(a.enabled?'Save preferences':'Save & enable alerts')+'</button><button id="testAlert">'+(account?'Test alert':'Test banner')+'</button><button id="disable">Turn off all alerts</button></div></div>')
+ function showNews(){
+  $('newsOptions').hidden=!$('newsAlerts').checked
+  $('newsCustom').hidden=$('newsMode').value!=='custom'
+ }
+ $('newsAlerts').onchange=$('newsMode').onchange=showNews
+ showNews()
+ for(const id of ['filterAll','clearSources'])$(id).onclick=()=>{
+  for(const field of $('newsSources').querySelectorAll('select'))field.value=id==='filterAll'?'filtered':'off'
+ }
+ if(browserAlerts())$('alertState').insertAdjacentHTML('beforebegin','<p id="browserNote" class="meta"></p>'),browserNote()
+ const actions=['enable','disable','testAlert']
+ for(const id of actions)$(id).onclick=async()=>{
+  const state=$('alertState'),test=id==='testAlert',enabled=id==='enable',news=$('newsAlerts').checked
+  const prefs=readNewsPreferences()
+  if(enabled&&news&&prefs.mode==='custom'){
+   const modes=Object.values(prefs.sources)
+   if(!modes.length){state.textContent='Choose at least one source or uncheck Breaking News alerts.';return}
+   if(modes.includes('filtered')&&!prefs.topics.length&&!prefs.keywords.split(',').some(k=>k.trim())){
+    state.textContent='Select a category or enter a keyword for filtered sources.';return
+   }
+  }
+  state.textContent='Saving…'
+  const buttons=actions.map($)
+  buttons.forEach(b=>b.disabled=true)
+  try{
+   if(account&&id!=='disable')await pollNotifications()
+   if(browserAlerts()&&id!=='disable'){if(Notification.permission==='default')await Notification.requestPermission();browserNote();await pollNotifications()}
+   const value=await post('/alerts',test?{test:true}:alertRequest({enabled,news,newsPreferences:prefs,saveNews:true}))
+   if(test){
+    if(value.queued)setTimeout(pollNotifications,300)
+    state.textContent=value.queued?'Test alert queued.':'Banner displayed above the taskbar.'
+    return
+   }
+   data.alerts={...data.alerts,...value}
+   store.setItem('pulse.alerts',String(value.enabled))
+   store.setItem('pulse.newsAlerts',String(news))
+   await sendState()
+   $('alerts').textContent=(account?'Private alerts':'Windows alerts')+(value.enabled?' · On':'')
+   buttons[0].textContent=value.enabled?'Save preferences':'Save & enable alerts'
+   state.textContent=value.enabled?'Saved · Applies to new alerts':'All alerts off'
+  }catch{state.textContent='Could not save or test alerts. Check the local server.'}
+  finally{buttons.forEach(b=>b.disabled=false)}
+ }
+}
+// In the container PULSE cannot draw a Windows banner itself: an open PULSE tab
+// shows queued alerts as browser notifications instead (Edge/Chrome, Windows notification centre).
+let notifyAfter=null
+function browserAlerts(){return data.alerts?.delivery?.mode==='queue'&&'Notification' in window}
+function browserNote(){
+ const n=$('browserNote');if(!n)return
+ const p=Notification.permission,d=data.alerts.delivery
+ n.className=p==='granted'?'meta':'warn'
+ n.textContent='PULSE runs in a container: banners appear as browser notifications while a PULSE tab is open (the tab can stay in the background). '+
+  (p==='granted'?'Notifications allowed.':p==='denied'?'Notifications are blocked for this page: allow them in the site settings (padlock icon next to the address).':'Click Test banner or Enable alerts and allow notifications.')+
+  (d.ntfy?' Alerts are also pushed to ntfy.':'')
+}
+async function pollNotifications(){
+ if(!account&&(!browserAlerts()||Notification.permission!=='granted'))return
+ try{
+  const v=await (await fetch('/notifications?after='+(notifyAfter??-1),{cache:'no-store'})).json()
+  if(notifyAfter!==null)for(const x of v.items)showNotification(x)
+  notifyAfter=v.last
+ }catch{}
+}
+function showNotification(x){
+ if(account){
+ const box=$('privateAlert')
+ box.replaceChildren()
+ const text=document.createElement('p');text.textContent=[x.kind,x.title,x.message].filter(Boolean).join(' · ')
+ const open=document.createElement('button'),close=document.createElement('button')
+ open.textContent=x.group?'View all '+x.groupCount:x.cve?'Open PULSE':'Open article';close.textContent='Dismiss'
+ open.hidden=!x.cve&&!x.url
+ close.onclick=()=>box.hidden=true
+ open.onclick=()=>{
+ box.hidden=true
+ if(openGroupAlert(x))return
+ if(x.cve){if(location.hash==='#cve='+x.cve)visitAlert();else location.hash='#cve='+x.cve}
+ else if(/^https:\/\//.test(x.url||''))window.open(x.url,'_blank','noopener')
+ }
+ box.append(text,open,close);box.hidden=false
+ return
+ }
+ // the tag stops a second PULSE tab from showing the same alert twice
+ const n=new Notification(x.title||'PULSE',{body:[x.kind,x.message].filter(Boolean).join('\n'),tag:'pulse-'+x.id,requireInteraction:!!x.urgent})
+ n.onclick=()=>{
+  window.focus();n.close()
+  if(openGroupAlert(x))return
+  if(x.cve){if(location.hash==='#cve='+x.cve)visitAlert();else location.hash='#cve='+x.cve}
+  else if(/^https:\/\//.test(x.url||''))window.open(x.url,'_blank','noopener')
+ }
+}
+function exploitCode(x){
+ const note=x.attention?.reason?'<p class="meta">cve.now · '+esc(x.attention.reason)+'</p>':''
+ if(!x.exploitCode)return note
+ return note+(x.exploitCode['GitHub PoC']?'<p class="meta warn">GitHub PoC repositories are unverified: some are fake or contain malware. Do not run them outside an isolated lab.</p>':'')+'<p class="meta">Public exploit code · '+Object.entries(x.exploitCode).map(([tool,v])=>
+  (/^https:\/\/github\.com\//.test(v.url||'')?'<a target="_blank" rel="noopener noreferrer" href="'+esc(v.url)+'">'+esc(tool)+(v.kind?' '+esc(v.kind):'')+': '+esc(v.name)+' ↗</a>':esc(tool)+': '+esc(v.name))+
+  (v.added?' <small>(since '+esc(v.added.slice(0,10))+')</small>':'')).join(' · ')+'</p>'
+}
+function badges(x){
+ return stages(x)+(x.activity?'<span class="tag '+(x.activity==='New'?'Low':'Medium')+'">'+x.activity+'</span> ':'')+(x.read?'<small>✓ Read</small>':'')
+}
+function probability(x){
+ return '<span class="mono '+(x.epss>=.5?'warn':'')+'" title="FIRST EPSS · 30-day probability">'+esc(pct(x.epss))+'</span>'
+}
+function review(x){
+ return x.news?'':'<p class="meta">FIRST EPSS · '+(x.epss==null?'No published score in the local dataset':esc(pct(x.epss))+' estimated probability of exploitation in 30 days · Percentile '+esc(pct(x.percentile))+' · '+esc(data.epssDate))+'</p>'
+}
+$('list').addEventListener('click',event=>{
+ const btn=event.target.closest('button[data-review]')
+ if(!btn)return
+ const x=rows.find(v=>v.id===btn.dataset.review)
+ if(x)setRead([x],!x.read)
+})
+$('pageRead').onclick=()=>setRead(rows.slice(page*size,(page+1)*size),true)
+$('allRead').onclick=()=>{
+ const unread=items=>items.filter(x=>!x.news&&x.rev&&!x.read)
+ const filtered=unread(rows),all=unread(data.items)
+ modal('Mark vulnerabilities as read','<p>Choose which unread CVEs to mark. New arrivals will stay unread.</p><div class="row">'+
+  (filtered.length&&filtered.length<all.length?'<button id="readResults">Current results · '+filtered.length+'</button>':'')+
+  '<button id="readDatabase">All local CVEs · '+all.length+'</button><button id="cancelRead">Cancel</button></div>')
+ const apply=items=>{setRead(items,true);sendState();$('dialog').close()}
+ if($('readResults'))$('readResults').onclick=()=>apply(filtered)
+ $('readDatabase').onclick=()=>apply(all)
+ $('cancelRead').onclick=()=>$('dialog').close()
+}
+function defaultWindow(now){
+ const start=new Date(now)
+ if(start.getDay()!==1)return {cut:now-86400000,label:'Last 24 hours',monday:false}
+ start.setDate(start.getDate()-3)
+ start.setHours(0,0,0,0)
+ return {cut:start.getTime(),label:'Since Friday 00:00',monday:true}
+}
+$('since').onclick=()=>{briefView=null;$('period').value=$('period').value==='since'?'auto':'since';store.setItem('pulse.period',$('period').value);page=0;render()}
+function publishedAt(x){
+ if(!x.news&&Object.keys(x.links).every(s=>s==='CISA KEV'))return NaN
+ return Date.parse(x.date)
+}
+function publicationIn(x,cut,now){
+ if(!(x.t>=cut&&x.t<=now))return false
+ if(x.news||$('older').checked)return true
+ const year=/^CVE-(\d{4})-/i.exec(x.id)
+ return !year||Number(year[1])>=new Date(x.t).getUTCFullYear()
+}
+function publishedIn(x,cut,now){
+ return (!x.news&&x.signalT>=cut&&x.signalT<=now)||publicationIn(x,cut,now)
+}
+function returnReason(x,cut,now,since){
+ if(x.news||!Number.isFinite(x.signalT)||x.signalT>now||publicationIn(x,cut,now))return ''
+ if(x.signalT<cut&&!(since&&x.activity==='Updated'&&x.signalT>=now-30*86400000))return ''
+ const reasons=[]
+ if(Date.parse(x.kev)===x.signalT)reasons.push('CISA KEV')
+ if(Date.parse(x.vcKev)===x.signalT)reasons.push('VulnCheck KEV')
+ for(const [name,v] of Object.entries(x.exploitCode||{}))if(Date.parse(v.added)===x.signalT)reasons.push('Public exploit · '+name)
+ return 'Resurfaced · '+(reasons.join(' + ')||'Exploitation signal')+' · '+new Date(x.signalT).toISOString().slice(0,10)
+}
+function sinceCut(now){return Math.max(now-7*86400000,Math.min(previous?.at||now,defaultWindow(now).cut))}
+function recentChanges(now){
+ const cut=sinceCut(now)
+ // an update that adds an exploitation signal from the last 30 days counts even for an older CVE
+ return data.items.filter(x=>(publishedIn(x,cut,now)||x.activity==='Updated'&&x.signalT<=now&&x.signalT>=now-30*86400000)&&(x.activity||x.rise))
+}
+function activitySummary(){
+ const changes=recentChanges(Date.now())
+ const fresh=changes.filter(x=>x.activity==='New').length,updated=changes.length-fresh
+ $('since').textContent=($('period').value==='since'?'Back to Auto':'Since last visit')+' · '+fresh+' new · '+updated+' updated'
+ $('visit').textContent=(!previous||previous.at>=visitStarted?'Tracking changes from this visit':'Previous visit · '+time(previous.at))+'  /  FIRST EPSS · '+(data.epssDate||'pending')
+ $('pageRead').disabled=!rows.length||rows.slice(page*size,(page+1)*size).every(x=>x.read)
+ $('allRead').hidden=tab!==0
+ $('allRead').disabled=!historyDB||!online||!data.items.some(x=>!x.news&&x.rev&&!x.read)
+}
+const topics={
+ 'Ransomware':/ransomware|ransom demand|okup[u ]|szyfruj[ąa]c/i,
+ 'Zero-day':/\b(?:zero|0)[ -]?days?\b|dnia zerowego/i,
+ 'Data Breach':/breach|data (?:leak|theft|exposure)|wyciek|wyciekł|naruszeni\w* danych/i,
+ 'Phishing':/phish|smish|vish[i]+ng|wyłudz|podszywa/i,
+ 'Malware':/malware|stealer|trojan|botnet|backdoor|spyware|rootkit|złośliw/i,
+ 'Poland':/\bpoland\b|\bpolish\b|\bpolsk|CERT Polska/i,
+ 'Active Exploitation':/actively exploited|active exploitation|exploited in the wild|under active attack|aktyw\w* wykorzystywan/i
+}
+for(const t of [...Object.keys(topics),'Other'])$('topic').add(new Option(t,t))
+function signals(x){return [x.epss??null,x.kev||'',JSON.stringify(x.fix||[])]}
+function prioritize(x){
+ const old=previous?.signals?.get(x.id)
+ x.rise=!!old&&old[0]!=null&&x.epss!=null&&x.epss-old[0]>=.09999999
+ x.newFix=!!x.fix?.length&&(old?old[2]!==signals(x)[2]:x.activity==='New')
+ x.newKev=!!x.kev&&(old?!old[1]:!!x.activity&&Date.parse(x.kev)>=Date.parse(new Date(previous?.at||Date.now()).toISOString().slice(0,10)))
+ const product=x.groups.some(g=>g!=='Personal'),watch=x.hit.length>0
+ const high=x.epss>=.5,critical=x.score>=9
+ x.inventory=product
+ const exploited=!!(x.kev||x.exploited||x.vcKev),code=!!x.exploitCode
+ x.p=product&&exploited?0:exploited||high||(product&&(critical||code))?1:watch||critical||x.rise?2:3
+ x.reasons=[product?'Inventory match':watch?'Personal keyword':'',x.kev?'CISA KEV':'',x.vcKev?'VulnCheck KEV':'',x.exploited?'Exploited (vendor)':'',code?'Public exploit · '+Object.keys(x.exploitCode).join(', '):'',critical?'Critical CVSS':'',high?'EPSS ≥ 50%':'',x.rise?'EPSS +'+((x.epss-old[0])*100).toFixed(1)+' pp':'',x.newFix?'New fix reported':''].filter(Boolean)
+ if(!x.reasons.length)x.reasons.push('Routine review')
+ x.actionable=x.p<=1||product&&(x.newFix||x.rise)
+}
+function describe(x){
+ if(x.news)return (x.plPublisher?'<span class="tag mint">PL · priority</span> ':'')+x.tags.map(t=>'<span class="tag topic">'+esc(t)+'</span>').join(' ')
+ return '<span class="tag priority p'+x.p+'" title="'+esc(x.reasons.map(r=>x.matchType==='Mentioned only'&&r==='Inventory match'?'Text mention':r).join(' · '))+'">P'+x.p+'</span> '
+}
+function explanation(x){
+ if(x.news)return ''
+ return '<p class="reason"><b>Priority P'+x.p+'</b> · '+esc(x.reasons.map(r=>x.matchType==='Mentioned only'&&r==='Inventory match'?'Text mention':r).join(' · '))+'<br><small>Check the vendor advisory and installed versions. A text match does not establish exposure.</small></p>'
+}
+let briefView=null
+const briefControls=['query','period','sev','group','reading','priority','topic','publisher','trigger','scope','stage','savedView']
+const threatControls=['query','period','sev','group','reading','priority','trigger','scope','stage','order']
+function saveThreatFilters(){
+ if(tab!==1||briefView||alertCve)return
+ const values=Object.fromEntries(threatControls.map(id=>[id,$(id).value]))
+ values.older=$('older').checked
+ values.expanded=!$('advanced').hidden
+ store.setItem('pulse.threatFilters',JSON.stringify(values))
+}
+function restoreThreatFilters(){
+ let values
+ try{values=JSON.parse(store.getItem('pulse.threatFilters'))}catch{return}
+ if(!values||typeof values!=='object')return
+ for(const id of threatControls){
+  const control=$(id),value=values[id]
+  if(typeof value==='string'&&(id==='query'||Array.from(control.options).some(option=>option.value===value)))control.value=value
+ }
+ $('older').checked=values.older===true
+ $('advanced').hidden=values.expanded!==true
+}
+function captureView(){
+ return {tab,page,alert:alertCve,hidden:$('advanced').hidden,values:Object.fromEntries(briefControls.map(id=>[id,$(id).value]))}
+}
+function restoreView(back){
+ briefView=back.previous||null;tab=back.tab;page=back.page
+ for(const [id,value] of Object.entries(back.values))$(id).value=value
+ $('advanced').hidden=back.hidden
+ if(back.alert){history.replaceState(null,'','#cve='+back.alert);alertCve=back.alert;expandAlert=true}
+ render()
+}
+$('brief').onclick=e=>{
+ const button=e.target.closest('button')
+ if(!button||button.disabled)return
+ if(button.id==='briefRead'||button.id==='briefShow'){
+  if(button.id==='briefRead')store.setItem('pulse.briefRead',String(Date.now()))
+  else store.removeItem('pulse.briefRead')
+  if(briefView)restoreView(briefView.back);else render()
+  return
+ }
+ const index=Number(button.dataset.metric)
+ if(button.id==='exitBrief'||briefView?.index===index){
+ restoreView(briefView.back)
+ return
+ }
+ const back=briefView?.back||captureView()
+ change(Number(button.dataset.tab),0,'',{index,back})
+ $('brief').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+}
+// "Mark read" folds the brief away until 06:00 the next morning; that brief then
+// starts where the reader stopped instead of repeating the whole window.
+function nextBrief(at){const d=new Date(at);d.setHours(6,0,0,0);if(d.getTime()<=at)d.setDate(d.getDate()+1);return d.getTime()}
+function brief(now,windowInfo){
+ const readAt=Number(store.getItem('pulse.briefRead'))||0
+ if(readAt&&now<nextBrief(readAt)&&!briefView){
+  $('brief').classList.add('folded')
+  $('brief').innerHTML='<div class="row"><strong>Morning Brief</strong><small>Read '+time(readAt)+' · next brief '+time(nextBrief(readAt))+'</small><button id="briefShow" class="push">Show</button></div>'
+  return null
+ }
+ $('brief').classList.remove('folded')
+ if(readAt>windowInfo.cut)windowInfo={...windowInfo,cut:readAt,label:'Since '+time(readAt)}
+ const returning=!windowInfo.monday&&previous&&previous.at<visitStarted&&previous.at>readAt
+ const recent=returning?recentChanges(now):data.items.filter(x=>publishedIn(x,windowInfo.cut,now))
+ const c=recent.filter(x=>!x.news)
+ const metrics=[
+ ['New CVEs',0,c.filter(x=>returning?x.activity==='New':Date.parse(x.date)>=windowInfo.cut)],
+ ['Critical',0,c.filter(x=>x.score>=9)],
+ ['Product matches',1,c.filter(x=>included(x,'focus'))],
+ ['Added to KEV',0,c.filter(x=>returning?x.newKev:Date.parse(x.kev)>=windowInfo.cut)],
+ ['EPSS +10 pp',0,returning&&previous.signals?c.filter(x=>x.rise):null],
+ ['News',2,recent.filter(x=>x.news)]]
+ const selected=briefView&&metrics[briefView.index]
+ if(selected)$('period').value=returning?'since':'auto'
+ const heading='<div class="row"><strong>Morning Brief</strong><small>'+(returning?'Since '+time(previous.at):windowInfo.label)+'</small>'+(selected?'<button id="exitBrief">← Back to previous view</button>':'')+'<button id="briefRead" class="push" title="Fold the brief until tomorrow 06:00">✓ Mark read</button></div>'
+ $('brief').innerHTML=heading+'<div class="metrics">'+metrics.map(([name,target,items],i)=>
+ '<button type="button" data-metric="'+i+'" data-tab="'+target+'" aria-pressed="'+(briefView?.index===i)+'" '+(items?'title="Show '+name+'"':'disabled title="Comparison unavailable"')+'><b>'+(items?items.length.toLocaleString('en-US'):'—')+'</b><small>'+name+'</small></button>').join('')+'</div>'
+ return selected?selected[2]||[]:null
+}
+const extraIds=['scope','stage','trigger','priority']
+function showMore(open){
+ $('advanced').hidden=!open
+ $('more').setAttribute('aria-expanded',String(open))
+ updateTools()
+}
+function updateTools(){
+ const active=extraIds.filter(id=>$(id).selectedIndex>0)
+ const open=!$('advanced').hidden
+ $('more').hidden=tab===2
+ $('more').textContent='More filters'+(active.length?' ('+active.length+')':'')
+ $('more').classList.toggle('mint',!!active.length)
+ $('resetMore').disabled=!active.length
+ for(const id of extraIds)$(id).parentElement.hidden=$(id).hidden
+ $('sortHelp').hidden=tab===2||$('order').selectedIndex!==5
+ const hints=[]
+ if(!open&&active.length)hints.push('Filters · '+active.map(id=>$(id).selectedOptions[0].text).join(' / '))
+ if(tab===3)hints.push('Saved records cover all dates.')
+ $('context').textContent=hints.join('   •   ')
+}
+$('sortHelp').onclick=()=>modal('Smart Priority','<p>'+esc($('sortHelp').title)+'</p>')
+$('more').onclick=()=>showMore($('advanced').hidden)
+$('resetMore').onclick=()=>{for(const id of extraIds)$(id).selectedIndex=0;page=0;render()}
+$('order').addEventListener('change',()=>store.setItem('pulse.sort',$('order').value))
+function preferredOrder(){
+ const choice=store.getItem('pulse.sort')
+ $('order').value=choice||'Newest first'
+ if($('order').selectedIndex<0)$('order').selectedIndex=0
+}
+$('rules').onclick=()=>modal('Filter guide',`
+<h3>Everyday filters</h3>
+<p><b>Severity</b> filters by CVSS. Critical starts at 9.0, High at 7.0 and Medium at 4.0. Unscored means no CVSS is available.</p>
+<p><b>Newest first</b> uses publication time. <b>Highest CVSS</b> sorts by technical severity. <b>Highest EPSS</b> sorts by the estimated probability of exploitation in the next 30 days.</p>
+<p><b>All groups</b> includes every group. Choose a catalog group or Personal to narrow the list. A CVE matching several groups appears once.</p>
+<h3>Watchlist matches</h3>
+<p><b>Direct</b> means the product field or an NVD CPE product matches an inventory name or alias. <b>Possible</b> covers incomplete product data or custom keywords. <b>Mentioned only</b> means a catalog name appears in the title or description while the record identifies another product. Edit watchlist controls visibility and alerts separately. No match confirms exposure.</p>
+<p><b>Vendor only</b> means only a default vendor keyword matched. <b>All matches + global alerts</b> includes those records and urgent CVEs outside your inventory.</p>
+<h3>Smart Priority</h3>
+<p>Pulse puts P0 first. Within each level, KEV records come first, followed by higher EPSS, higher CVSS and newer publications.</p>
+<p><span class="tag p0">P0</span> An inventory match listed in CISA’s Known Exploited Vulnerabilities catalog (KEV) or reported as exploited in a vendor advisory (Microsoft, Palo Alto Networks, Fortinet, Broadcom VMware, Cisco and the feeds in advisories.json) or listed in VulnCheck KEV.</p>
+<p><span class="tag p1">P1</span> Other KEV records or reported exploitation, EPSS ≥ 50%, or an inventory match with CVSS ≥ 9 or public exploit code (a Metasploit module, a nuclei template or a GitHub PoC reported by cve.now).</p>
+<p><span class="tag p2">P2</span> Other watchlist matches, critical CVEs or an EPSS increase of at least 10 percentage points.</p>
+<p><span class="tag p3">P3</span> All remaining CVEs.</p>
+<p>Inventory matches include Direct, Possible and Mentioned only matches to catalog products. Personal keywords alone do not qualify. Urgent review includes P0 and P1 plus inventory matches with a new fix or a large EPSS rise.</p>
+<p><b>Case status</b> tracks your investigation. <b>Read</b> only records that you reviewed an entry.</p>`)
+const profile=store.getItem('pulse.profile')||crypto.randomUUID()
+store.setItem('pulse.profile',profile)
+function alertRequest(options){
+ // The server matches records itself with this watchlist, so banners also arrive while the tab is closed.
+ return {profile,...options,watchlist:{rules,muted:[...disabled]}}
+}
+function checkBanners(reset=false){
+ if(!data.alerts?.enabled)return
+ const migrate=!store.getItem('pulse.socradarBaseline')
+ post('/alerts',alertRequest(reset||migrate?{enabled:true,news:data.alerts.news!==false}:{check:true})).then(result=>{
+ if(!result.error)store.setItem('pulse.socradarBaseline','1')
+ $('alerts').textContent=result.error?'Alert error':account?'Private alerts · On':'Windows alerts · On'
+ if(account)pollNotifications()
+ }).catch(()=>{$('alerts').textContent='Banner error'})
+}
+function applyRules(x,names,direct,personal){
+ const mine=names.filter(n=>!disabled.has(n)&&gate(effective(n,'mine'),x))
+ const urgent=x.kev||x.exploited||x.vcKev||x.exploitCode||x.score>=9||x.epss>=.5
+ const known=direct.length||!/^(?:|n\/?a|unknown|unspecified|none|not (?:available|applicable|reported)|-)$/i.test((x.product||'').trim())
+ x.mentions=known?names.filter(n=>!direct.includes(n)):[]
+ const mentionedOnly=!direct.length&&x.mentions.length>0
+ const mute=rules.$mentions?.mute!==false
+ const candidates=mentionedOnly&&!mute?names:direct
+ x.banner=candidates.some(n=>{
+ const r=effective(n,'banner')
+ return !disabled.has(n)&&(r==='urgent'?urgent:gate(r,x))
+ })
+ x.blockPin=(mentionedOnly&&mute)||!!names.length&&!x.banner&&!names.some(n=>!disabled.has(n)&&effective(n,'banner')==='urgent')
+ x.muted=names.length>0&&!mine.length
+ if(mentionedOnly)x.matchType='Mentioned only'
+ if(mine.length===names.length)return
+ const active=direct.filter(n=>mine.includes(n))
+ x.groups=[...new Set(mine.flatMap(n=>catalog.get(n)))]
+ if(personal.length&&mine.length)x.groups.push('Personal')
+ x.hit=mine.length?[...new Set([...active,...mine,...personal])]:[]
+ x.matchType=active.length?'Direct':mine.length?(x.mentions.length?'Mentioned only':'Possible'):''
+ x.inventory=!!mine.length
+}
+function prepare(){
+ saveSnapshot()
+ for(const x of data.items){
+ x.text=[x.id,x.product,x.title,x.desc,...Object.keys(x.links)].join(' ').toLowerCase()
+ const mapped=x.news?[]:cpeHits(x),names=[...new Set([...mapped,...match({...x,includeMuted:!x.news})])],personal=terms.filter(t=>x.text.includes(t.toLowerCase()))
+ x.groups=[...new Set(names.flatMap(n=>catalog.get(n)))]
+ if(personal.length)x.groups.push('Personal')
+ x.hit=[...new Set([...names,...personal])]
+ const direct=[...new Set([...mapped,...(names.length&&x.product?match({product:x.product,includeMuted:!x.news}):[])])]
+ x.matchType=direct.length?'Direct':names.length||personal.some(t=>!vendorNames.has(t.toLowerCase()))?'Possible':personal.length?'Vendor only':''
+ if(direct.length)x.hit=[...new Set([...direct,...x.hit])]
+ x.text+=' '+x.hit.join(' ').toLowerCase()
+ x.t=publishedAt(x)
+ x.signalT=Date.parse(x.signalAt)
+ if(x.news){
+ x.plPublisher=['Sekurak','Niebezpiecznik','CERT Polska','CERT Polska PL'].some(s=>s in x.links)
+ x.newsRank=x.plPublisher?1:0
+ x.tags=Object.entries(topics).filter(([k,re])=>re.test([x.title,x.desc,x.kind,...Object.keys(x.links)].join(' '))||(k==='Poland'&&(x.newsRank||'Zaufana Trzecia Strona' in x.links))).map(([k])=>k)
+ if(!x.tags.length)x.tags=['Other']
+ }
+ classify(x)
+ if(!x.news)applyRules(x,names,direct,personal)
+ }
+}
+function mailButton(x,exporting){
+ if(x.news||exporting===true)return ''
+ return '<button class="mail" data-mail="'+esc(x.id)+'" title="Open a Polish draft without sending">✉ Draft in Outlook</button> <button class="mail" data-teams="'+esc(x.id)+'">Teams preview</button>'
+}
+let drafting=false
+$('list').addEventListener('click',async event=>{
+ const button=event.target.closest('button[data-mail]')
+ if(!button||drafting)return
+ drafting=true
+ const label=button.textContent
+ button.disabled=true;button.textContent='Preparing draft…'
+ try{
+ const result=await post('/draft',{id:button.dataset.mail})
+ if(!result.opened&&result.uri){location.href=result.uri;result.opened=true}  // PULSE in a container: the browser opens the mail client
+ if(!result.opened){
+ modal('Copy to Outlook','<p>Outlook could not be opened automatically. Copy the subject and message below.</p><input id="mailSubject" readonly style="width:100%" aria-label="Subject"><textarea id="mailText" readonly rows="13" aria-label="Message"></textarea>')
+ $('mailSubject').value=result.subject;$('mailText').value=result.body
+ }else{
+ $('context').textContent='Draft requested for '+button.dataset.mail+'. Check Outlook and verify the affected version before sending.'
+ }
+ }catch{modal('Draft unavailable','Check the local PULSE server and try again.')}
+ finally{drafting=false;button.disabled=false;button.textContent=label}
+})
+const versionCache=new Map()
+const publicDetails=new Map()
+function loadVersions(x){
+ const key=x.id+'@'+x.rev
+ if(!versionCache.has(key)){
+ const request=post('/versions',{id:x.id}).then(result=>{
+ if(result.available)publicDetails.set(key,result)
+ if(!result.available)setTimeout(()=>versionCache.delete(key),60000)
+ return result
+ }).catch(err=>{versionCache.delete(key);throw err})
+ versionCache.set(key,request)
+ }
+ return versionCache.get(key)
+}
+function attackPanel(x,result){
+ const vector=result?.vector||x.nvdVector||''
+ const [prefix,...parts]=vector.split('/')
+ const v4=prefix==='CVSS:4.0'
+ const fields=Object.fromEntries(parts.map(p=>p.split(':')))
+ const labels=[
+ ['AV','Attack vector',{N:'Network',A:'Adjacent network',L:'Local',P:'Physical'}],
+ ['PR','Privileges required',{N:'None',L:'Low',H:'High'}],
+ ['UI','User interaction',v4?{N:'None',P:'Passive',A:'Active'}:{N:'None',R:'Required'}],
+ ['AC','Attack complexity',{L:'Low',H:'High'}]]
+ if(v4)labels.push(['AT','Attack requirements',{P:'Specific conditions required',N:'None specified'}])
+ const valid=(v4||prefix==='CVSS:3.1'||prefix==='CVSS:3.0')&&labels.every(([k,,values])=>Object.hasOwn(values,fields[k]))
+ const rows=valid?labels.map(([key,title,values])=>'<dt>'+title+'</dt><dd>'+values[fields[key]]+'</dd>').join(''):''
+ const source=result?.vector?'CVE record':'NVD'
+ const score=result?.vector?result.vectorScore:x.nvdScore
+ const info=[result?.exposure,result?.context].filter(Boolean).map(esc).join('<br>')
+ const exposure=info||(valid&&v4&&fields.AT==='P'?'Specific deployment or runtime conditions required · CVSS':'')
+ const technical=rows?'<dl class="pairs">'+rows+'</dl><small>'+source+' · '+esc(prefix.replace(':',' '))+(score!=null?' · '+esc(score):'')+'</small>':''
+ return (exposure?'<section><div class="eyebrow">Who is exposed</div>'+exposure+'</section>':'')+
+ (technical?'<section>'+fold('Attack conditions',technical)+'</section>':'')
+}
+function versionPanel(x,result,exporting=false){
+ result=publicDetails.get(x.id+'@'+x.rev)??result
+ const products=new Map()
+ for(const p of result?.products||[]){
+ const name=p.product||x.product||'Unspecified product'
+ if(!products.has(name))products.set(name,{affected:new Set(),fixed:new Set()})
+ const info=products.get(name)
+ for(const r of p.ranges){
+ info.affected.add(r.label)
+ if(r.versionEndExcluding)info.fixed.add(r.versionEndExcluding)
+ }
+ }
+ if(!products.size){
+ for(const c of x.cpe||[]){
+ const parts=c.criteria?.split(':')||[],name=parts.slice(3,5).join(' ').replaceAll('_',' ')
+ const start=c.versionStartIncluding?'From '+c.versionStartIncluding:c.versionStartExcluding?'After '+c.versionStartExcluding:''
+ const end=c.versionEndIncluding?'Through '+c.versionEndIncluding+' inclusive':c.versionEndExcluding?'Earlier than '+c.versionEndExcluding:''
+ const range=[start,end].filter(Boolean).join(' · ')||(/^[\d][\w.+-]*$/.test(parts[5])?parts[5]:'')
+ if(!range||!name)continue
+ if(!products.has(name))products.set(name,{affected:new Set(),fixed:new Set()})
+ products.get(name).affected.add(range)
+ }
+ }
+ const fix=Array.isArray(x.fix)?x.fix.join(', '):x.fix
+ if(!products.size){
+ const description=(x.desc||x.title||'').match(/^(?:In )?([\w .+/-]{1,70}?) (?:versions? )?(?:before|prior to) (\d+(?:\.\d+)+[\w+-]*)(?=[\s,;]|\.(?:\s|$)|$)/i)
+ products.set(description?.[1]||x.product||'Unspecified product',{affected:new Set(description?['Earlier than '+description[2]]:[]),fixed:new Set()})
+ }
+ const missing=result?'Not reported':'Checking…'
+ let showFix=!!fix
+ const html=[...products].map(([name,p])=>{
+ if(products.size===1&&fix&&!p.fixed.size&&(!x.product||name===x.product||p.affected.has('Earlier than '+fix)))p.fixed.add(fix)
+ if(products.size===1&&p.fixed.size)showFix=false
+ const values=(set,cls)=>[...set].map(v=>'<span class="'+cls+'">'+esc(v)+'</span>').join('<br>')||'<span class="meta">'+missing+'</span>'
+ return '<section><div class="eyebrow">Versions</div><strong>'+esc(name)+'</strong><dl class="pairs">'+pair('Affected versions',values(p.affected,'possibleMatch'))+pair('Fixed versions',values(p.fixed,'outside'))+'</dl></section>'
+ }).join('')
+ return (exporting?'':defenderPanel(x,result))+html+(showFix?'<small>Reported fixes · '+esc(fix)+'</small>':'')+attackPanel(x,result)+(result&&!result.available&&!exporting?'<p class="meta">Public details unavailable · local data only</p>':'')
+}
+$('list').addEventListener('toggle',async e=>{
+ const box=e.target.querySelector('.versionBox')
+ if(!box||!e.target.open)return
+ const x=rows.find(v=>v.id===box.dataset.id)
+ if(!x)return
+ const result=await loadVersions(x).catch(()=>({available:false}))
+ if(box.isConnected){
+  box.innerHTML=versionPanel(x,result)
+  const summary=box.closest('details').querySelector('.deviceSummary')
+  if(summary)summary.innerHTML=defenderLabel(x,result)
+ }
+},true)
+function item(x,exporting=false){
+ const src=Object.keys(x.links),s=score(x),watch=x.hit.length&&x.matchType!=='Mentioned only'?'<span class="tag watch">★ '+esc(x.hit[0])+'</span>':''
+ const links=src.filter(k=>/^https?:\/\//i.test(x.links[k])).map(k=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.links[k])+'">'+esc(k)+' ↗</a>').join('')
+ const mixed=x.matchType==='Direct'?x.hit.filter(n=>x.mentions?.includes(n)):[]
+ const matchNames=x.hit.filter(n=>!mixed.includes(n)).join(', ')+(mixed.length?' · Mentioned only — '+mixed.join(', '):'')
+ const type=x.matchType
+ const badge=!x.news&&type?'<span class="matchBadge '+(type==='Direct'?'directMatch':type==='Possible'?'possibleMatch':'mentionMatch')+'" title="'+esc(type)+'">'+esc(type==='Mentioned only'?'Mentioned':type)+'</span>':''
+ const groups=x.groups.length?' <span class="groupsHint" tabindex="0" aria-label="'+esc(x.groups.join(', '))+'" data-groups="'+esc(x.groups.join(' · '))+'">+'+x.groups.length+(x.groups.length===1?' group':' groups')+'</span>':''
+ const subject='<div class="subject"><span class="title">'+(x.news?'':describe(x))+watch+esc(x.title)+'</span>'+(x.news?'<div>'+describe(x)+'</div>':'')+'<small>'+esc(x.product||x.kind||src.join(' · '))+'</small>'+(x.returned?'<div class="returned">'+esc(x.returned)+'</div>':'')+(x.hit.length?'<div class="meta mint">'+esc(matchNames)+groups+'</div>':'') +(exporting===true||x.news?'':'<div class="deviceSummary">'+defenderLabel(x,publicDetails.get(x.id+'@'+x.rev))+'</div>')+'</div>'
+ return '<details class="'+(x.read?'read':'unread')+'"><summary><span class="id">'+esc(x.news?src[0]:x.id)+'<span class="flags">'+badges(x)+badge+'</span></span>'+subject+(x.news?'':'<span class="pill '+s+'">'+(x.score==null?'Unscored':Number(x.score).toFixed(1)+' '+s)+'</span>'+probability(x)+'<span>'+(x.kev?'<span class="tag kev">CISA KEV</span>':x.exploited?'<span class="tag kev" title="The vendor reports exploitation">Vendor · exploited</span>':x.vcKev?'<span class="tag kev" title="Listed in VulnCheck KEV">VulnCheck KEV</span>':x.exploitCode?'<span class="tag watch" title="Public exploit code: '+esc(Object.keys(x.exploitCode).join(', '))+'">Exploit code</span>':'<small>—</small>')+'</span>')+'<small>'+time(x.t)+'</small></summary><div class="extra">'+(x.news?'':'<div class="detailGrid"><div>')+explanation(x)+(x.zimbraFix?'<p>Zimbra Collaboration · Fixed in '+esc(x.zimbraFix.join(', '))+'</p>':'')+'<p>'+esc(x.desc||x.title)+'</p><p class="meta">'+dates(x)+(x.kev?' · Added to KEV '+esc(x.kev):'')+(x.vcKev?' · Added to VulnCheck KEV '+esc(x.vcKev):'')+'</p>'+exploitCode(x)+(x.action?'<p>Required action · '+esc(x.action)+'</p>':'')+(links?'<div class="sourceLinks"><small>Sources</small>'+links+'</div>':'')+review(x)+(exporting===true?'':controls(x))+(x.news?'':'</div><aside class="versionBox" data-id="'+esc(x.id)+'">'+versionPanel(x,exporting===true?{}:null,exporting===true)+'</aside></div>')+'</div></details>'
+}
+function pickPriority(i){$('priority').selectedIndex=i;page=0;render()}
+let alertCve='',expandAlert=false
+function clearAlert(){
+ if(!alertCve)return
+ alertCve='';expandAlert=false
+ history.replaceState(null,'',location.pathname+location.search)
+}
+function openGroupAlert(x){
+ if(!/^[a-f0-9]{32}$/.test(x.group||''))return false
+ const hash='#alert-group='+x.group
+ if(location.hash===hash)visitAlert();else location.hash=hash
+ return true
+}
+async function visitAlert(){
+ const hash=location.hash
+ const group=/^#alert-group=([a-f0-9]{32})$/.exec(hash)
+ if(group){
+  try{
+   const response=await fetch('/alert-group/'+group[1])
+   if(!response.ok)throw Error()
+   const entries=await response.json()
+   if(location.hash!==hash)return
+   modal('Notification · '+entries.length+' updates',entries.map(x=>{
+    const url=/^CVE-\d{4}-\d{4,}$/.test(x.cve||'')?'./#cve='+x.cve:/^https:\/\//i.test(x.url||'')?x.url:''
+    return '<p><small>'+esc(x.source)+' · '+esc(x.date||'')+'</small><br>'+(url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(x.title)+' ↗</a>':esc(x.title))+'</p>'
+   }).join('')||'This group is unavailable for this profile.')
+  }catch{if(location.hash===hash)modal('Notification','Could not load this group. Reload to retry.')}
+  return
+ }
+ const key=/^#cve=(CVE-[0-9]{4}-[0-9]{4,})$/.exec(location.hash)?.[1]
+ if(!key){if(alertCve)change(1);return}
+ alertCve=key;expandAlert=true
+ change(0,0,key)
+}
+window.addEventListener('hashchange',visitAlert)
+$('leaveAlert').onclick=()=>change(1)
+function change(i,sev=0,key='',metric=null){
+ briefView=metric
+ if(!key)clearAlert()
+ $('advanced').hidden=true
+ tab=i;page=0;$('query').value=key;$('sev').selectedIndex=sev
+ for(const id of ['priority','topic','publisher','group','reading','trigger','scope','stage','savedView'])$(id).selectedIndex=0
+ if(i===1&&!metric){$('reading').value='Unread';restoreThreatFilters()}
+ render()
+}
+let lookupKey='', lookupMessage='', lookupTimer
+function exactSearch(key,found){
+ if(key!==lookupKey){
+  clearTimeout(lookupTimer)
+  lookupKey=key
+  lookupMessage=''
+  if(key&&!found){
+   lookupMessage='Checking the public CVE record…'
+   lookupTimer=setTimeout(async()=>{
+    try{
+     const response=await fetch('/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:key})})
+     if(!response.ok)throw Error()
+     const result=await response.json()
+     if(lookupKey!==key)return
+     if(['saved','local'].includes(result.status)){version='';await load();lookupMessage=''}
+     else lookupMessage='No published record found for this CVE.'
+    }catch{if(lookupKey===key)lookupMessage='Lookup unavailable. Press Enter to retry.'}
+    if(lookupKey===key)render()
+   },500)
+  }
+ }
+}
+$('query').addEventListener('keydown',e=>{if(e.key==='Enter'){lookupKey='';render()}})
+function render(){
+ const now=Date.now(),windowInfo=defaultWindow(now)
+ $('period').options[0].text='Auto · '+windowInfo.label
+ const briefRows=brief(now,windowInfo)
+ const cut=$('period').value==='auto'?windowInfo.cut:$('period').value==='since'?sinceCut(now):now-Number($('period').value)*3600000
+ const stat=briefView?.stat
+ $('statView').hidden=!stat
+ if(stat)$('statName').textContent=stat.label+' · '+stat.ids.size+' CVEs'
+ $('olderLabel').hidden=tab>=2||!!stat
+ $('period').hidden=$('since').hidden=!!stat
+ $('period').disabled=$('since').disabled=tab===3||!!alertCve||!!stat
+ $('alertView').hidden=!alertCve
+ $('stage').hidden=tab===2
+ $('savedView').hidden=tab!==3
+ const all=$('period').value==='since'?recentChanges(now):data.items.filter(x=>publishedIn(x,cut,now)),cv=all.filter(x=>!x.news),news=all.filter(x=>x.news)
+ const mine=cv.filter(x=>included(x,$('scope').value))
+ $('trigger').hidden=tab===2
+ $('scope').hidden=tab!==1
+ $('priority').hidden=tab===1||tab===2
+ $('topic').hidden=$('publisher').hidden=tab!==2
+ const publishers=[...new Set(data.items.filter(x=>x.news).flatMap(x=>Object.keys(x.links)))].sort()
+ if($('publisher').length!==publishers.length+1){
+ const lastPublisher=$('publisher').value
+ $('publisher').length=1
+ for(const src of publishers)$('publisher').add(new Option(src,src))
+ if(publishers.includes(lastPublisher))$('publisher').value=lastPublisher
+ }
+ const pending=mine.filter(x=>!x.read).length
+ $('tabs').innerHTML=[1,0,2,3].map(i=>'<button class="'+(tab===i?'active':'')+'" onclick="change('+i+')">'+labels[i]+(i===1?' · '+pending:'')+'</button>').join('')
+ $('sev').hidden=$('order').hidden=tab===2
+ let q=$('query').value.toLowerCase().trim(),o=tab===2?0:$('order').selectedIndex
+ $('group').hidden=false
+ updateTools()
+ const group=$('group').hidden?'':$('group').value
+ const saved=tab===3?data.items.filter(x=>!x.news&&($('savedView').selectedIndex?x.work:pin(x))):[]
+ const source=stat?data.items.filter(x=>!x.news&&stat.ids.has(x.id)):briefRows??[cv,mine,news,saved][tab]
+ rows=source.filter(x=>(!group||x.groups.includes(group))&&x.text.includes(q)&&(tab===2||!$('sev').selectedIndex||score(x)===$('sev').value))
+ if(briefRows&&tab===1)rows=rows.filter(x=>included(x,$('scope').value))
+ if(tab!==2&&$('stage').value)rows=rows.filter(x=>phase(x)===$('stage').value)
+ if(tab===2)rows=rows.filter(x=>(!$('topic').value||x.tags.includes($('topic').value))&&(!$('publisher').value||$('publisher').value in x.links))
+ const status=$('reading').value
+ if(tab!==2&&$('trigger').value)rows=rows.filter(x=>({
+ 'Inventory only':x.inventory,'KEV':x.kev,'Vendor exploited':x.exploited,'VulnCheck KEV':x.vcKev,'Public exploit':x.exploitCode,'New KEV':x.newKev,'New fix':x.newFix,'High EPSS':x.epss>=.5,'EPSS rise':x.rise,'Urgent review':x.actionable
+ })[$('trigger').value])
+ if(status!=='All statuses')rows=rows.filter(x=>status==='Read'?x.read:status==='Unread'?!x.read:x.activity===status)
+ $('levels').hidden=tab!==1
+ if(tab===1){
+ const counts=[0,0,0,0]
+ for(const x of rows)counts[x.p]++
+ $('levels').innerHTML=['All','P0','P1','P2','P3'].map((name,i)=>'<button class="'+(i?'p'+(i-1):'')+'" aria-pressed="'+($('priority').selectedIndex===i)+'" onclick="pickPriority('+i+')">'+name+' · '+(i?counts[i-1]:rows.length)+'</button>').join('')
+ }
+ if(tab!==2&&$('priority').value)rows=rows.filter(x=>'P'+x.p===$('priority').value)
+ if(alertCve){
+ rows=data.items.filter(x=>!x.news&&x.id===alertCve)
+ $('alertHint').textContent=alertCve+(rows.length?' · Opened from Windows alerts · All dates':!online||data.busy?' · Loading…':' · Not found in the local database.')
+ }
+ const exact=/^cve-[0-9]{4}-[0-9]{4,19}$/i.test(q)?q.toUpperCase():''
+ if(exact){
+  rows=data.items.filter(x=>x.id===exact&&!x.news)
+  $('levels').hidden=true
+ }
+ exactSearch(exact,rows.some(x=>!x.zimbraFix||'CVE List' in x.links||'NVD' in x.links))
+ if(exact)$('context').textContent='Exact CVE · All dates and groups · '+lookupMessage
+ rows.sort((a,b)=>(b.newsRank||0)-(a.newsRank||0)||(o===5?a.p-b.p||Number(!!b.kev)-Number(!!a.kev)||(b.epss??-1)-(a.epss??-1)||(b.score??-1)-(a.score??-1):o===4?(b.epss??-1)-(a.epss??-1):o===1?(b.score??-1)-(a.score??-1):o===2?!!b.kev-!!a.kev:o===3?!!b.hit.length-!!a.hit.length:0)||b.t-a.t)
+ for(const x of rows)x.returned=stat||alertCve||tab===3?'':returnReason(x,cut,now,$('period').value==='since')
+ const pages=Math.max(1,Math.ceil(rows.length/size));page=Math.min(pages-1,Math.max(0,page))
+ const open=new Set([ ...$('list').querySelectorAll('details[open] [data-review]')].map(e=>e.dataset.review))
+ $('list').className=tab===2?'news':''
+ $('list').innerHTML=(tab===2?'':'<div class="head"><span>Identifier</span><span>Vulnerability</span><span>CVSS</span><span>EPSS</span><span>Exploitation</span><span>Published</span></div>')+(rows.slice(page*size,(page+1)*size).map(item).join('')||'<div class="empty">'+(exact?(lookupMessage||'No local record.') :data.busy?'Syncing feeds…':'No matching records. Try a wider time window or edit your filters.')+'</div>')
+ for(const d of $('list').querySelectorAll('details'))d.open=open.has(d.querySelector('[data-review]').dataset.review)
+ if(expandAlert&&rows.length){
+ expandAlert=false
+ $('list').querySelector('details').open=true
+ requestAnimationFrame(()=>{if(alertCve)$('alertView').scrollIntoView({block:'start'})})
+ }
+ activitySummary()
+ $('total').textContent=rows.length+' results';$('page').textContent=(page+1)+' / '+pages;$('prev').disabled=!page;$('next').disabled=page===pages-1;$('save').disabled=!rows.length
+}
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()}
+for(let id of [...briefControls,'older','order'])$(id).oninput=()=>{if(id==='period'){briefView=null;store.setItem('pulse.period',$(id).value)}clearAlert();page=0;render()}
+for(const id of [...threatControls,'older'])$(id).addEventListener('input',saveThreatFilters)
+for(const id of ['since','more','resetMore','levels'])$(id).addEventListener('click',saveThreatFilters)
+$('edit').onclick=()=>{
+ $('body').innerHTML='<h2>Watchlist</h2><div id="groupPolicy" class="stock"><div><small>Group defaults</small><select id="groupPicker" aria-label="Group defaults"></select></div><div id="groupFields"></div></div><p class="meta">Auto follows the last group rule changed for each channel. Individual settings override it. No rule removes a group default. Save watchlist applies changes to all groups.</p><b>Mentioned only</b><div class="mentionChoices"><label><input id="hideMentions" type="checkbox"> Hide in My Threats</label><label><input id="muteMentions" type="checkbox"> Mute alerts</label></div><p class="meta">A product appears only in the title or description of another product’s CVE. Unmute to apply normal alert thresholds to these mentions. All Vulnerabilities stays complete.</p><small>Personal keywords · comma separated</small><input id="terms" aria-label="Watchlist terms"><h3>Inventory · '+catalog.size+' products and technologies</h3><p class="meta">Uncheck a product to mute both channels. Choose independent rules below. P0 + P1 uses Smart Priority. CVSS includes the threshold and skips unscored CVEs. Any qualifying product can match.<br>Windows banners require enabled alerts and a direct match or an unmuted mention. Urgent only = KEV, exploitation reported by the vendor or VulnCheck KEV, public exploit code (Metasploit, nuclei, GitHub PoC), CVSS ≥ 9 or EPSS ≥ 50%. All Vulnerabilities stays complete. Versions are comma-separated. Settings are stored locally for this account or installation.</p><input id="lookup" type="search" placeholder="Filter by product or group" style="width:100%"><div id="catalog" style="max-height:40vh;overflow:auto;margin:12px 0"></div><button class="primary" id="apply">Save watchlist</button>'
+ if(account){
+ for(const field of $('body').querySelectorAll('p'))field.textContent=field.textContent.replace('Windows banners','Private alerts')
+ }
+ const csvButton=document.createElement('button')
+ csvButton.textContent='Import Defender CSV'
+ csvButton.id='defenderImport'
+ csvButton.onclick=defenderImport
+ $('apply').after(csvButton)
+ if(allowLegacy){
+ const button=document.createElement('button')
+ button.textContent='Import browser data'
+ button.id='importBrowser'
+ button.onclick=()=>importBrowser().catch(()=>modal('Import browser data','Browser storage unavailable or invalid.'))
+ $('apply').after(button)
+ }
+ inventoryEditor()
+ $('hideMentions').checked=!!rules.$mentions?.hide
+ $('muteMentions').checked=rules.$mentions?.mute!==false
+ const collectGroups=groupEditor()
+ $('terms').value=terms.join(', ');$('dialog').showModal()
+ $('apply').onclick=()=>{
+ const groups=collectGroups()
+ if(!groups)return
+ const next={$groups:groups,$mentions:{hide:$('hideMentions').checked,mute:$('muteMentions').checked}}
+ for(const row of $('catalog').children){
+ const name=row.querySelector('.build').dataset.name
+ next[name]={}
+ for(const channel of ['mine','banner']){
+ const select=row.querySelector('.'+channel),num=select.nextElementSibling
+ if(select.value==='score'&&!num.disabled&&!num.checkValidity()){
+ $('lookup').value='';$('lookup').oninput();num.focus();num.reportValidity();return
+ }
+ if(select.value==='inherit')continue
+ next[name][channel]=select.value==='score'?(num.checkValidity()&&num.value!==''?num.valueAsNumber:9.8):select.value
+ }
+ }
+ rules=next;store.setItem('pulse.rules',JSON.stringify(rules))
+ disabled.clear()
+ for(const el of $('catalog').querySelectorAll('input[type=checkbox]:not(:checked)'))disabled.add(el.value)
+ for(const el of $('catalog').querySelectorAll('.build'))recorded[el.dataset.name]=el.value.trim()
+ store.setItem('pulse.versions',JSON.stringify(recorded))
+ store.setItem('pulse.muted',JSON.stringify([...disabled]))
+ terms=[...new Set($('terms').value.split(',').map(s=>s.trim()).filter(Boolean))]
+ store.setItem('pulse.watch',JSON.stringify(terms));$('dialog').close();prepare();render();checkBanners(true)}
+}
+function sources(){return Object.entries(data.sources).map(([k,[t,e]])=>'<div class="source">'+esc(k)+' <small>'+time(t*1000)+'</small> '+(e?'<span class="warn">'+esc(e)+'</span>':t?'<span class="mint">OK</span>':'Pending')+'</div>').join('')}
+$('health').onclick=()=>{$('body').innerHTML='<h2>Feed status</h2><p>Last successful check · 5 min interval, NVD every 2 h. Daily FIRST EPSS scores checked every 6 h. Failed feeds retain cached records.</p>'+sources();$('dialog').showModal()}
+$('save').onclick=()=>{
+ const file='<!doctype html><meta charset="utf-8"><title>Pulse report</title><style>'+document.querySelector('style').textContent+'</style><main class="report"><h1>Pulse / '+labels[tab]+'</h1><p>'+esc(time(Date.now()))+' · '+(briefView?.stat?esc(briefView.stat.label):tab===3?'All saved dates':$('period').selectedOptions[0].text)+' · '+rows.length+' results · '+esc($('query').value)+'</p><section class="'+(tab===2?'news':'')+'">'+rows.map(x=>item(x,true)).join('')+'</section><h2>Feed status</h2>'+sources()+'<p>This product uses data from the NVD API but is not endorsed or certified by the NVD.</p></main>'
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([file],{type:'text/html'}));a.download='Pulse-'+Date.now()+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+let timer,last='',version=''
+async function load(){
+ clearTimeout(timer)
+ try{
+ const v=await (await fetch('/version')).text()
+ if(online&&v===version){if(account)pollNotifications();timer=setTimeout(load,data.busy?3000:15000);return}
+ const r=await fetch('/data'),raw=await r.text();if(last!==raw)data=JSON.parse(raw);online=true;version=v
+ if(store.getItem('pulse.alerts')===null)store.setItem('pulse.alerts',String(!!data.alerts?.enabled))
+ data.alerts.enabled=store.getItem('pulse.alerts')==='true'
+ data.alerts.news=store.getItem('pulse.newsAlerts')!=='false'
+ if(last!==raw){last=raw;await carryReadMarks();prepare();render()}
+ const entries=Object.values(data.sources),n=entries.filter(([t,e])=>t&&!e).length
+ $('health').textContent=(data.busy?'◌ Syncing · ':'● ')+n+'/'+entries.length+' feeds'
+ $('health').className='push '+(n===entries.length?'mint':'warn')
+ $('stamp').textContent='Latest feed check '+time(Math.max(...entries.map(a=>a[0]))*1000)+'  /  Auto-refresh 5 min'
+ $('refresh').disabled=data.busy
+ if(data.alerts.enabled&&!data.busy)checkBanners()
+ else if(!data.alerts.enabled)$('alerts').textContent=account?'Private alerts':'Windows alerts'
+ pollNotifications()
+ }catch(e){online=false;$('health').textContent='Offline · retrying';$('health').className='push warn';$('stamp').textContent='Local server unavailable. Displaying cached results.'}
+ timer=setTimeout(load,data.busy?3000:15000)
+}
+$('refresh').onclick=async()=>{try{await fetch('/refresh',{method:'POST'})}finally{setTimeout(load,450)}}
+$('reading').value='Unread';preferredOrder()
+startHistory().then(()=>{
+ const saved=store.getItem('pulse.period')
+ if([...$('period').options].some(o=>o.value===saved))$('period').value=saved
+ restoreThreatFilters()
+ visitAlert();render();load()})
+</script></html>
