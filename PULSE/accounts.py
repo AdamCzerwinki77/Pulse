@@ -1,9 +1,10 @@
 """Optional accounts for a single local PULSE server. First account owns pre-existing data."""
 from pathlib import Path
-import getpass, hashlib, hmac, json, os, re, secrets, sqlite3, threading, time, uuid
+import getpass, hashlib, hmac, json, re, secrets, sqlite3, threading, time, uuid
 from http.cookies import SimpleCookie, CookieError
+import inventory
 
-DATA=Path(os.environ.get('PULSE_DATA') or Path(__file__).resolve().parent)
+DATA=inventory.DATA
 AUTH=DATA/'accounts.sqlite'
 COOKIE='pulse_session'
 ROUNDS=600000

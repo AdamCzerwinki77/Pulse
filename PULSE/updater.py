@@ -28,6 +28,7 @@ REQUIRED_FILES = frozenset({
 OLD_START = ['3d7e80067c4c4f38844b4f7dd42e00ee3d2718fc960812e561cddc4cdeacaae6', '5c2a1df72b6bcdaa20ca3282e37c763d5de136377fd2393aa106f58595407103', 'b9800fb582ff26c484778da0811423a7b3e4b5e12f1be9daeb2c05eab5ba09c1', 'e1c52decff2391497c60187c05ecd26ea1f99235c66e96207f71a6f97956e4f9']
 OLD_SERVER = ['31ee190b85de50ca24f5ddfbaaded21cca0dfd8d234f383fb6944208ce2a9463', '6bdc34fc2ad124b7b860a39d17e8956f9370ce0f5033556cba645497564248df', '98230795112db6145e901733521226907601408f32bc8d9e9a111635c249285a', 'fc42b7260ed50fd9c9ee39c97b1e63500c3ad6dcc2453dc7a06b14a2107a64b6']
 
+DATABASES = ('pulse.sqlite', 'ui_state.sqlite', 'accounts.sqlite')
 handed_over = False  # True once the running PULSE has exited in favour of this process
 
 
@@ -35,8 +36,14 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def data_folder(target):
+    """Same choice as inventory.data_folder(): data/ since 2.20, before that the program folder."""
+    return target / 'data' if (target / 'data/pulse.sqlite').is_file() else target
+
+
 def installed(folder):
-    return all((folder / f).is_file() for f in ('START.cmd', 'pulse.py', 'pulse.sqlite', 'ui_state.sqlite'))
+    return (all((folder / f).is_file() for f in ('START.cmd', 'pulse.py'))
+            and all((data_folder(folder) / f).is_file() for f in DATABASES[:2]))
 
 
 def choose():
@@ -104,6 +111,8 @@ def state(path):
 
 
 def snapshot(target, backup):
+    """Copy all databases to `backup`. Return names of the ones with user settings."""
+    target = data_folder(target)
     files = [target / 'pulse.sqlite', target / 'ui_state.sqlite']
     profiles = list(target.glob('profiles/*/private.sqlite'))
     auth = target / 'accounts.sqlite'
@@ -155,12 +164,17 @@ def verify(root, files):
 def check_target(target):
     if not installed(target) or str(target).startswith('\\\\') or os.environ.get('PULSE_DATA'):
         raise RuntimeError('Wskaż lokalną instalację Windows z bazami w folderze programu.')
-    for name in ('pulse.py', 'START.cmd', 'pulse.sqlite', 'ui_state.sqlite', 'accounts.sqlite', 'catalog.json'):
+    for name in ('pulse.py', 'START.cmd', 'catalog.json'):
         validate_path(target, name)
+    data = data_folder(target)
+    for name in DATABASES:
+        validate_path(data, name)
+        if data != target and (target / name).is_file() and not (data / name).is_file():
+            raise RuntimeError(f'Niepełny folder data: {name} leży w folderze programu. Przenieś bazy razem.')
     for path in target.glob('config/*.json'):
         validate_path(target, path.relative_to(target))
-    for path in target.glob('profiles/*/private.sqlite'):
-        validate_path(target, path.relative_to(target))
+    for path in data.glob('profiles/*/private.sqlite'):
+        validate_path(data, path.relative_to(data))
 
 
 def installed_version(target):
@@ -197,10 +211,10 @@ def backup_files(target, files):
     return backup, profiles, original
 
 
-def compare_state(target, backup, profiles):
+def compare_state(folder, backup, profiles):
     for rel in profiles:
         previous = state(backup / rel)
-        if previous != state(target / rel):
+        if previous != state(folder / rel):
             raise RuntimeError('Stan użytkownika zmienił się w czasie aktualizacji.')
         count = len(json.loads(previous.get(('history', 'read'), '{}')).get('$map', []))
         print('Zachowano ustawienia i oznaczenia Read:', count)
@@ -264,7 +278,7 @@ def replace_program(target, source, files, migrate=False):
             else:
                 persist((stage / name).replace, dest)
         verify(target, {n: h for n, h in files.items() if h is not None})
-        compare_state(target, backup, profiles)
+        compare_state(data_folder(target), backup, profiles)
     except BaseException:
         restore_files(target, backup, changed, original)
         close_backup(backup)
@@ -272,6 +286,64 @@ def replace_program(target, source, files, migrate=False):
     finally:
         shutil.rmtree(stage, ignore_errors=True)
     return backup
+
+
+def retire_root(target, backup):
+    """Move databases left next to pulse.py to the backup, once data/ is in use."""
+    old = backup / ('root-' + secrets.token_hex(3))
+    names = [n + suffix for n in DATABASES for suffix in ('', '-wal', '-shm', '-journal')] + ['profiles']
+    for name in names:
+        if (target / name).exists():
+            try:
+                old.mkdir(exist_ok=True)
+                persist(os.replace, target / name, old / name)
+            except OSError:
+                print('Nieużywana już kopia została w folderze programu:', name)
+    try:
+        if (target / 'logs').is_dir() and not (target / 'data/logs').exists():
+            os.replace(target / 'logs', target / 'data/logs')
+    except OSError:
+        pass  # old logs are not worth stopping for
+
+
+def move_to_data(target, backup):
+    """Give the installation its data/ folder. The program works with both places at any moment."""
+    if data_folder(target) == target:
+        partial = target / ('.data-' + secrets.token_hex(6))
+        try:
+            partial.mkdir()
+            compare_state(target, partial, snapshot(target, partial))
+            if (target / 'data').exists():
+                (target / 'data').rmdir()  # only an empty folder may be replaced
+            persist(os.replace, partial, target / 'data')  # the switch: all databases at once
+        except (OSError, RuntimeError, sqlite3.Error) as exc:
+            shutil.rmtree(partial, ignore_errors=True)
+            print('Bazy pozostają w folderze programu, PULSE będzie z nich korzystać. Powód:', exc)
+            return
+        print('Przeniesiono bazy do folderu data.')
+    retire_root(target, backup)
+
+
+def move_from_data(target, backup):
+    """Undo move_to_data() for a program older than 2.20."""
+    data = data_folder(target)
+    if data == target:
+        return
+    partial = target / ('.data-' + secrets.token_hex(6))
+    try:
+        partial.mkdir()
+        compare_state(data, partial, snapshot(target, partial))
+        for path in [p for p in partial.rglob('*.sqlite')]:
+            dest = target / path.relative_to(partial)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            for suffix in ('-wal', '-shm', '-journal'):
+                dest.with_name(dest.name + suffix).unlink(missing_ok=True)
+            persist(os.replace, path, dest)
+        # Until this rename data/ stays in use, so a failure above changes nothing.
+        persist(os.replace, data, backup / ('data-' + secrets.token_hex(3)))
+    finally:
+        shutil.rmtree(partial, ignore_errors=True)
+    print('Przeniesiono bazy z folderu data do folderu programu.')
 
 
 def install(target):
@@ -299,7 +371,7 @@ def install(target):
             raise RuntimeError('Do cofnięcia wersji użyj --rollback.')
         if custom:
             del files['START.cmd']
-        replace_program(target, SOURCE, files, migrate=True)
+        move_to_data(target, replace_program(target, SOURCE, files, migrate=True))
     print('Zaktualizowano PULSE do', version)
     return not custom
 
@@ -321,6 +393,8 @@ def restore(target, backup):
     if 'START.cmd' in original and digest(target / 'START.cmd') not in (current['START.cmd'], original['START.cmd']):
         del original['START.cmd']
         print('Zachowano własny START.cmd.')
+    if original['release.json'] is None or tuple(map(int, manifest(backup, exact=False)[0].split('.'))) < (2, 20):
+        move_from_data(target, backup)
     saved = replace_program(target, backup, original)
     close_backup(saved)
     close_backup(backup)

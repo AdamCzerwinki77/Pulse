@@ -56,6 +56,12 @@ Sprawdzenia dotyczą przygotowania repozytorium. Nie wykonywano pełnego scenari
 
 ## Otwarte zadania
 
+### P-010 · PULSE 2.20, folder data
+
+- D5, D7, K5, K7. Koordynator, gałąź release/2.20. Bazy, profile i logi w `data/`, migracja, powrót do starszej wersji i ponowna aktualizacja.
+- Gotowe: implementacja, testy przerwania w obu kierunkach, próba całości na kopii syntetycznej w Linuksie.
+- Pozostało: testy na Windows, próba Update now na Windows, zgoda na publikację.
+
 ### P-009 · odbiór na Windows i publikacja 2.19
 
 - Zależy od zgody użytkownika na wysłanie kodu oraz decyzji, czy repozytorium ma być publiczne.

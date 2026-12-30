@@ -1,6 +1,6 @@
 # PULSE Security Desk — założenia i odbiór zmian
 
-**Punkt odniesienia: wydanie 2.19 dla Windows.** Ten dokument służy głównemu agentowi do oceny zmian. [AGENTS.md](AGENTS.md) określa zasady współpracy, [TASKS.md](TASKS.md) zawiera przydziały i dowody odbioru, a [README aplikacji](PULSE/README.md) opisuje obsługę i konfigurację.
+**Punkt odniesienia: wydanie 2.20 dla Windows.** Ten dokument służy głównemu agentowi do oceny zmian. [AGENTS.md](AGENTS.md) określa zasady współpracy, [TASKS.md](TASKS.md) zawiera przydziały i dowody odbioru, a [README aplikacji](PULSE/README.md) opisuje obsługę i konfigurację.
 
 ## 1. Po co powstał PULSE
 
@@ -19,6 +19,7 @@ Przykład kontrolny z historii projektu. Rekord UVdesk core-framework wspomina M
 | 2.15 | Lokalny import CSV z Defendera, grupa Defender Inventory, wersje i oszacowanie liczby urządzeń na podstawie ostatniego importu. |
 | 2.16 | Osobiste reguły alertów Breaking News według źródeł, kategorii, słów i wykluczeń. |
 | 2.17 | Mentioned only, niezależne ukrywanie wzmianek i wyciszanie ich alertów, pomijanie nieuzasadnionych oszacowań urządzeń. |
+| 2.20 | Bazy, profile i logi w folderze `data`, przenoszone przez aktualizator i przy powrocie do starszej wersji. |
 | 2.19 | Katalog firmowy poza kodem, przykładowy katalog w paczce, aktualizacje z GitHub Releases w aplikacji i powrót do poprzedniej wersji. |
 | 2.18 | Exposure assessment, tabela wersji, etykiety obok CVE, menu Actions, uproszczone filtry, lokalne daty i aktualizator Windows zachowujący dane. |
 
@@ -83,7 +84,7 @@ Panel szczegółów rozdziela ocenę ekspozycji, wersje i warunki ataku. Szkic O
 | Kanały | `banner.py`, `notify.py`, `outlook_draft.py`, `teams_preview.py` odpowiadają za powiadomienia i przygotowanie komunikacji. |
 | Dystrybucja | `START.cmd` uruchamia, `Accounts.cmd` zarządza kontami, `UPDATE.cmd` wywołuje `updater.py`. `update_service.py` obsługuje `POST /updates`, `github_updates.py` pobiera i sprawdza wydanie. `tools/build_release.py` tworzy ZIP z `release.json`. Opcjonalne wdrożenie kontenerowe opisują `Dockerfile`, `compose.yaml` i README. |
 
-Domyślnie dane są w folderze programu. Sprawdź też `PULSE_DATA`. W `pulse.sqlite` mieszczą się dane źródłowe i m.in. sprawy właściciela, w `ui_state.sqlite` jego ustawienia i historia. `accounts.sqlite` zawiera dane kont. Dodatkowe konta korzystają z `profiles/<ID>/private.sqlite`. Nie pomijaj pliku kont przy przenoszeniu instalacji.
+Domyślnie dane są w folderze `data`, przed 2.20 w folderze programu. Wybór zapada w `inventory.data_folder()`, a `updater.data_folder()` musi go powtarzać. Sprawdź też `PULSE_DATA`. W `pulse.sqlite` mieszczą się dane źródłowe i m.in. sprawy właściciela, w `ui_state.sqlite` jego ustawienia i historia. `accounts.sqlite` zawiera dane kont. Dodatkowe konta korzystają z `profiles/<ID>/private.sqlite`. Nie pomijaj pliku kont przy przenoszeniu instalacji.
 
 ## 5. Jak koordynator odbiera pracę
 
@@ -140,6 +141,7 @@ Firmowy katalog i mapowania importu pozostają lokalne. Repozytorium dystrybucyj
 - Przeglądarka przekazuje tylko wersję i skrót obejrzanego wydania. Adres i identyfikator zasobu zna wyłącznie serwer. Akcje są dostępne bez kont lub dla właściciela.
 - Pliki programu są zastępowane. Wszystko, co użytkownik ma edytować, trafia do `config/`. Wyjątkiem jest własny START.cmd.
 - Reguły rozróżniające nazwy produktów w matcher.py i index.html oraz kanały porównań Lead time pozostają w kodzie. Nie wskazują grup ani wyposażenia firmy.
+- Bazy przełączamy między miejscami jednym przeniesieniem całego folderu. W żadnym momencie program nie może widzieć tylko części baz, bo brak accounts.sqlite wyłącza logowanie. Dawne pliki trafiają do PULSE-backup-*.
 - Nowe wydanie może dodawać pliki programu. Nie usuwaj plików z REQUIRED_FILES, bo starszy klient odrzuci paczkę.
 - Od 2.19 prace prowadzimy w repozytorium bez historii firmowej. Dawne repozytorium lokalne z tagiem v2.18 zawiera katalog firmowy i nie może zostać wysłane.
 

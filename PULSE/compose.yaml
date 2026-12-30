@@ -7,7 +7,7 @@ services:
       context: .
       args:
         PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.12-slim}
-    image: pulse:2.19
+    image: pulse:2.20
     container_name: pulse
     restart: unless-stopped
     init: true

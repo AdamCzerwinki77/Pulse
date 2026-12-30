@@ -1,9 +1,14 @@
-# PULSE 2.19 · Security Desk
+# PULSE 2.20 · Security Desk
 
 **PULSE zbiera nowe podatności i wiadomości o incydentach w jednym lokalnym dashboardzie.** Pobiera je bezpośrednio z oficjalnej listy CVE, komunikatów producentów, katalogów wykorzystywanych luk i serwisów branżowych. Na początek otwórz **My Threats**. Zobaczysz wpisy powiązane z oprogramowaniem z Twojego katalogu. PULSE porównuje publiczne zgłoszenia z listą produktów. Nie skanuje Twojej stacji.
 
 **Windows 10/11** · **Python 3.11+** · **Edge lub Chrome** · **Dostęp do internetu** · opcjonalnie **Docker w WSL** do pracy w tle
 
+
+## Co nowego w 2.20
+
+- **Dane w jednym miejscu.** Bazy, profile i logi leżą w folderze `data`, a konfiguracja firmowa w `config`. Aktualizacja przenosi je sama. Nie przenoś ich ręcznie.
+- **Prosta kopia zapasowa.** Zamknij PULSE i skopiuj foldery `data` oraz `config`.
 
 ## Co nowego w 2.19
 
@@ -50,12 +55,12 @@ Po aktualizacji z 2.15–2.18 ten folder powstaje sam. PULSE szuka katalogu kole
 
 ### Aktualizacja do nowej wersji
 
-**Pierwsze przejście z 2.15–2.18 na 2.19 (Windows)**
+**Pierwsze przejście z 2.15–2.18 (Windows)**
 
 1. Zamknij kartę PULSE i konsolę poprzedniej wersji. Port 8765 musi być wolny.
 2. Rozpakuj cały ZIP w osobnym folderze obok dotychczasowej instalacji. Zostaw stary folder na miejscu.
 3. W nowo rozpakowanym folderze PULSE kliknij dwukrotnie **UPDATE.cmd**. Jeśli pojawi się okno wyboru, wskaż dotychczasowy folder z START.cmd i bazami. Przy pierwszej instalacji użyj **START.cmd**.
-4. Aktualizator tworzy prywatną kopię PULSE-backup-* obok poprzedniej instalacji i przenosi katalog do folderu `config`. Następnie podmienia pliki programu, porównuje ustawienia i oznaczenia Read dla każdego profilu i uruchamia PULSE ze starej lokalizacji. Jeśli masz własny START.cmd, uruchom go ręcznie. Kopia zawiera dane użytkowników. Nie wysyłaj jej innym.
+4. Aktualizator tworzy prywatną kopię PULSE-backup-* obok poprzedniej instalacji i przenosi katalog do folderu `config`, a bazy do folderu `data`. Następnie podmienia pliki programu, porównuje ustawienia i oznaczenia Read dla każdego profilu i uruchamia PULSE ze starej lokalizacji. Jeśli masz własny START.cmd, uruchom go ręcznie. Kopia zawiera dane użytkowników. Nie wysyłaj jej innym.
 
 Skrypt nie zatrzymuje procesów. Przy błędzie podmiany próbuje przywrócić poprzednie pliki programu. Nie zastępuje baz starszymi kopiami.
 
@@ -67,7 +72,7 @@ Skrypt nie zatrzymuje procesów. Przy błędzie podmiany próbuje przywrócić p
 
 Aktualizator wykrywa zmodyfikowany `pulse.py` i odmawia aktualizacji z poziomu strony. Zmiany w pozostałych plikach programu zostaną zastąpione, a ich kopia trafi do PULSE-backup-*. Własny START.cmd pozostaje bez zmian.
 
-**Powrót do poprzedniej wersji.** Zamknij PULSE. W terminalu w folderze instalacji uruchom `.\UPDATE.cmd --rollback`, a potem START.cmd. Przywracane są pliki programu z ostatniej kopii. Bazy i folder `config` pozostają bieżące. Własny START.cmd również. Wersja 2.18 czyta katalog z `catalog.json`, więc zostaw ten plik po migracji.
+**Powrót do poprzedniej wersji.** Zamknij PULSE. W terminalu w folderze instalacji uruchom `.\UPDATE.cmd --rollback`, a potem START.cmd. Przywracane są pliki programu z ostatniej kopii. Bazy i folder `config` pozostają bieżące. Przy powrocie do wersji starszej niż 2.20 skrypt przenosi bazy z `data` z powrotem do folderu programu. Własny START.cmd również. Wersja 2.18 czyta katalog z `catalog.json`, więc zostaw ten plik po migracji.
 
 **Przerwana aktualizacja.** Jeśli okno zamknięto w trakcie podmiany, uruchom ponownie **UPDATE.cmd** z rozpakowanej paczki. Skrypt najpierw przywróci poprzedni program z kopii, a potem dokończy aktualizację.
 
@@ -377,7 +382,7 @@ Przy **START.cmd** ustawienia dopisuje się w `START.cmd` jako linie `set "NAZWA
 | `PULSE_NTFY_TOKEN` | Token dostępu do tematu ntfy, jeśli serwer go wymaga |
 | `PULSE_GITHUB_REPO` | Repozytorium wydań w formacie `właściciel/nazwa`. Pusta wartość w `config/github.json` wyłącza sprawdzanie |
 | `PULSE_GITHUB_TOKEN` | Token odczytu dla prywatnego repozytorium wydań |
-| `PULSE_DATA` | Folder na bazy, logi i `config`. Domyślnie folder PULSE, w kontenerze `/data` |
+| `PULSE_DATA` | Folder na bazy, logi i `config`. Domyślnie bazy i logi są w folderze `data`, a `config` w folderze PULSE. W kontenerze wszystko jest w `/data` |
 
 Pliki w folderze PULSE:
 
@@ -388,9 +393,9 @@ Pliki w folderze PULSE:
 - `release.json`: numer wydania i sumy SHA-256 plików programu.
 - `advisories.json`: kanały RSS producentów z wydania.
 - `config/advisories.local.json`: własne kanały RSS. Aktualizacja przenosi tu wpisy dodane wcześniej w `advisories.json`.
-- `pulse.sqlite`: lokalna baza (pobrane wpisy, sprawy, ustawienia alertów, historia Lead time). Tworzy się sama.
-- `ui_state.sqlite`: przeczytane wpisy, watchlista i ustawienia widoku. Tworzy się sama.
-- `logs/pulse.log`: log serwera (do 5 plików po 5 MB).
+- `data/pulse.sqlite`: lokalna baza (pobrane wpisy, sprawy, ustawienia alertów, historia Lead time). Tworzy się sama.
+- `data/ui_state.sqlite`: przeczytane wpisy, watchlista i ustawienia widoku. Tworzy się sama.
+- `data/logs/pulse.log`: log serwera (do 5 plików po 5 MB).
 - `Dockerfile`, `compose.yaml`, `.env.example`: pliki wariantu Docker w WSL.
 
 PULSE działa pod adresem `http://127.0.0.1:8765` i przyjmuje połączenia tylko z tego komputera.
@@ -413,7 +418,7 @@ Niedostępny host wyłącza tylko jedno źródło. Pozostałe działają dalej, 
 - **Na tym komputerze, w `pulse.sqlite`:** pobrane wpisy, sprawy (status, notatki, linki Jira, zakładki), ustawienia banerów, historia Lead time.
 - **Na tym komputerze, w `ui_state.sqlite`:** przeczytane wpisy, watchlista, wybrany okres, stan Morning Brief i inne preferencje widoku.
 - Przy włączonych kontach plik accounts.sqlite przechowuje dane logowania. Właściciel korzysta z dotychczasowych baz, a prywatne ustawienia, sprawy i oznaczenia kolejnych użytkowników trafiają do pliku private.sqlite w ich katalogu profilu.
-- **Gdzie leżą te pliki:** przy **START.cmd** w folderze PULSE, w wariancie Docker w wolumenie `pulse-data` w WSL. Usunięcie folderu lub wolumenu (`docker compose down -v`) kasuje dane.
+- **Gdzie leżą te pliki:** w podfolderze `data` folderu PULSE, w wariancie Docker w wolumenie `pulse-data` w WSL. Usunięcie folderu lub wolumenu (`docker compose down -v`) kasuje dane.
 - **Katalog firmowy:** w folderze `config`, tylko na tym komputerze. Nie dodawaj go do repozytorium.
 - **Wysyłane na zewnątrz:** tylko zapytania do źródeł z listy powyżej i do GitHuba o nowe wydanie. Przy otwieraniu szczegółów PULSE pobiera publiczny rekord CVE z GitHuba (`raw.githubusercontent.com`), wysyłając sam identyfikator CVE. Zapytania do cve.now też zawierają tylko identyfikatory CVE i znacznik czasu. Nazwy produktów, wersje i notatki nie opuszczają komputera, chyba że sam wyślesz wiadomość na kanał Teams albo włączysz ntfy (wtedy treść alertu trafia do serwera ntfy).
 
@@ -421,6 +426,7 @@ Nie wpisuj poufnych danych w notatkach. Katalog produktów, baza i raporty są p
 
 ## Rozwiązywanie problemów
 
+- **Komunikat „Incomplete … data”.** Część baz leży w folderze `data`, a część w folderze programu, zwykle po ręcznym przenoszeniu. Umieść wszystkie pliki `.sqlite` i folder `profiles` razem.
 - **PULSE nie startuje.** Otwórz terminal w rozpakowanym folderze i uruchom `.\START.cmd --check`. Sprawdź, czy masz Pythona 3.11+ i prawo zapisu w folderze. Jeśli firmowe zabezpieczenia blokują uruchomienie, skontaktuj się z IT.
 - **Komunikat „Port 8765 is already used”.** Działa już inny PULSE albo inny program. Zamknij okno konsoli starego PULSE (albo zakończ `python.exe` lub `py.exe` w Menedżerze zadań) i uruchom **START.cmd** ponownie.
 - **Obok logo widać starszy numer wersji.** Przeglądarce nadal odpowiada poprzedni PULSE. Postępuj jak wyżej.

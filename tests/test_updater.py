@@ -66,7 +66,10 @@ class Migration(unittest.TestCase):
         (self.source / 'release.json').write_text(json.dumps(dict(files=files, version=version)), encoding='utf8')
 
     def databases(self):
-        return {p: p.read_bytes() for p in self.target.rglob('*.sqlite')}
+        folder = u.data_folder(self.target)
+        found = [folder / n for n in u.DATABASES] + list(folder.glob('profiles/*/private.sqlite'))
+        self.assertEqual(set(self.target.rglob('*.sqlite')), set(found))  # exactly one live copy
+        return {p.relative_to(folder).as_posix(): u.state(p) for p in found}
 
     def test_migration_then_rollback_after_new_reads(self):
         before = self.databases()
@@ -76,13 +79,17 @@ class Migration(unittest.TestCase):
         self.assertEqual(aliases['vendors'], {'example:browser': 'Firefox'})
         self.assertEqual(self.databases(), before)
         backup, = self.target.parent.glob('PULSE-backup-*')
-        for path in before:
-            self.assertEqual(u.state(path), u.state(backup / path.relative_to(self.target)))
-        with closing(sqlite3.connect(self.profile)) as db:
+        self.assertEqual(u.data_folder(self.target), self.target / 'data')
+        for name in before:
+            self.assertEqual(before[name], u.state(backup / name))
+        with closing(sqlite3.connect(self.target / 'data/profiles/abc/private.sqlite')) as db:
             db.execute("UPDATE ui_state SET value=? WHERE key='read'", ('{"$map":[["CVE-2026-12345","rev2"]]}',))
             db.commit()
         after = self.databases()
+        self.assertNotEqual(after, before)
         u.rollback(self.target, backup)
+        self.assertEqual(u.data_folder(self.target), self.target)
+        self.assertFalse((self.target / 'data').exists())
         self.assertEqual(self.databases(), after)
         self.assertEqual((self.target / 'pulse.py').read_bytes(), b'old')
         self.assertEqual(self.local.read_bytes(), self.catalog.read_bytes())
@@ -192,6 +199,60 @@ class Migration(unittest.TestCase):
         with patch.object(os, 'link', side_effect=OSError('unsupported')):
             u.install(self.target)
         self.assertEqual(self.local.read_bytes(), self.catalog.read_bytes())
+
+    def test_update_after_rollback_uses_the_newest_data(self):
+        u.install(self.target)
+        u.rollback(self.target, u.latest_backup(self.target))
+        with closing(sqlite3.connect(self.target / 'ui_state.sqlite')) as db:
+            db.execute("INSERT INTO ui_state VALUES ('prefs','later','1')")
+            db.commit()
+        u.install(self.target)
+        self.assertIn(('prefs', 'later'), self.databases()['ui_state.sqlite'])
+
+    def test_failed_move_keeps_the_old_place(self):
+        before = self.databases()
+        (self.target / 'data').mkdir()
+        (self.target / 'data/own.txt').write_text('x')
+        self.assertTrue(u.install(self.target))
+        self.assertEqual(u.data_folder(self.target), self.target)
+        self.assertEqual(self.databases(), before)
+        self.assertFalse(list(self.target.glob('.data-*')))
+        (self.target / 'data/own.txt').unlink()  # the next update tries again
+        u.install(self.target)
+        self.assertEqual(u.data_folder(self.target), self.target / 'data')
+        self.assertEqual(self.databases(), before)
+
+    def test_interrupted_moves_never_mix_databases(self):
+        before = self.databases()
+
+        class PowerLoss(BaseException):
+            pass
+        with patch.object(u, 'retire_root', side_effect=PowerLoss), self.assertRaises(PowerLoss):
+            u.install(self.target)
+        self.assertEqual(u.data_folder(self.target), self.target / 'data')
+        u.install(self.target)  # finishes the clean-up
+        self.assertEqual(self.databases(), before)
+        backup = u.latest_backup(self.target)
+        replace, moved = os.replace, []
+
+        def stop(source, dest):
+            if Path(dest).suffix == '.sqlite' and len(moved) == 2:
+                raise PowerLoss
+            moved.append(dest)
+            return replace(source, dest)
+        with patch.object(u.os, 'replace', stop), self.assertRaises(PowerLoss):
+            u.move_from_data(self.target, backup)
+        self.assertEqual(u.data_folder(self.target), self.target / 'data')  # still complete and in use
+        u.install(self.target)
+        self.assertEqual(self.databases(), before)
+
+    def test_newer_program_keeps_data_on_rollback(self):
+        for version in ('2.20', '2.21'):
+            self.release(version)
+            u.install(self.target)
+        u.rollback(self.target, u.latest_backup(self.target))
+        self.assertEqual((self.target / 'pulse.py').read_bytes(), b'2.20pulse.py')
+        self.assertEqual(u.data_folder(self.target), self.target / 'data')
 
     def test_bad_release_or_busy(self):
         with patch.object(u, 'offline', side_effect=RuntimeError('busy')):

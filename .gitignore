@@ -4,6 +4,7 @@
 *.sqlite
 *.sqlite-*
 profiles/
+data/
 logs/
 *.log
 *.csv

@@ -1,12 +1,17 @@
-<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PULSE 2.19 · Security Desk</title>
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PULSE 2.20 · Security Desk</title>
 <style>
 pre{overflow:auto;padding:14px;background:#111b2b;border-radius:8px;line-height:1.55}
 *{box-sizing:border-box}body{margin:0;background:#0a101a;color:#c5d2e3;font:17px/1.6 "Segoe UI",sans-serif}main{max-width:1080px;padding:3vw max(18px,4vw) 80px;margin:auto}h1,h2,h3,strong,th{color:#f1f7ff}h1{font-size:clamp(28px,5vw,45px);letter-spacing:-.04em;border-top:4px solid #58e6bf;padding-top:20px}h2{font-size:26px;margin:2em 0 .55em;border-bottom:1px solid #2b3c55;padding-bottom:.25em}p,li{max-width:82ch}li{margin:.5em 0}a,code{color:#65e8c3}nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;margin-top:24px}img{border:1px solid #2b3c55;border-radius:10px;display:block;max-width:100%;margin:24px auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:10px;border:1px solid #30405a}th{background:#152234}tr td:first-child strong{color:#58e6bf}tr:nth-child(2) td:first-child strong,tr:nth-child(3) td:first-child strong{color:#ff879d}
 @media print{body,strong,h1,h2,h3,th,a,code{background:white;color:black}img,li,tr{break-inside:avoid}h2,h3{break-after:avoid}nav{display:none}}
-</style><main><h1 id="pulse-219--security-desk">PULSE 2.19 · Security Desk</h1>
-<nav><a href="#co-nowego-w-219">Co nowego w 2.19</a> <a href="#widok-szczegółów">Widok szczegółów</a> <a href="#pierwsze-pięć-minut-z-pulse">Pierwsze pięć minut z PULSE</a> <a href="#uruchomienie">Uruchomienie</a> <a href="#konta-lokalne-na-windows">Konta lokalne na Windows</a> <a href="#działanie-w-tle-docker-w-wsl">Działanie w tle: Docker w WSL</a> <a href="#poranny-przegląd">Poranny przegląd</a> <a href="#statistics">Statistics</a> <a href="#watchlista-i-progi">Watchlista i progi</a> <a href="#import-csv-z-microsoft-defender">Import CSV z Microsoft Defender</a> <a href="#powiadomienia-windows">Powiadomienia Windows</a> <a href="#co-zrobić-po-przeczytaniu-cve">Co zrobić po przeczytaniu CVE?</a> <a href="#breaking-news">Breaking News</a> <a href="#źródła-danych">Źródła danych</a> <a href="#konfiguracja">Konfiguracja</a> <a href="#dane-i-prywatność">Dane i prywatność</a> <a href="#rozwiązywanie-problemów">Rozwiązywanie problemów</a> <a href="#znane-ograniczenia">Znane ograniczenia</a></nav>
+</style><main><h1 id="pulse-220--security-desk">PULSE 2.20 · Security Desk</h1>
+<nav><a href="#co-nowego-w-220">Co nowego w 2.20</a> <a href="#co-nowego-w-219">Co nowego w 2.19</a> <a href="#widok-szczegółów">Widok szczegółów</a> <a href="#pierwsze-pięć-minut-z-pulse">Pierwsze pięć minut z PULSE</a> <a href="#uruchomienie">Uruchomienie</a> <a href="#konta-lokalne-na-windows">Konta lokalne na Windows</a> <a href="#działanie-w-tle-docker-w-wsl">Działanie w tle: Docker w WSL</a> <a href="#poranny-przegląd">Poranny przegląd</a> <a href="#statistics">Statistics</a> <a href="#watchlista-i-progi">Watchlista i progi</a> <a href="#import-csv-z-microsoft-defender">Import CSV z Microsoft Defender</a> <a href="#powiadomienia-windows">Powiadomienia Windows</a> <a href="#co-zrobić-po-przeczytaniu-cve">Co zrobić po przeczytaniu CVE?</a> <a href="#breaking-news">Breaking News</a> <a href="#źródła-danych">Źródła danych</a> <a href="#konfiguracja">Konfiguracja</a> <a href="#dane-i-prywatność">Dane i prywatność</a> <a href="#rozwiązywanie-problemów">Rozwiązywanie problemów</a> <a href="#znane-ograniczenia">Znane ograniczenia</a></nav>
 <p><strong>PULSE zbiera nowe podatności i wiadomości o incydentach w jednym lokalnym dashboardzie.</strong> Pobiera je bezpośrednio z oficjalnej listy CVE, komunikatów producentów, katalogów wykorzystywanych luk i serwisów branżowych. Na początek otwórz <strong>My Threats</strong>. Zobaczysz wpisy powiązane z oprogramowaniem z Twojego katalogu. PULSE porównuje publiczne zgłoszenia z listą produktów. Nie skanuje Twojej stacji.</p>
 <p><strong>Windows 10/11</strong> · <strong>Python 3.11+</strong> · <strong>Edge lub Chrome</strong> · <strong>Dostęp do internetu</strong> · opcjonalnie <strong>Docker w WSL</strong> do pracy w tle</p>
+<h2 id="co-nowego-w-220">Co nowego w 2.20</h2>
+<ul>
+<li><strong>Dane w jednym miejscu.</strong> Bazy, profile i logi leżą w folderze <code>data</code>, a konfiguracja firmowa w <code>config</code>. Aktualizacja przenosi je sama. Nie przenoś ich ręcznie.</li>
+<li><strong>Prosta kopia zapasowa.</strong> Zamknij PULSE i skopiuj foldery <code>data</code> oraz <code>config</code>.</li>
+</ul>
 <h2 id="co-nowego-w-219">Co nowego w 2.19</h2>
 <ul>
 <li><strong>Jeden program dla wszystkich.</strong> Paczka zawiera przykładowy katalog. Katalog firmowy leży lokalnie w <code>config/catalog.local.json</code> i nie trafia do repozytorium.</li>
@@ -43,12 +48,12 @@ pre{overflow:auto;padding:14px;background:#111b2b;border-radius:8px;line-height:
 </ol>
 <p>Po aktualizacji z 2.15–2.18 ten folder powstaje sam. PULSE szuka katalogu kolejno w <code>config/catalog.local.json</code>, <code>catalog.json</code> ze starszej wersji i <code>catalog.example.json</code>. Uszkodzony plik firmowy zatrzymuje start i komunikat wskazuje, co poprawić.</p>
 <h3 id="aktualizacja-do-nowej-wersji">Aktualizacja do nowej wersji</h3>
-<p><strong>Pierwsze przejście z 2.15–2.18 na 2.19 (Windows)</strong></p>
+<p><strong>Pierwsze przejście z 2.15–2.18 (Windows)</strong></p>
 <ol start="1">
 <li>Zamknij kartę PULSE i konsolę poprzedniej wersji. Port 8765 musi być wolny.</li>
 <li>Rozpakuj cały ZIP w osobnym folderze obok dotychczasowej instalacji. Zostaw stary folder na miejscu.</li>
 <li>W nowo rozpakowanym folderze PULSE kliknij dwukrotnie <strong>UPDATE.cmd</strong>. Jeśli pojawi się okno wyboru, wskaż dotychczasowy folder z START.cmd i bazami. Przy pierwszej instalacji użyj <strong>START.cmd</strong>.</li>
-<li>Aktualizator tworzy prywatną kopię PULSE-backup-* obok poprzedniej instalacji i przenosi katalog do folderu <code>config</code>. Następnie podmienia pliki programu, porównuje ustawienia i oznaczenia Read dla każdego profilu i uruchamia PULSE ze starej lokalizacji. Jeśli masz własny START.cmd, uruchom go ręcznie. Kopia zawiera dane użytkowników. Nie wysyłaj jej innym.</li>
+<li>Aktualizator tworzy prywatną kopię PULSE-backup-* obok poprzedniej instalacji i przenosi katalog do folderu <code>config</code>, a bazy do folderu <code>data</code>. Następnie podmienia pliki programu, porównuje ustawienia i oznaczenia Read dla każdego profilu i uruchamia PULSE ze starej lokalizacji. Jeśli masz własny START.cmd, uruchom go ręcznie. Kopia zawiera dane użytkowników. Nie wysyłaj jej innym.</li>
 </ol>
 <p>Skrypt nie zatrzymuje procesów. Przy błędzie podmiany próbuje przywrócić poprzednie pliki programu. Nie zastępuje baz starszymi kopiami.</p>
 <p><strong>Kolejne wersje.</strong> PULSE sprawdza GitHub przy otwarciu strony i co 6 godzin. Gdy pojawi się nowe wydanie, zobaczysz pasek z przyciskami <strong>View changelog</strong> i <strong>Later</strong>.</p>
@@ -58,7 +63,7 @@ pre{overflow:auto;padding:14px;background:#111b2b;border-radius:8px;line-height:
 <li>Po restarcie strona odświeży się sama. Przy włączonych kontach zaloguj się ponownie. Aktualizację może uruchomić tylko właściciel.</li>
 </ol>
 <p>Aktualizator wykrywa zmodyfikowany <code>pulse.py</code> i odmawia aktualizacji z poziomu strony. Zmiany w pozostałych plikach programu zostaną zastąpione, a ich kopia trafi do PULSE-backup-*. Własny START.cmd pozostaje bez zmian.</p>
-<p><strong>Powrót do poprzedniej wersji.</strong> Zamknij PULSE. W terminalu w folderze instalacji uruchom <code>.\UPDATE.cmd --rollback</code>, a potem START.cmd. Przywracane są pliki programu z ostatniej kopii. Bazy i folder <code>config</code> pozostają bieżące. Własny START.cmd również. Wersja 2.18 czyta katalog z <code>catalog.json</code>, więc zostaw ten plik po migracji.</p>
+<p><strong>Powrót do poprzedniej wersji.</strong> Zamknij PULSE. W terminalu w folderze instalacji uruchom <code>.\UPDATE.cmd --rollback</code>, a potem START.cmd. Przywracane są pliki programu z ostatniej kopii. Bazy i folder <code>config</code> pozostają bieżące. Przy powrocie do wersji starszej niż 2.20 skrypt przenosi bazy z <code>data</code> z powrotem do folderu programu. Własny START.cmd również. Wersja 2.18 czyta katalog z <code>catalog.json</code>, więc zostaw ten plik po migracji.</p>
 <p><strong>Przerwana aktualizacja.</strong> Jeśli okno zamknięto w trakcie podmiany, uruchom ponownie <strong>UPDATE.cmd</strong> z rozpakowanej paczki. Skrypt najpierw przywróci poprzedni program z kopii, a potem dokończy aktualizację.</p>
 <p><strong>Własny folder PULSE_DATA.</strong> Użyj aktualizacji ręcznej. Zatrzymaj PULSE, wykonaj kopię folderu danych i zachowaj razem pliki pulse.sqlite, ui_state.sqlite, accounts.sqlite (jeśli istnieje) oraz katalogi profiles i config. Pominięcie bazy kont może wyłączyć wymóg logowania. Katalog firmowy umieść w podfolderze <code>config</code> wewnątrz PULSE_DATA.</p>
 <h3 id="repozytorium-prywatne">Repozytorium prywatne</h3>
@@ -296,7 +301,7 @@ DeviceTvmSoftwareInventory
 <tr><td><code>PULSE_NTFY_TOKEN</code></td><td>Token dostępu do tematu ntfy, jeśli serwer go wymaga</td></tr>
 <tr><td><code>PULSE_GITHUB_REPO</code></td><td>Repozytorium wydań w formacie <code>właściciel/nazwa</code>. Pusta wartość w <code>config/github.json</code> wyłącza sprawdzanie</td></tr>
 <tr><td><code>PULSE_GITHUB_TOKEN</code></td><td>Token odczytu dla prywatnego repozytorium wydań</td></tr>
-<tr><td><code>PULSE_DATA</code></td><td>Folder na bazy, logi i <code>config</code>. Domyślnie folder PULSE, w kontenerze <code>/data</code></td></tr>
+<tr><td><code>PULSE_DATA</code></td><td>Folder na bazy, logi i <code>config</code>. Domyślnie bazy i logi są w folderze <code>data</code>, a <code>config</code> w folderze PULSE. W kontenerze wszystko jest w <code>/data</code></td></tr>
 </table>
 <p>Pliki w folderze PULSE:</p>
 <ul>
@@ -307,9 +312,9 @@ DeviceTvmSoftwareInventory
 <li><code>release.json</code>: numer wydania i sumy SHA-256 plików programu.</li>
 <li><code>advisories.json</code>: kanały RSS producentów z wydania.</li>
 <li><code>config/advisories.local.json</code>: własne kanały RSS. Aktualizacja przenosi tu wpisy dodane wcześniej w <code>advisories.json</code>.</li>
-<li><code>pulse.sqlite</code>: lokalna baza (pobrane wpisy, sprawy, ustawienia alertów, historia Lead time). Tworzy się sama.</li>
-<li><code>ui_state.sqlite</code>: przeczytane wpisy, watchlista i ustawienia widoku. Tworzy się sama.</li>
-<li><code>logs/pulse.log</code>: log serwera (do 5 plików po 5 MB).</li>
+<li><code>data/pulse.sqlite</code>: lokalna baza (pobrane wpisy, sprawy, ustawienia alertów, historia Lead time). Tworzy się sama.</li>
+<li><code>data/ui_state.sqlite</code>: przeczytane wpisy, watchlista i ustawienia widoku. Tworzy się sama.</li>
+<li><code>data/logs/pulse.log</code>: log serwera (do 5 plików po 5 MB).</li>
 <li><code>Dockerfile</code>, <code>compose.yaml</code>, <code>.env.example</code>: pliki wariantu Docker w WSL.</li>
 </ul>
 <p>PULSE działa pod adresem <code>http://127.0.0.1:8765</code> i przyjmuje połączenia tylko z tego komputera.</p>
@@ -329,13 +334,14 @@ DeviceTvmSoftwareInventory
 <li><strong>Na tym komputerze, w <code>pulse.sqlite</code>:</strong> pobrane wpisy, sprawy (status, notatki, linki Jira, zakładki), ustawienia banerów, historia Lead time.</li>
 <li><strong>Na tym komputerze, w <code>ui_state.sqlite</code>:</strong> przeczytane wpisy, watchlista, wybrany okres, stan Morning Brief i inne preferencje widoku.</li>
 <li>Przy włączonych kontach plik accounts.sqlite przechowuje dane logowania. Właściciel korzysta z dotychczasowych baz, a prywatne ustawienia, sprawy i oznaczenia kolejnych użytkowników trafiają do pliku private.sqlite w ich katalogu profilu.</li>
-<li><strong>Gdzie leżą te pliki:</strong> przy <strong>START.cmd</strong> w folderze PULSE, w wariancie Docker w wolumenie <code>pulse-data</code> w WSL. Usunięcie folderu lub wolumenu (<code>docker compose down -v</code>) kasuje dane.</li>
+<li><strong>Gdzie leżą te pliki:</strong> w podfolderze <code>data</code> folderu PULSE, w wariancie Docker w wolumenie <code>pulse-data</code> w WSL. Usunięcie folderu lub wolumenu (<code>docker compose down -v</code>) kasuje dane.</li>
 <li><strong>Katalog firmowy:</strong> w folderze <code>config</code>, tylko na tym komputerze. Nie dodawaj go do repozytorium.</li>
 <li><strong>Wysyłane na zewnątrz:</strong> tylko zapytania do źródeł z listy powyżej i do GitHuba o nowe wydanie. Przy otwieraniu szczegółów PULSE pobiera publiczny rekord CVE z GitHuba (<code>raw.githubusercontent.com</code>), wysyłając sam identyfikator CVE. Zapytania do cve.now też zawierają tylko identyfikatory CVE i znacznik czasu. Nazwy produktów, wersje i notatki nie opuszczają komputera, chyba że sam wyślesz wiadomość na kanał Teams albo włączysz ntfy (wtedy treść alertu trafia do serwera ntfy).</li>
 </ul>
 <p>Nie wpisuj poufnych danych w notatkach. Katalog produktów, baza i raporty są przeznaczone do użytku wewnętrznego. <strong>Export HTML</strong> zapisuje raport z aktualnie wybranych wyników. Przed przekazaniem raportu sprawdź szczegóły CVE, ponieważ mogą zawierać wersje i liczby urządzeń z importu Defendera.</p>
 <h2 id="rozwiązywanie-problemów">Rozwiązywanie problemów</h2>
 <ul>
+<li><strong>Komunikat „Incomplete … data”.</strong> Część baz leży w folderze <code>data</code>, a część w folderze programu, zwykle po ręcznym przenoszeniu. Umieść wszystkie pliki <code>.sqlite</code> i folder <code>profiles</code> razem.</li>
 <li><strong>PULSE nie startuje.</strong> Otwórz terminal w rozpakowanym folderze i uruchom <code>.\START.cmd --check</code>. Sprawdź, czy masz Pythona 3.11+ i prawo zapisu w folderze. Jeśli firmowe zabezpieczenia blokują uruchomienie, skontaktuj się z IT.</li>
 <li><strong>Komunikat „Port 8765 is already used”.</strong> Działa już inny PULSE albo inny program. Zamknij okno konsoli starego PULSE (albo zakończ <code>python.exe</code> lub <code>py.exe</code> w Menedżerze zadań) i uruchom <strong>START.cmd</strong> ponownie.</li>
 <li><strong>Obok logo widać starszy numer wersji.</strong> Przeglądarce nadal odpowiada poprzedni PULSE. Postępuj jak wyżej.</li>

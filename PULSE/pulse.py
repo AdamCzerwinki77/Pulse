@@ -16,12 +16,12 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parent
 PORT = 8765
-VERSION = '2.19'
+VERSION = '2.20'
 REV_FORMAT = '2'  # bump when the rev fingerprint changes; browsers carry read marks over
 URL = f'http://127.0.0.1:{PORT}'
 HOSTS = {f'127.0.0.1:{PORT}',f'localhost:{PORT}'}
 # PULSE_DATA moves the database and logs out of the program folder (the container uses /data).
-DATA = Path(os.environ.get('PULSE_DATA') or ROOT)
+DATA = inventory.DATA
 DATA.mkdir(parents=True,exist_ok=True)
 DB = DATA/'pulse.sqlite'
 STATE_DB = DATA/'ui_state.sqlite'  # separate file: saving a read mark must not look like new feed data

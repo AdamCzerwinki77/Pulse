@@ -9,8 +9,28 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-DATA = Path(os.environ.get('PULSE_DATA') or ROOT)
-CONFIG = DATA / 'config'
+BASE = Path(os.environ.get('PULSE_DATA') or ROOT)
+CONFIG = BASE / 'config'
+
+
+def data_folder():
+    """Databases, profiles and logs: data/ in the program folder, or PULSE_DATA itself.
+
+    Before 2.20 they were next to pulse.py. UPDATE.cmd moves them. Until then the old place
+    stays in use, so that history never seems to disappear."""
+    if os.environ.get('PULSE_DATA'):
+        return BASE
+    data, names = ROOT / 'data', ('pulse.sqlite', 'ui_state.sqlite', 'accounts.sqlite')
+    old = [n for n in names if (ROOT / n).is_file()]
+    if not (data / 'pulse.sqlite').is_file():
+        return ROOT if old else data
+    missing = [n for n in old if not (data / n).is_file()]
+    if missing:  # e.g. files moved by hand. Without accounts.sqlite sign-in would be off.
+        raise RuntimeError(f'Incomplete {data}: {", ".join(missing)} is still in {ROOT}. Move the databases together.')
+    return data
+
+
+DATA = data_folder()
 
 
 def load_catalog(path):
@@ -39,7 +59,7 @@ def load_catalog(path):
 
 
 def current():
-    for path in (CONFIG / 'catalog.local.json', DATA / 'catalog.json', ROOT / 'catalog.json',
+    for path in (CONFIG / 'catalog.local.json', BASE / 'catalog.json', ROOT / 'catalog.json',
                  ROOT / 'catalog.example.json'):
         if path.is_file():
             try:

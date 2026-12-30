@@ -16,7 +16,7 @@ sys.path.insert(0, str(APP))
 sys.dont_write_bytecode = True
 from updater import REQUIRED_FILES  # noqa: E402
 
-PRIVATE = re.compile(r'(^|/)(config|profiles|logs)/|(^|/)(catalog\.json|release\.json|\.env)$|\.local\.json$'
+PRIVATE = re.compile(r'(^|/)(config|data|profiles|logs)/|(^|/)(catalog\.json|release\.json|\.env)$|\.local\.json$'
                      r'|\.(sqlite|db|csv|tsv|xlsx|log|bak|zip|pem|key|pfx)(-\w+)?$', re.I)
 
 

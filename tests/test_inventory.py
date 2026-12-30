@@ -37,7 +37,7 @@ class Inventory(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
-        for name, value in dict(ROOT=self.root, DATA=self.root, CONFIG=self.root / 'config').items():
+        for name, value in dict(ROOT=self.root, BASE=self.root, CONFIG=self.root / 'config').items():
             self.enterContext(patch.object(inventory, name, value))
         (self.root / 'config').mkdir()
         self.addCleanup(importlib.reload, defender)
@@ -56,6 +56,22 @@ class Inventory(unittest.TestCase):
         local.write_text('{broken')  # never hide company products behind the example
         with self.assertRaisesRegex(ValueError, 'catalog.local.json'):
             inventory.current()
+
+    @patch.dict(os.environ, {'PULSE_DATA': ''})
+    def test_data_folder(self):
+        data = self.root / 'data'
+        self.assertEqual(inventory.data_folder(), data)  # new installation
+        for name in ('pulse.sqlite', 'accounts.sqlite'):
+            (self.root / name).touch()
+        self.assertEqual(inventory.data_folder(), self.root)  # files of 2.19 without UPDATE.cmd
+        data.mkdir()
+        (data / 'pulse.sqlite').touch()
+        with self.assertRaisesRegex(RuntimeError, 'accounts.sqlite'):  # never run with sign-in lost
+            inventory.data_folder()
+        (data / 'accounts.sqlite').touch()
+        self.assertEqual(inventory.data_folder(), data)
+        with patch.dict(os.environ, {'PULSE_DATA': '/elsewhere'}):
+            self.assertEqual(inventory.data_folder(), inventory.BASE)
 
     def test_legacy_defender_rules(self):
         (self.root / 'defender.py').write_text(LEGACY)

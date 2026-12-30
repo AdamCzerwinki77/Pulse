@@ -109,7 +109,7 @@ dialog:has(#catalog){width:min(920px,96%)}
 .source.deviceRow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px 16px;overflow-wrap:anywhere}
 .source.deviceRow small{margin:0;padding:2px 6px;border:1px solid var(--line);border-radius:5px;white-space:nowrap}
 .mentionChoices{display:flex;gap:8px 20px;flex-wrap:wrap;margin:8px 0}
-/* PULSE 2.19 */
+/* PULSE 2.20 */
 #updates{font-size:13px;padding:6px 9px}
 #releaseNotice:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding:10px 14px;background:#10292e;border:1px solid #285652;border-radius:8px}
 #releaseNotice button{padding:6px 10px}
@@ -149,7 +149,7 @@ button.fold,.extra button.fold{margin:6px 0 0;padding:4px 0;color:#9bcaff;border
 .versionBox .inventoryReview+section{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .extra .actionList{flex-basis:100%}
 </style>
-<header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 13V8L18 2L32 8V13M4 22Q7 30 18 34Q29 30 32 22M0 18H11L15 10L20 26L24 18H36"/></svg>PULSE</div><small>SECURITY DESK · 2.19</small><button id="updates" title="GitHub Releases" hidden>Updates</button><button class="push" id="stats">Statistics</button><button id="alerts">Windows alerts</button><button id="health">Connecting…</button><button id="refresh">↻ Refresh</button><button id="logout" hidden></button></header><aside id="privateAlert" role="status" hidden></aside>
+<header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 13V8L18 2L32 8V13M4 22Q7 30 18 34Q29 30 32 22M0 18H11L15 10L20 26L24 18H36"/></svg>PULSE</div><small>SECURITY DESK · 2.20</small><button id="updates" title="GitHub Releases" hidden>Updates</button><button class="push" id="stats">Statistics</button><button id="alerts">Windows alerts</button><button id="health">Connecting…</button><button id="refresh">↻ Refresh</button><button id="logout" hidden></button></header><aside id="privateAlert" role="status" hidden></aside>
 <main>
 <aside id="releaseNotice" role="status" hidden><strong class="mint" id="releaseTitle"></strong><button class="push" id="releaseView">View changelog</button><button id="releaseLater">Later</button></aside>
 <dialog id="releaseDialog" aria-labelledby="releaseHeading"><button id="releaseClose" aria-label="Close" style="float:right">×</button><h2 id="releaseHeading">GitHub updates</h2><div id="releaseBody" aria-live="polite"></div></dialog>
@@ -1705,7 +1705,7 @@ function setupUpdates(){
    x.error?'<p class="warn">'+esc(x.error)+'</p>'+info+auth:
    !x.configured?info+auth:ready?'<h3>Version '+esc(x.version)+' is available</h3><pre id="releaseNotes">'+esc(x.notes||'No release notes provided.')+'</pre>'+(x.manual?'<p class="warn">'+esc(x.manual)+'</p>':''):
    '<p class="mint">PULSE is up to date.</p>'
-  body.innerHTML='<small>PULSE '+esc(x.current||'2.19')+(x.repo?' · '+esc(x.repo):'')+'</small>'+content+
+  body.innerHTML='<small>PULSE '+esc(x.current||'2.20')+(x.repo?' · '+esc(x.repo):'')+'</small>'+content+
    '<div class="row">'+(ready?(x.manual?'':'<button class="primary" id="releaseInstall">Update now</button>')+'<button id="releaseDismiss">Later</button>':'')+
    '<button id="releaseCheck" '+(checking?'disabled':'')+'>Check for updates</button></div>'
   $('releaseCheck').onclick=()=>check('check')
