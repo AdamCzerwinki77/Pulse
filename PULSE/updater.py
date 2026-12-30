@@ -16,6 +16,11 @@ import tempfile
 import time
 from contextlib import closing, contextmanager
 
+# A message must never stop an update: redirected output on Windows may lack Polish letters.
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, 'reconfigure'):
+        stream.reconfigure(errors='backslashreplace')
+
 SOURCE = Path(__file__).resolve().parent
 REQUIRED_FILES = frozenset({
     'START.cmd', 'Accounts.cmd', 'UPDATE.cmd', 'README.md', 'README.html',

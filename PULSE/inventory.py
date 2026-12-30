@@ -33,7 +33,7 @@ def data_folder():
         raise RuntimeError(f'Databases are split between {ROOT} and {data}. Keep all *.sqlite files and '
                            f'the profiles folder in one of them. Not in {used}: {", ".join(missing)}')
     if spare:
-        print(f'Using the databases in {used}. Ignoring other copies in the PULSE folder.')
+        print(f'Using the databases in {str(used)!a}. Ignoring other copies in the PULSE folder.')
     return used
 
 

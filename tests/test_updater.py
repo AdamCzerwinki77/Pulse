@@ -234,6 +234,12 @@ class Migration(unittest.TestCase):
             os.replace(self.target / name, self.target / 'data' / name)
         u.install(self.target)
 
+    def test_messages_never_stop_an_update(self):
+        import subprocess
+        code = "import sys; sys.path.insert(0, sys.argv[1]); import updater; print('Odłożono')"
+        subprocess.run([sys.executable, '-B', '-c', code, str(Path(u.__file__).parent)], check=True,
+                       stdout=subprocess.DEVNULL, env={**os.environ, 'PYTHONIOENCODING': 'cp1252'})
+
     def test_failed_move_keeps_the_old_place(self):
         before = self.databases()
         (self.target / 'data').mkdir()
