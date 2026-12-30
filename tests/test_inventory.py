@@ -70,6 +70,14 @@ class Inventory(unittest.TestCase):
             inventory.data_folder()
         (data / 'accounts.sqlite').touch()
         self.assertEqual(inventory.data_folder(), data)
+        (self.root / 'profiles/abc').mkdir(parents=True)
+        (self.root / 'profiles/abc/private.sqlite').touch()
+        with self.assertRaisesRegex(RuntimeError, 'profiles/abc'):
+            inventory.data_folder()
+        (data / 'pulse.sqlite').unlink()  # accounts moved first, on its own
+        (self.root / 'accounts.sqlite').unlink()
+        with self.assertRaisesRegex(RuntimeError, 'accounts.sqlite'):
+            inventory.data_folder()
         with patch.dict(os.environ, {'PULSE_DATA': '/elsewhere'}):
             self.assertEqual(inventory.data_folder(), inventory.BASE)
 

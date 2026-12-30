@@ -59,7 +59,7 @@ Sprawdzenia dotyczą przygotowania repozytorium. Nie wykonywano pełnego scenari
 ### P-010 · PULSE 2.20, folder data
 
 - D5, D7, K5, K7. Koordynator, gałąź release/2.20. Bazy, profile i logi w `data/`, migracja, powrót do starszej wersji i ponowna aktualizacja.
-- Gotowe: implementacja, testy przerwania w obu kierunkach, próba całości na kopii syntetycznej w Linuksie.
+- Gotowe: implementacja, 35 testów, próba 2.18 → 2.19 → 2.20 → 2.19 na danych syntetycznych w Linuksie, 318 punktów przerwania bez utraty danych. Trzy usterki z niezależnej recenzji (ręcznie przeniesione bazy) poprawione, poprawki sprawdził koordynator.
 - Pozostało: testy na Windows, próba Update now na Windows, zgoda na publikację.
 
 ### P-009 · odbiór na Windows i publikacja 2.19

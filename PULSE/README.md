@@ -57,7 +57,7 @@ Po aktualizacji z 2.15–2.18 ten folder powstaje sam. PULSE szuka katalogu kole
 
 **Pierwsze przejście z 2.15–2.18 (Windows)**
 
-1. Zamknij kartę PULSE i konsolę poprzedniej wersji. Port 8765 musi być wolny.
+1. Zamknij kartę PULSE i konsolę poprzedniej wersji, także w WSL. Port 8765 musi być wolny.
 2. Rozpakuj cały ZIP w osobnym folderze obok dotychczasowej instalacji. Zostaw stary folder na miejscu.
 3. W nowo rozpakowanym folderze PULSE kliknij dwukrotnie **UPDATE.cmd**. Jeśli pojawi się okno wyboru, wskaż dotychczasowy folder z START.cmd i bazami. Przy pierwszej instalacji użyj **START.cmd**.
 4. Aktualizator tworzy prywatną kopię PULSE-backup-* obok poprzedniej instalacji i przenosi katalog do folderu `config`, a bazy do folderu `data`. Następnie podmienia pliki programu, porównuje ustawienia i oznaczenia Read dla każdego profilu i uruchamia PULSE ze starej lokalizacji. Jeśli masz własny START.cmd, uruchom go ręcznie. Kopia zawiera dane użytkowników. Nie wysyłaj jej innym.
@@ -426,7 +426,7 @@ Nie wpisuj poufnych danych w notatkach. Katalog produktów, baza i raporty są p
 
 ## Rozwiązywanie problemów
 
-- **Komunikat „Incomplete … data”.** Część baz leży w folderze `data`, a część w folderze programu, zwykle po ręcznym przenoszeniu. Umieść wszystkie pliki `.sqlite` i folder `profiles` razem.
+- **Komunikat „Databases are split”.** Część baz leży w folderze `data`, a część w folderze programu, zwykle po ręcznym przenoszeniu. Umieść wszystkie pliki `.sqlite` i folder `profiles` razem.
 - **PULSE nie startuje.** Otwórz terminal w rozpakowanym folderze i uruchom `.\START.cmd --check`. Sprawdź, czy masz Pythona 3.11+ i prawo zapisu w folderze. Jeśli firmowe zabezpieczenia blokują uruchomienie, skontaktuj się z IT.
 - **Komunikat „Port 8765 is already used”.** Działa już inny PULSE albo inny program. Zamknij okno konsoli starego PULSE (albo zakończ `python.exe` lub `py.exe` w Menedżerze zadań) i uruchom **START.cmd** ponownie.
 - **Obok logo widać starszy numer wersji.** Przeglądarce nadal odpowiada poprzedni PULSE. Postępuj jak wyżej.

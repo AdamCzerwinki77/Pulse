@@ -20,14 +20,21 @@ def data_folder():
     stays in use, so that history never seems to disappear."""
     if os.environ.get('PULSE_DATA'):
         return BASE
-    data, names = ROOT / 'data', ('pulse.sqlite', 'ui_state.sqlite', 'accounts.sqlite')
-    old = [n for n in names if (ROOT / n).is_file()]
-    if not (data / 'pulse.sqlite').is_file():
-        return ROOT if old else data
-    missing = [n for n in old if not (data / n).is_file()]
-    if missing:  # e.g. files moved by hand. Without accounts.sqlite sign-in would be off.
-        raise RuntimeError(f'Incomplete {data}: {", ".join(missing)} is still in {ROOT}. Move the databases together.')
-    return data
+    data = ROOT / 'data'
+
+    def files(folder):
+        names = [n for n in ('pulse.sqlite', 'ui_state.sqlite', 'accounts.sqlite') if (folder / n).is_file()]
+        return names + [p.relative_to(folder).as_posix() for p in folder.glob('profiles/*/private.sqlite')]
+
+    old, new = files(ROOT), files(data)
+    used, spare = (data, old) if 'pulse.sqlite' in new or not old else (ROOT, new)
+    missing = [n for n in spare if not (used / n).is_file()]
+    if missing and old and new:  # moved by hand. Without accounts.sqlite sign-in would silently be off.
+        raise RuntimeError(f'Databases are split between {ROOT} and {data}. Keep all *.sqlite files and '
+                           f'the profiles folder in one of them. Not in {used}: {", ".join(missing)}')
+    if spare:
+        print(f'Using the databases in {used}. Ignoring other copies in the PULSE folder.')
+    return used
 
 
 DATA = data_folder()

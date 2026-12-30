@@ -50,7 +50,7 @@ pre{overflow:auto;padding:14px;background:#111b2b;border-radius:8px;line-height:
 <h3 id="aktualizacja-do-nowej-wersji">Aktualizacja do nowej wersji</h3>
 <p><strong>Pierwsze przejście z 2.15–2.18 (Windows)</strong></p>
 <ol start="1">
-<li>Zamknij kartę PULSE i konsolę poprzedniej wersji. Port 8765 musi być wolny.</li>
+<li>Zamknij kartę PULSE i konsolę poprzedniej wersji, także w WSL. Port 8765 musi być wolny.</li>
 <li>Rozpakuj cały ZIP w osobnym folderze obok dotychczasowej instalacji. Zostaw stary folder na miejscu.</li>
 <li>W nowo rozpakowanym folderze PULSE kliknij dwukrotnie <strong>UPDATE.cmd</strong>. Jeśli pojawi się okno wyboru, wskaż dotychczasowy folder z START.cmd i bazami. Przy pierwszej instalacji użyj <strong>START.cmd</strong>.</li>
 <li>Aktualizator tworzy prywatną kopię PULSE-backup-* obok poprzedniej instalacji i przenosi katalog do folderu <code>config</code>, a bazy do folderu <code>data</code>. Następnie podmienia pliki programu, porównuje ustawienia i oznaczenia Read dla każdego profilu i uruchamia PULSE ze starej lokalizacji. Jeśli masz własny START.cmd, uruchom go ręcznie. Kopia zawiera dane użytkowników. Nie wysyłaj jej innym.</li>
@@ -341,7 +341,7 @@ DeviceTvmSoftwareInventory
 <p>Nie wpisuj poufnych danych w notatkach. Katalog produktów, baza i raporty są przeznaczone do użytku wewnętrznego. <strong>Export HTML</strong> zapisuje raport z aktualnie wybranych wyników. Przed przekazaniem raportu sprawdź szczegóły CVE, ponieważ mogą zawierać wersje i liczby urządzeń z importu Defendera.</p>
 <h2 id="rozwiązywanie-problemów">Rozwiązywanie problemów</h2>
 <ul>
-<li><strong>Komunikat „Incomplete … data”.</strong> Część baz leży w folderze <code>data</code>, a część w folderze programu, zwykle po ręcznym przenoszeniu. Umieść wszystkie pliki <code>.sqlite</code> i folder <code>profiles</code> razem.</li>
+<li><strong>Komunikat „Databases are split”.</strong> Część baz leży w folderze <code>data</code>, a część w folderze programu, zwykle po ręcznym przenoszeniu. Umieść wszystkie pliki <code>.sqlite</code> i folder <code>profiles</code> razem.</li>
 <li><strong>PULSE nie startuje.</strong> Otwórz terminal w rozpakowanym folderze i uruchom <code>.\START.cmd --check</code>. Sprawdź, czy masz Pythona 3.11+ i prawo zapisu w folderze. Jeśli firmowe zabezpieczenia blokują uruchomienie, skontaktuj się z IT.</li>
 <li><strong>Komunikat „Port 8765 is already used”.</strong> Działa już inny PULSE albo inny program. Zamknij okno konsoli starego PULSE (albo zakończ <code>python.exe</code> lub <code>py.exe</code> w Menedżerze zadań) i uruchom <strong>START.cmd</strong> ponownie.</li>
 <li><strong>Obok logo widać starszy numer wersji.</strong> Przeglądarce nadal odpowiada poprzedni PULSE. Postępuj jak wyżej.</li>

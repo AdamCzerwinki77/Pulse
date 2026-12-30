@@ -209,6 +209,31 @@ class Migration(unittest.TestCase):
         u.install(self.target)
         self.assertIn(('prefs', 'later'), self.databases()['ui_state.sqlite'])
 
+    def test_old_copy_in_data_never_wins(self):
+        import shutil
+        shutil.copytree(self.target / 'profiles', self.target / 'data/profiles')
+        for name in u.DATABASES:
+            shutil.copy2(self.target / name, self.target / 'data')
+        with closing(sqlite3.connect(self.target / 'ui_state.sqlite')) as db:
+            db.execute("INSERT INTO ui_state VALUES ('prefs','later','1')")
+            db.commit()
+        self.release('2.20')
+        u.install(self.target)
+        self.assertIn(('prefs', 'later'), self.databases()['ui_state.sqlite'])
+        self.assertEqual(len(list(self.target.parent.glob('PULSE-backup-*/data/pulse.sqlite'))), 1)
+
+    def test_split_databases_stop_the_update(self):
+        self.release('2.20')
+        u.install(self.target)
+        for name in ('accounts.sqlite', 'profiles'):
+            os.replace(self.target / 'data' / name, self.target / name)
+            for action in (lambda: u.install(self.target),
+                           lambda: u.rollback(self.target, u.latest_backup(self.target))):
+                with self.assertRaisesRegex(RuntimeError, 'podzielone'):
+                    action()
+            os.replace(self.target / name, self.target / 'data' / name)
+        u.install(self.target)
+
     def test_failed_move_keeps_the_old_place(self):
         before = self.databases()
         (self.target / 'data').mkdir()
@@ -223,6 +248,7 @@ class Migration(unittest.TestCase):
         self.assertEqual(self.databases(), before)
 
     def test_interrupted_moves_never_mix_databases(self):
+        self.release('2.20')
         before = self.databases()
 
         class PowerLoss(BaseException):

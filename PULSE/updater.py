@@ -43,7 +43,19 @@ def data_folder(target):
 
 def installed(folder):
     return (all((folder / f).is_file() for f in ('START.cmd', 'pulse.py'))
-            and all((data_folder(folder) / f).is_file() for f in DATABASES[:2]))
+            and any(all((place / f).is_file() for f in DATABASES[:2]) for place in (folder, folder / 'data')))
+
+
+def check_split(target):
+    """Refuse databases that were moved by hand in part: some history or the sign-in would be lost."""
+    used = data_folder(target)
+    spare = target if used != target else target / 'data'
+    found = [n for n in DATABASES if (spare / n).is_file()]
+    found += [p.relative_to(spare).as_posix() for p in spare.glob('profiles/*/private.sqlite')]
+    missing = [n for n in found if not (used / n).is_file()]
+    if missing:
+        raise RuntimeError(f'Bazy są podzielone między folder programu i data. Przenieś razem wszystkie pliki '
+                           f'.sqlite i folder profiles. Brakuje w {used}: {", ".join(missing)}')
 
 
 def choose():
@@ -166,15 +178,11 @@ def check_target(target):
         raise RuntimeError('Wskaż lokalną instalację Windows z bazami w folderze programu.')
     for name in ('pulse.py', 'START.cmd', 'catalog.json'):
         validate_path(target, name)
-    data = data_folder(target)
-    for name in DATABASES:
-        validate_path(data, name)
-        if data != target and (target / name).is_file() and not (data / name).is_file():
-            raise RuntimeError(f'Niepełny folder data: {name} leży w folderze programu. Przenieś bazy razem.')
+    for folder in (target, target / 'data'):
+        for path in (*(folder / n for n in DATABASES), *folder.glob('profiles/*/private.sqlite')):
+            validate_path(target, path.relative_to(target))
     for path in target.glob('config/*.json'):
         validate_path(target, path.relative_to(target))
-    for path in data.glob('profiles/*/private.sqlite'):
-        validate_path(data, path.relative_to(data))
 
 
 def installed_version(target):
@@ -306,6 +314,15 @@ def retire_root(target, backup):
         pass  # old logs are not worth stopping for
 
 
+def set_aside_data(target):
+    """A program older than 2.20 never reads data/, so its databases there are only a copy."""
+    data = target / 'data'
+    if data_folder(target) == data and (target / 'pulse.sqlite').is_file():
+        place = Path(tempfile.mkdtemp(prefix='PULSE-backup-', dir=target.parent)) / 'data'
+        persist(os.replace, data, place)
+        print('W folderze data była kopia baz, z której PULSE nie korzystał. Odłożono ją do', place)
+
+
 def move_to_data(target, backup):
     """Give the installation its data/ folder. The program works with both places at any moment."""
     if data_folder(target) == target:
@@ -329,6 +346,7 @@ def move_from_data(target, backup):
     data = data_folder(target)
     if data == target:
         return
+    retire_root(target, backup)  # never overwrite another copy
     partial = target / ('.data-' + secrets.token_hex(6))
     try:
         partial.mkdir()
@@ -369,6 +387,9 @@ def install(target):
             old, custom = installed_version(target)
         if tuple(map(int, version.split('.'))) < old:
             raise RuntimeError('Do cofnięcia wersji użyj --rollback.')
+        if old < (2, 20):
+            set_aside_data(target)
+        check_split(target)
         if custom:
             del files['START.cmd']
         move_to_data(target, replace_program(target, SOURCE, files, migrate=True))
@@ -393,6 +414,7 @@ def restore(target, backup):
     if 'START.cmd' in original and digest(target / 'START.cmd') not in (current['START.cmd'], original['START.cmd']):
         del original['START.cmd']
         print('Zachowano własny START.cmd.')
+    check_split(target)
     if original['release.json'] is None or tuple(map(int, manifest(backup, exact=False)[0].split('.'))) < (2, 20):
         move_from_data(target, backup)
     saved = replace_program(target, backup, original)
