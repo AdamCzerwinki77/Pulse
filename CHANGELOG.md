@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.20 · unreleased
+## 2.20 · 2026-12-30
 
 - Databases, profiles and logs moved to `data/`. The update moves them and keeps settings, read marks, cases and accounts.
 - To back up PULSE, close it and copy `data` and `config`.
