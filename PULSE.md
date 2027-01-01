@@ -41,7 +41,7 @@ Przykład kontrolny z historii projektu. Rekord UVdesk core-framework wspomina M
 
 Podstawowe działanie pozostaje bezpłatne. Typowy cykl sprawdzania źródeł trwa 5 minut. Niektóre źródła są sprawdzane rzadziej. Zachowuj poprzednie dane przy awarii i pokazuj stan źródeł. Rozróżniaj publikację, zmianę rekordu, pobranie danych i moment wykrycia sygnału przez PULSE.
 
-Świeże publikacje mają pierwszeństwo. Lista okresu obejmuje też CVE, które w tym czasie dotarły do PULSE najwyżej 7 dni po publikacji. Wymaga to wiarygodnego momentu pierwszego pobrania (`firstTrusted`). Starsze CVE może wrócić po nowym sygnale, np. wpisie do KEV lub informacji o publicznym exploicie. Samo pobranie starego rekordu nie powinno powodować nowego alertu. Zachowuj odnośnik do źródła i oznaczenia niezweryfikowanych informacji.
+Świeże publikacje mają pierwszeństwo. Lista okresu obejmuje też CVE, które w tym czasie dotarły do PULSE najwyżej 7 dni po publikacji. Numer CVE z poprzedniego roku jest normalny przy świeżej publikacji. Domyślnie pomijaj dopiero starsze numery. Wymaga to wiarygodnego momentu pierwszego pobrania (`firstTrusted`). Starsze CVE może wrócić po nowym sygnale, np. wpisie do KEV lub informacji o publicznym exploicie. Samo pobranie starego rekordu nie powinno powodować nowego alertu. Zachowuj odnośnik do źródła i oznaczenia niezweryfikowanych informacji.
 
 ### D3. Dopasowanie, priorytet i ekspozycja to trzy osobne oceny
 

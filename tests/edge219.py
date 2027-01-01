@@ -16,8 +16,8 @@ CATALOG = dict(vendorNames=['example'], inventories={'Lab <A>': 'Example App'},
 NOW = datetime.now(timezone.utc)
 
 
-def record(n, product, title, **extra):
-    key = f'CVE-{NOW.year}-9000{n}'
+def record(n, product, title, year=NOW.year, **extra):
+    key = f'CVE-{year}-9000{n}'
     date = (NOW-timedelta(minutes=5)).strftime('%Y-%m-%dT%H:%M:%SZ')
     return dict(id=key, rev=str(n), title=title, desc=title, product=product, date=date,
                 links={'CVE List': 'https://www.cve.org/CVERecord?id='+key}) | extra
@@ -25,9 +25,10 @@ def record(n, product, title, **extra):
 
 ITEMS = [
     record(1, 'Example App', 'Attacked flaw', kev=NOW.strftime('%Y-%m-%d'), score=9.8),
-    record(2, 'Example App', 'Quiet flaw <img src=x>', score=5),
+    record(2, 'Example App', 'Quiet flaw <img src=x>', year=NOW.year-1, score=5),
     record(3, 'Other plugin', 'A plugin for Example App', score=5),
     record(4, 'Unrelated', 'Something else', score=5),
+    record(5, 'Example App', 'Old number, hidden by default', year=NOW.year-2, score=5),
 ]
 SIM = r"""
 const user=new URLSearchParams(location.search).get('user')

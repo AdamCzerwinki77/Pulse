@@ -149,7 +149,7 @@ dialog:has(#catalog){width:min(920px,96%)}
 <label>Case status<select id="stage"><option value="">All case statuses</option></select></label>
 <label>Review reason<select id="trigger"><option value="">All reasons</option><option>Inventory only</option><option value="KEV">Actively exploited (KEV)</option><option value="Vendor exploited">Exploited per vendor advisory</option><option value="VulnCheck KEV">Exploited per VulnCheck KEV</option><option value="Public exploit">Public exploit (Metasploit, nuclei, GitHub PoC)</option><option>New KEV</option><option>New fix</option><option>High EPSS</option><option>EPSS rise</option><option>Urgent review</option></select></label>
 <label id="scopeLabel">Also show in My threats<select id="scope"><option value="">Product matches only</option><option value="Vendor only">Vendor name matches</option><option value="all">Vendor matches and urgent CVEs outside the watchlist</option></select></label>
-<label class="check" title="Include newly published CVEs with an earlier ID year"><input type="checkbox" id="older"> Include older CVE IDs</label></div>
+<label class="check" title="Include newly published CVEs whose ID is from two or more years ago"><input type="checkbox" id="older"> Include CVE IDs older than last year</label></div>
 <div class="meta" id="context"></div><div class="warn" id="storage"></div></div>
 <div id="statView" hidden><button id="backStats">← Statistics</button><strong id="statName"></strong><button id="exitStat">← Back</button></div>
 <div id="alertView" hidden><button id="leaveAlert">← My threats</button> <small id="alertHint"></small></div>
@@ -1056,7 +1056,8 @@ function publicationIn(x,cut,now){
  if(!(x.t<=now&&(x.t>=cut||late)))return false
  if(x.news||$('older').checked)return true
  const year=/^CVE-(\d{4})-/i.exec(x.id)
- return !year||Number(year[1])>=new Date(x.t).getUTCFullYear()
+ // IDs are reserved ahead: for months after New Year most fresh CVEs carry last year's number.
+ return !year||Number(year[1])>=new Date(x.t).getUTCFullYear()-1
 }
 function publishedIn(x,cut,now){
  return (!x.news&&x.signalT>=cut&&x.signalT<=now)||publicationIn(x,cut,now)
@@ -1782,7 +1783,7 @@ function render(){
  // Text under the filters
  const hints=[],elsewhere=q&&!exact&&tab===1&&!briefRows?cv.filter(x=>x.text.includes(q)&&!queue.includes(x)).length:0
  if(exact)hints.push('Exact CVE · All dates and groups'+(lookupMessage?' · '+esc(lookupMessage):''))
- if(extra&&!moreOpen&&!$('more').hidden)hints.push('Filters · '+esc([...['stage','trigger','scope'].filter(id=>$(id).selectedIndex>0).map(id=>$(id).selectedOptions[0].text),...($('older').checked?['Include older CVE IDs']:[])].join(' / ')))
+ if(extra&&!moreOpen&&!$('more').hidden)hints.push('Filters · '+esc([...['stage','trigger','scope'].filter(id=>$(id).selectedIndex>0).map(id=>$(id).selectedOptions[0].text),...($('older').checked?['Include CVE IDs older than last year']:[])].join(' / ')))
  if(tab>=3)hints.push('All dates')
  if(elsewhere)hints.push(elsewhere+' more outside your watchlist<button data-all="1">Show</button>')
  $('context').innerHTML=hints.join('   •   ')

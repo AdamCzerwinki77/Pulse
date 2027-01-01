@@ -12,6 +12,7 @@
 - **Osobna sekcja wzmianek.** **Mentioned only** zbiera CVE innych produktów, w których Twój produkt jest tylko wymieniony w opisie.
 - **Zgłoszenia.** **Mark as reported** oznacza CVE jako zgłoszone. PULSE pokaże, gdy później pojawi się exploit, poprawka, wpis do KEV lub nowa ocena. **Find in Jira** wyszukuje numer CVE w Jira.
 - **Wygodniejsze przeglądanie.** Kilka priorytetów i grup naraz, okresy 1, 2 i 8 godzin, własny zakres dat, zapisane widoki, **Undo** po oznaczeniu wpisów jako przeczytane i automatyczne przewinięcie do otwartego wpisu.
+- **Przełom roku.** Lista pokazuje też nowe CVE z numerem z poprzedniego roku. Wcześniej w styczniu domyślny filtr je ukrywał.
 - **Newsy jak alerty.** Lista ze streszczeniem, statusem przeczytania i zakładkami.
 
 ## Co nowego w 2.20
@@ -154,7 +155,7 @@ Port PULSE jest dostępny tylko z tego komputera (`127.0.0.1:8765`). Kontener dz
 - **Morning Brief** obok wyszukiwarki podsumowuje zmiany. W poniedziałek obejmuje czas od piątku od 00:00, w pozostałe dni ostatnie 24 godziny lub czas od poprzedniej wizyty.
 - **My threats** pokazuje nieprzeczytane dopasowania w kolejności od najpilniejszych. Wyłącz **Unread only**, aby zobaczyć też przeczytane.
 - Kolorowe przyciski nad listą działają jak filtry. Możesz włączyć kilka naraz, np. **P0** i **P1** albo **Direct** i **Possible**. **Clear filters** usuwa wszystkie.
-- **All vulnerabilities** w widoku Advanced pokazuje także CVE spoza watchlisty. Jeśli nie widzisz szukanego CVE, rozszerz okres, sprawdź status przeczytania i opcję **More filters → Include older CVE IDs**.
+- **All vulnerabilities** w widoku Advanced pokazuje także CVE spoza watchlisty. Jeśli nie widzisz szukanego CVE, rozszerz okres, sprawdź status przeczytania i opcję **More filters → Include CVE IDs older than last year**.
 
 Kliknij liczbę w **Morning Brief**, aby zobaczyć wpisy z tego podsumowania, również przeczytane. Kliknij ją ponownie lub wybierz **← Back**, aby wrócić. **✓ Done** chowa brief do 6:00 następnego dnia. Nowy brief obejmie tylko to, co przyszło później. **Done** nie oznacza CVE jako przeczytanych.
 
@@ -447,7 +448,7 @@ Nie wpisuj poufnych danych w notatkach. Katalog produktów, baza i raporty są p
 - **Docker: błąd przy budowie obrazu („toomanyrequests” lub brak połączenia).** Docker Hub ogranicza pobieranie albo blokuje je proxy. Spróbuj później albo użyj firmowego lustra przez `PYTHON_IMAGE`, zob. [Docker w WSL](#działanie-w-tle-docker-w-wsl).
 - **Docker: PULSE nie otwiera się w przeglądarce po restarcie komputera.** WSL nie startuje sam: otwórz Ubuntu z menu Start. Jeśli PULSE znika po zamknięciu okna Ubuntu, sprawdź plik `.wslconfig`.
 - **Docker: brak banerów.** Karta PULSE musi być otwarta. W **Windows alerts** sprawdź, czy powiadomienia są dozwolone. Jeśli są zablokowane, kliknij ikonę kłódki obok adresu i zezwól na powiadomienia. Sprawdź też, czy Windows nie wycisza powiadomień przeglądarki (Ustawienia → System → Powiadomienia, tryb **Nie przeszkadzać**).
-- **Szukane CVE nie jest widoczne.** W **All vulnerabilities** rozszerz okres, ustaw status na wszystkie i zaznacz **Include older CVE IDs**.
+- **Szukane CVE nie jest widoczne.** W **All vulnerabilities** rozszerz okres, ustaw status na wszystkie i zaznacz **Include CVE IDs older than last year**.
 
 ## Znane ograniczenia
 

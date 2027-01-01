@@ -14,6 +14,7 @@ pre{overflow:auto;padding:14px;background:#111b2b;border-radius:8px;line-height:
 <li><strong>Osobna sekcja wzmianek.</strong> <strong>Mentioned only</strong> zbiera CVE innych produktów, w których Twój produkt jest tylko wymieniony w opisie.</li>
 <li><strong>Zgłoszenia.</strong> <strong>Mark as reported</strong> oznacza CVE jako zgłoszone. PULSE pokaże, gdy później pojawi się exploit, poprawka, wpis do KEV lub nowa ocena. <strong>Find in Jira</strong> wyszukuje numer CVE w Jira.</li>
 <li><strong>Wygodniejsze przeglądanie.</strong> Kilka priorytetów i grup naraz, okresy 1, 2 i 8 godzin, własny zakres dat, zapisane widoki, <strong>Undo</strong> po oznaczeniu wpisów jako przeczytane i automatyczne przewinięcie do otwartego wpisu.</li>
+<li><strong>Przełom roku.</strong> Lista pokazuje też nowe CVE z numerem z poprzedniego roku. Wcześniej w styczniu domyślny filtr je ukrywał.</li>
 <li><strong>Newsy jak alerty.</strong> Lista ze streszczeniem, statusem przeczytania i zakładkami.</li>
 </ul>
 <h2 id="co-nowego-w-220">Co nowego w 2.20</h2>
@@ -124,7 +125,7 @@ vmIdleTimeout=-1
 <li><strong>Morning Brief</strong> obok wyszukiwarki podsumowuje zmiany. W poniedziałek obejmuje czas od piątku od 00:00, w pozostałe dni ostatnie 24 godziny lub czas od poprzedniej wizyty.</li>
 <li><strong>My threats</strong> pokazuje nieprzeczytane dopasowania w kolejności od najpilniejszych. Wyłącz <strong>Unread only</strong>, aby zobaczyć też przeczytane.</li>
 <li>Kolorowe przyciski nad listą działają jak filtry. Możesz włączyć kilka naraz, np. <strong>P0</strong> i <strong>P1</strong> albo <strong>Direct</strong> i <strong>Possible</strong>. <strong>Clear filters</strong> usuwa wszystkie.</li>
-<li><strong>All vulnerabilities</strong> w widoku Advanced pokazuje także CVE spoza watchlisty. Jeśli nie widzisz szukanego CVE, rozszerz okres, sprawdź status przeczytania i opcję <strong>More filters → Include older CVE IDs</strong>.</li>
+<li><strong>All vulnerabilities</strong> w widoku Advanced pokazuje także CVE spoza watchlisty. Jeśli nie widzisz szukanego CVE, rozszerz okres, sprawdź status przeczytania i opcję <strong>More filters → Include CVE IDs older than last year</strong>.</li>
 </ul>
 <p>Kliknij liczbę w <strong>Morning Brief</strong>, aby zobaczyć wpisy z tego podsumowania, również przeczytane. Kliknij ją ponownie lub wybierz <strong>← Back</strong>, aby wrócić. <strong>✓ Done</strong> chowa brief do 6:00 następnego dnia. Nowy brief obejmie tylko to, co przyszło później. <strong>Done</strong> nie oznacza CVE jako przeczytanych.</p>
 <h3 id="okres">Okres</h3>
@@ -359,7 +360,7 @@ DeviceTvmSoftwareInventory
 <li><strong>Docker: błąd przy budowie obrazu („toomanyrequests” lub brak połączenia).</strong> Docker Hub ogranicza pobieranie albo blokuje je proxy. Spróbuj później albo użyj firmowego lustra przez <code>PYTHON_IMAGE</code>, zob. <a href="#działanie-w-tle-docker-w-wsl">Docker w WSL</a>.</li>
 <li><strong>Docker: PULSE nie otwiera się w przeglądarce po restarcie komputera.</strong> WSL nie startuje sam: otwórz Ubuntu z menu Start. Jeśli PULSE znika po zamknięciu okna Ubuntu, sprawdź plik <code>.wslconfig</code>.</li>
 <li><strong>Docker: brak banerów.</strong> Karta PULSE musi być otwarta. W <strong>Windows alerts</strong> sprawdź, czy powiadomienia są dozwolone. Jeśli są zablokowane, kliknij ikonę kłódki obok adresu i zezwól na powiadomienia. Sprawdź też, czy Windows nie wycisza powiadomień przeglądarki (Ustawienia → System → Powiadomienia, tryb <strong>Nie przeszkadzać</strong>).</li>
-<li><strong>Szukane CVE nie jest widoczne.</strong> W <strong>All vulnerabilities</strong> rozszerz okres, ustaw status na wszystkie i zaznacz <strong>Include older CVE IDs</strong>.</li>
+<li><strong>Szukane CVE nie jest widoczne.</strong> W <strong>All vulnerabilities</strong> rozszerz okres, ustaw status na wszystkie i zaznacz <strong>Include CVE IDs older than last year</strong>.</li>
 </ul>
 <h2 id="znane-ograniczenia">Znane ograniczenia</h2>
 <ul>

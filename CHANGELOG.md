@@ -10,6 +10,7 @@
 - Select several priorities, matches, groups and news sources at once. Save filters as a view.
 - Periods of 1, 2 and 8 hours and a custom range. Lists also include CVEs that reached PULSE in the period up to 7 days after publication.
 - **Undo** after marking entries as read. Opening an entry scrolls to its details.
+- Fixed: new CVEs with last year's ID were hidden by default. After New Year this affected most new entries.
 - News looks like the alert list, with summaries, read marks and bookmarks.
 - Settings, read marks, bookmarks, cases and accounts are kept.
 
