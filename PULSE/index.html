@@ -483,7 +483,9 @@ function setRead(items,value){
  if(historyDB)putHistory('read',readMap)
  render()
  return ()=>{
-  for(const [x,rev] of before){rev===undefined?readMap.delete(x.id):readMap.set(x.id,rev);classify(x)}
+  for(const [x,rev] of before)rev===undefined?readMap.delete(x.id):readMap.set(x.id,rev)
+  // The list may have been downloaded again in the meantime.
+  for(const x of data.items)x.read=!!x.rev&&readMap.get(x.id)===x.rev
   if(historyDB)putHistory('read',readMap)
   render()
  }
@@ -769,7 +771,8 @@ function caseDialog(x){
  e.preventDefault()
  const button=e.target.querySelector('button')
  button.disabled=true
- try{await updateCase(x.id,{stage:$('nextStage').value,note:$('comment').value,jira:$('jira').value});$('dialog').close()}
+ const jira=$('jira').value.trim()
+ try{await updateCase(x.id,{stage:$('nextStage').value,note:$('comment').value,jira,...(jira&&!x.work?.reported?{reported:reportState(x)}:{})});$('dialog').close()}
  catch{$('saveState').textContent='Could not save. Check the URL and local server.';button.disabled=false}
  }
 }
@@ -1050,21 +1053,32 @@ function publishedAt(x){
  if(!x.news&&Object.keys(x.links).every(s=>s==='CISA KEV'))return NaN
  return Date.parse(x.date)
 }
-function publicationIn(x,cut,now){
- // A CVE that reached PULSE late still counts as new, up to 7 days after its publication.
+// A CVE that reached PULSE late still counts as new, up to 7 days after its publication.
+function arrivedIn(x,cut,now){
  const late=!x.news&&x.firstTrusted&&x.firstSeen>=cut&&x.firstSeen<=now&&x.t>=cut-7*86400000
- if(!(x.t<=now&&(x.t>=cut||late)))return false
- if(x.news||$('older').checked)return true
+ return x.t<=now&&(x.t>=cut||!!late)
+}
+// IDs are reserved ahead: for months after New Year most fresh CVEs carry last year's number.
+function oldNumber(x){
  const year=/^CVE-(\d{4})-/i.exec(x.id)
- // IDs are reserved ahead: for months after New Year most fresh CVEs carry last year's number.
- return !year||Number(year[1])>=new Date(x.t).getUTCFullYear()-1
+ return !!year&&Number(year[1])<new Date(x.t).getUTCFullYear()-1
+}
+function publicationIn(x,cut,now){
+ if(!arrivedIn(x,cut,now))return false
+ // Urgent entries for watched products are never hidden because of their number.
+ return x.news||$('older').checked||!oldNumber(x)||x.p<=1&&['Direct','Possible'].includes(x.matchType)
+}
+// Some signals have a day but no time (KEV): they count for the whole day.
+function signalIn(x,cut,now){
+ const from=x.signalT%86400000?cut:Math.floor(cut/86400000)*86400000
+ return x.signalT>=from&&x.signalT<=now
 }
 function publishedIn(x,cut,now){
- return (!x.news&&x.signalT>=cut&&x.signalT<=now)||publicationIn(x,cut,now)
+ return (!x.news&&signalIn(x,cut,now))||publicationIn(x,cut,now)
 }
 function returnReason(x,cut,now,since){
  if(x.news||!Number.isFinite(x.signalT)||x.signalT>now||publicationIn(x,cut,now))return ''
- if(x.signalT<cut&&!(since&&x.activity==='Updated'&&x.signalT>=now-30*86400000))return ''
+ if(!signalIn(x,cut,now)&&!(since&&x.activity==='Updated'&&x.signalT>=now-30*86400000))return ''
  const reasons=[]
  if(Date.parse(x.kev)===x.signalT)reasons.push('CISA KEV')
  if(Date.parse(x.vcKev)===x.signalT)reasons.push('VulnCheck KEV')
@@ -1072,6 +1086,8 @@ function returnReason(x,cut,now,since){
  return 'Resurfaced · '+(reasons.join(' + ')||'Exploitation signal')+' · '+new Date(x.signalT).toISOString().slice(0,10)
 }
 function sinceCut(now){return Math.max(now-7*86400000,Math.min(previous?.at||now,defaultWindow(now).cut))}
+// What the reader sees as the start of "since my last visit".
+function visitAt(now){return Math.max(now-7*86400000,previous?.at||now)}
 function recentChanges(now){
  const cut=sinceCut(now)
  // an update that adds an exploitation signal from the last 30 days counts even for an older CVE
@@ -1180,7 +1196,7 @@ $('sortHelp').onclick=()=>modal('Smart Priority','<p>'+esc($('sortHelp').title)+
 let customRange=null
 $('period').onchange=()=>{
  const value=$('period').value
- briefView=null
+ if(briefView){change(tab);$('period').value=value}
  if(KEEP_PERIOD.includes(value))store.setItem('pulse.period',value)
  if(value==='range'&&!customRange){
   const now=Date.now()
@@ -1232,11 +1248,14 @@ $('savedViews').onclick=e=>{
 }
 $('saveView').onclick=()=>{
  modal('Save view','<form id="viewForm"><p>Saves the current My threats filters under a name in the left panel.</p><input id="viewName" maxlength="40" required aria-label="View name" placeholder="Servers, direct" style="width:100%"><p></p><button class="primary">Save view</button></form>')
- $('viewName').focus()
+ $('viewName').focus();$('viewName').oninput=()=>$('viewName').setCustomValidity('')
  $('viewForm').onsubmit=e=>{
   e.preventDefault()
   const name=$('viewName').value.trim();if(!name)return
-  store.setItem('pulse.savedViews',JSON.stringify([...savedViews().filter(v=>v.name!==name),{name,filters:readFilters()}].slice(-20)))
+  const views=savedViews().filter(v=>v.name!==name)
+  $('viewName').setCustomValidity(views.length<20?'':'You have 20 views. Delete one in the left panel first.')
+  if(!$('viewName').reportValidity())return
+  store.setItem('pulse.savedViews',JSON.stringify([...views,{name,filters:readFilters()}]))
   $('dialog').close();showSavedViews();toast('Saved view '+name)
  }
 }
@@ -1283,7 +1302,7 @@ $('brief').onclick=e=>{
 function nextBrief(at){const d=new Date(at);d.setHours(6,0,0,0);if(d.getTime()<=at)d.setDate(d.getDate()+1);return d.getTime()}
 function brief(now,windowInfo){
  const readAt=Number(store.getItem('pulse.briefRead'))||0
- if(readAt&&now<nextBrief(readAt)&&!briefView){
+ if(readAt&&now<nextBrief(readAt)&&(!briefView||briefView.stat)){
   $('brief').innerHTML='<button id="briefShow" title="Next brief '+time(nextBrief(readAt))+'. Show this one again">✓ Morning Brief</button>'
   return null
  }
@@ -1295,7 +1314,7 @@ function brief(now,windowInfo){
  const selected=briefView&&metrics[briefView.index]
  if(selected)$('period').value=returning?'since':'auto'
  briefName=selected?'Morning Brief · '+selected[2].length+' '+selected[0]:''
- $('brief').innerHTML='<strong>Morning Brief</strong><small class="long">since '+inline(returning?sinceCut(now):windowInfo.cut)+'</small>'+metrics.map(([name,target,items],i)=>
+ $('brief').innerHTML='<strong>Morning Brief</strong><small class="long">since '+inline(returning?visitAt(now):windowInfo.cut)+'</small>'+metrics.map(([name,target,items],i)=>
  '<button type="button" data-metric="'+i+'" data-to="'+target+'" aria-pressed="'+(briefView?.index===i)+'"'+(items.length?'':' disabled')+'><b>'+items.length+'</b> '+name+'</button>').join('')+'<button id="briefRead" title="Hide the brief until tomorrow 06:00">✓ Done</button>'
  return selected?selected[2]:null
 }
@@ -1544,7 +1563,7 @@ function item(x,exporting=false){
   x.zimbraFix?['Zimbra Collaboration','Fixed in '+esc(x.zimbraFix.join(', '))]:null,x.action?['Required action',esc(x.action)]:null].filter(Boolean)
  const others=links.filter(([k])=>!['NVD','CVE List'].includes(k)).map(([k,u])=>out(u,k)).join('')
  const changes=reportChanges(x)
- return open+summary+'<div class="extra">'+(changes.length&&!exporting?'<p class="changed">Changed after you reported it: '+esc(changes.join(', '))+'. Update the ticket, then choose <b>Ticket updated</b>.</p>':'')+'<div class="detailGrid"><div><p><b>'+id+'</b></p><p>'+esc(x.desc||x.title)+'</p><dl class="facts">'+facts.map(([k,v])=>pair(k,v)).join('')+'</dl>'+(adv?exploitCode(x):'')+
+ return open+summary+'<div class="extra">'+(changes.length&&!exporting?'<p class="changed">Changed after you reported it: '+esc(changes.join(', '))+'. Update the ticket, then choose <b>Ticket updated</b>.</p>':'')+''+(isReported(x)&&!x.work.reported&&!exporting?'<p class="meta">Linked to a ticket without a saved state, so later changes are not tracked. Choose Edit report and Save to start.</p>':'')+'<div class="detailGrid"><div><p><b>'+id+'</b></p><p>'+esc(x.desc||x.title)+'</p><dl class="facts">'+facts.map(([k,v])=>pair(k,v)).join('')+'</dl>'+(adv?exploitCode(x):'')+
   '<div class="sourceLinks"><small>Sources</small>'+out('https://nvd.nist.gov/vuln/detail/'+x.id,'NVD')+out('https://www.cve.org/CVERecord?id='+x.id,'CVE.org')+others+'</div>'+(exporting?'':controls(x,adv))+'</div><aside class="versionBox" data-id="'+id+'">'+versionPanel(x,exporting?{}:null,exporting)+'</aside></div></div></details>'
 }
 function controls(x,adv){
@@ -1575,7 +1594,7 @@ function jiraDialog(next){
  $('jiraForm').onsubmit=e=>{
   e.preventDefault()
   const url=new URL($('jiraUrl').value.trim())
-  store.setItem('pulse.jiraUrl',url.origin+url.pathname.replace(/\/(?:browse|issues|projects|secure|jira\/(?:software|core|servicedesk|your-work|dashboards|projects|people))(?:\/.*)?$/,'').replace(/\/+$/,''))
+  store.setItem('pulse.jiraUrl',url.hostname.endsWith('.atlassian.net')?url.origin:url.origin+url.pathname.replace(/\/(?:browse|issues|projects|secure|plugins|login\.jsp|jira\/(?:software|core|servicedesk|your-work|dashboards|projects|people))(?:\/.*)?$/,'').replace(/\/+$/,''))
   $('dialog').close();next?next():toast('Jira address saved')
  }
 }
@@ -1604,7 +1623,7 @@ $('list').addEventListener('click',async e=>{
  b.disabled=true
  try{await updateCase(x.id,{reported:reportState(x)})}catch{b.disabled=false;toast('Could not save. Check the local server.')}
 })
-$('context').addEventListener('click',e=>{if(e.target.closest('[data-all]'))change(0,0,$('query').value)})
+$('context').addEventListener('click',e=>{if(e.target.closest('[data-older]')){$('older').checked=true;filtered()}else if(e.target.closest('[data-all]'))change(0,0,$('query').value)})
 // ---- Opening an entry: one at a time, scrolled so the whole of it is visible ----
 let opened='',touched=0
 for(const name of ['wheel','touchmove','keydown','mousedown'])$('main').addEventListener(name,()=>touched=Date.now(),{passive:true})
@@ -1671,6 +1690,11 @@ async function visitAlert(){
 window.addEventListener('hashchange',visitAlert)
 $('leaveAlert').onclick=()=>change(1)
 function change(i,sev=0,key='',metric=null){
+ // Leaving the brief gives back the period chosen before it.
+ let first=briefView
+ while(first?.back?.previous)first=first.back.previous
+ if(first&&!metric)$('period').value=first.back.values.period
+ const older=$('older').checked
  briefView=metric
  if(key!==alertCve)clearAlert()
  tab=i;page=0;$('query').value=key;resetFilters();$('sev').selectedIndex=sev
@@ -1679,7 +1703,7 @@ function change(i,sev=0,key='',metric=null){
   setSelect('order',store.getItem('pulse.order')||'Smart Priority')
   if(i===1&&!metric)applyFilters(savedQueue())
  }
- if(metric)$('reading').value='All statuses'
+ if(metric){$('reading').value='All statuses';$('older').checked=older}
  render()
  $('main').scrollTop=0
 }
@@ -1711,10 +1735,11 @@ const titles=['All vulnerabilities','My threats','News','Bookmarks','Reported']
 function render(){
  const now=Date.now(),windowInfo=defaultWindow(now),adv=mode()==='advanced',auto=$('period').options
  const focused=document.activeElement?.closest?.('#chips button,#brief button'),focusKey=focused&&(focused.id||focused.dataset.metric||focused.dataset.value)
+ const row=document.activeElement?.closest?.('#list .entry'),targets=d=>[...d.querySelectorAll('summary,button,a')],rowFocus=row&&[row.dataset.id,targets(row).indexOf(document.activeElement)]
  auto[0].text=windowInfo.label
  ;[...auto].find(o=>o.value==='24').hidden=!windowInfo.monday&&$('period').value!=='24'
  const sinceOption=[...auto].find(o=>o.value==='since'),hasVisit=previous&&previous.at<visitStarted
- sinceOption.text='Since my last visit'+(hasVisit?' · '+inline(sinceCut(now)):'')
+ sinceOption.text='Since my last visit'+(hasVisit?' · '+inline(visitAt(now)):'')
  const briefRows=brief(now,windowInfo),stat=briefView?.stat,[cut,until]=periodWindow(now,windowInfo)
  const plain=tab>=3||!!alertCve||!!stat
  document.body.classList.toggle('adv',adv)
@@ -1724,7 +1749,7 @@ function render(){
  const queue=cv.filter(x=>included(x,'focus')||$('scope').value&&included(x,$('scope').value))
  const reported=data.items.filter(isReported),bookmarks=data.items.filter(x=>x.news?newsPinned(x):pin(x)),changedReports=reported.filter(x=>reportChanges(x).length).length
  // Side panel
- const counts=['',queue.filter(x=>!x.read&&!mentioned(x)).length,news.filter(x=>!x.read).length,bookmarks.length,changedReports?changedReports+' changed':reported.length]
+ const counts=['',queue.filter(x=>!x.read&&!mentioned(x)&&included(x,'focus')).length,news.filter(x=>!x.read).length,bookmarks.length,changedReports?changedReports+' changed':reported.length]
  for(const b of $('nav').querySelectorAll('[data-tab]')){
   const i=Number(b.dataset.tab),n=b.querySelector('b')
   if(n){n.textContent=counts[i]||'';n.className=i===4&&changedReports?'warn':''}
@@ -1785,6 +1810,8 @@ function render(){
  if(exact)hints.push('Exact CVE · All dates and groups'+(lookupMessage?' · '+esc(lookupMessage):''))
  if(extra&&!moreOpen&&!$('more').hidden)hints.push('Filters · '+esc([...['stage','trigger','scope'].filter(id=>$(id).selectedIndex>0).map(id=>$(id).selectedOptions[0].text),...($('older').checked?['Include CVE IDs older than last year']:[])].join(' / ')))
  if(tab>=3)hints.push('All dates')
+ const older=plain||briefRows||exact||tab===2||$('older').checked||$('period').value==='since'?0:data.items.filter(x=>!x.news&&oldNumber(x)&&arrivedIn(x,cut,until)&&!publishedIn(x,cut,until)&&(tab===0||included(x,'focus'))).length
+ if(older)hints.push(older+' with CVE IDs older than last year hidden<button data-older="1">Show</button>')
  if(elsewhere)hints.push(elsewhere+' more outside your watchlist<button data-all="1">Show</button>')
  $('context').innerHTML=hints.join('   •   ')
  // Rows
@@ -1808,6 +1835,7 @@ function render(){
  for(const d of $('list').querySelectorAll('.entry'))d.open=open.has(d.dataset.id)
  if(expandAlert&&rows.length){expandAlert=false;const d=$('list').querySelector('.entry');opened=d.dataset.id;d.open=true}
  if(focusKey)[...document.querySelectorAll('#chips button,#brief button')].find(b=>[b.id,b.dataset.metric,b.dataset.value].includes(focusKey))?.focus({preventScroll:true})
+ if(rowFocus){const d=[...$('list').querySelectorAll('.entry')].find(e=>e.dataset.id===rowFocus[0]);if(d)targets(d)[rowFocus[1]]?.focus({preventScroll:true})}
  const unreadShown=shown.filter(x=>!x.read).length
  $('pageRead').textContent='✓ Mark shown as read'+(unreadShown?' ('+unreadShown+')':'');$('pageRead').disabled=!unreadShown
  $('allRead').hidden=tab!==0||!!stat||!!alertCve
@@ -1881,7 +1909,7 @@ function showFeeds(){
  }).join('')
 }
 $('save').onclick=()=>{
- const file='<!doctype html><meta charset="utf-8"><title>Pulse report</title><style>'+document.querySelector('style').textContent+'</style><main class="report"><h1>Pulse / '+titles[tab]+'</h1><p>'+esc(time(Date.now()))+' · '+(briefView?.stat?esc(briefView.stat.label):tab>=3?'All dates':$('period').selectedOptions[0].text)+' · '+rows.length+' results'+(foldedMentions?' · '+foldedMentions+' mentioned-only entries not included':'')+($('query').value?' · '+esc($('query').value):'')+'</p><section class="adv">'+rows.map(x=>item(x,true)).join('')+'</section><h2>Feed status</h2>'+sources()+'<p>This product uses data from the NVD API but is not endorsed or certified by the NVD.</p></main>'
+ const file='<!doctype html><meta charset="utf-8"><title>Pulse report</title><style>'+document.querySelector('style').textContent+'</style><main class="report"><h1>Pulse / '+titles[tab]+'</h1><p>'+esc(time(Date.now()))+' · '+(briefView?.stat?esc(briefView.stat.label):tab>=3?'All dates':$('period').value==='range'&&customRange?time(customRange[0])+' – '+time(customRange[1]):$('period').selectedOptions[0].text)+' · '+rows.length+' results'+(foldedMentions?' · '+foldedMentions+' mentioned-only entries not included':'')+($('query').value?' · '+esc($('query').value):'')+'</p><section class="adv">'+rows.map(x=>item(x,true)).join('')+'</section><h2>Feed status</h2>'+sources()+'<p>This product uses data from the NVD API but is not endorsed or certified by the NVD.</p></main>'
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([file],{type:'text/html'}));a.download='Pulse-'+Date.now()+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 let timer,last='',version=''

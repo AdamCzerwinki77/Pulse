@@ -161,7 +161,7 @@ Kliknij liczbę w **Morning Brief**, aby zobaczyć wpisy z tego podsumowania, r�
 
 ### Okres
 
-Obok nagłówka wybierz ostatnią godzinę, 2, 8 lub 24 godziny, 3 lub 7 dni albo **Custom range** z datą i godziną. Lista obejmuje CVE opublikowane w tym czasie oraz takie, które w tym czasie dotarły do PULSE, jeśli od publikacji minęło najwyżej 7 dni. Starsze CVE wraca po nowym sygnale ataków. **Since my last visit** pokazuje wpisy nowe i zmienione od poprzedniej wizyty. Wizyta kończy się po 30 minutach bez otwartego PULSE.
+Obok nagłówka wybierz ostatnią godzinę, 2, 8 lub 24 godziny, 3 lub 7 dni albo **Custom range** z datą i godziną. Lista obejmuje CVE opublikowane w tym czasie oraz takie, które w tym czasie dotarły do PULSE, jeśli od publikacji minęło najwyżej 7 dni. Starsze CVE wraca po nowym sygnale ataków. Katalogi KEV podają sam dzień, więc taki wpis widać przez cały dzień także w krótkich okresach. CVE z numerem starszym niż zeszłoroczny są domyślnie ukryte, z wyjątkiem P0 i P1 dla Twoich produktów. Lista podaje ich liczbę i przycisk **Show**. **Since my last visit** pokazuje wpisy nowe i zmienione od poprzedniej wizyty. Wizyta kończy się po 30 minutach bez otwartego PULSE.
 
 Okresy krótsze niż doba i **Custom range** nie są zapamiętywane, aby następnego dnia lista nie była niepełna.
 
