@@ -1,4 +1,5 @@
 """Headless Edge smoke test on an ephemeral port with a synthetic catalog and mocked endpoints."""
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,22 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE = (ROOT / 'PULSE/index.html').read_text(encoding='utf8')
 CATALOG = dict(vendorNames=['example'], inventories={'Lab <A>': 'Example App'},
                aliases={}, ambiguous=[], cpeNames={}, cpeAliases={}, productExtras={})
+NOW = datetime.now(timezone.utc)
+
+
+def record(n, product, title, **extra):
+    key = f'CVE-{NOW.year}-9000{n}'
+    date = (NOW-timedelta(minutes=5)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    return dict(id=key, rev=str(n), title=title, desc=title, product=product, date=date,
+                links={'CVE List': 'https://www.cve.org/CVERecord?id='+key}) | extra
+
+
+ITEMS = [
+    record(1, 'Example App', 'Attacked flaw', kev=NOW.strftime('%Y-%m-%d'), score=9.8),
+    record(2, 'Example App', 'Quiet flaw <img src=x>', score=5),
+    record(3, 'Other plugin', 'A plugin for Example App', score=5),
+    record(4, 'Unrelated', 'Something else', score=5),
+]
 SIM = r"""
 const user=new URLSearchParams(location.search).get('user')
 window.PULSE_STATE={prefs:user==='owner'?{'pulse.watch':'["my term"]'}:{},history:{}}
@@ -30,7 +47,7 @@ window.fetch=async (url,options={})=>{
      available:true,version:'2.20',notes:'<img src=x onerror=alert()>',digest:'abc'})
  }
  if(url==='/state'&&denyWrite)return new Response('',{status:500})
- if(url==='/data')return Response.json({items:[],busy:false,alerts:{enabled:false},sources:{},revFormat:'2'})
+ if(url==='/data')return Response.json({items:window.testItems,busy:false,alerts:{enabled:false},sources:{},revFormat:'2'})
  return Response.json({})
 }
 """
@@ -39,7 +56,24 @@ async function checks(){
  const check=(v,m)=>{if(!v)throw Error(m)}
  const send=message=>navigator.sendBeacon('/result',message)
  try{
-  check($('group').options[1].text==='Lab <A>'&&$('group').options.length===3,'group filter')
+  const groups=[...$('groups').querySelectorAll('label')].map(e=>e.textContent.trim())
+  check(groups.length===2&&groups[0]==='Lab <A>','group filter')
+  const heads=()=>[...$('list').querySelectorAll('.sec h3')].map(e=>e.textContent).join()
+  check(!document.body.classList.contains('adv')&&$('more').hidden,'basic by default')
+  check(heads()==='Act now 1,Later 1,Mentioned only 1','sections '+heads())
+  check($('list').querySelectorAll('.entry').length===2&&!$('list').querySelector('img'),'rows')
+  $('list').querySelector('[data-mentions]').click()
+  check($('list').querySelectorAll('.match.mentionMatch').length===1,'mentions')
+  $('pageRead').click()
+  check(!$('list').querySelector('.entry'),'mark read')
+  $('toast').querySelector('button').click()
+  check($('list').querySelectorAll('.entry').length===3,'undo')
+  document.querySelector('[data-mode=advanced]').click()
+  check(document.body.classList.contains('adv')&&!$('more').hidden&&STATE.prefs['pulse.mode']==='advanced','advanced')
+  document.querySelector('[data-tab="0"]').click()
+  check($('total').textContent==='4 results','all vulnerabilities')
+  document.querySelector('[data-mode=basic]').click()
+  check(tab===1&&!$('feedList').querySelector('.warn'),'back to basic')
   check(terms[0]===(user==='owner'?'my term':'example'),'watchlist')
   if(user==='member'){
    check($('updates').hidden&&!calls.includes('status'),'member')
@@ -68,12 +102,12 @@ async function checks(){
    check(window.installPayload.version==='2.20'&&window.installPayload.digest==='abc','digest')
    check($('releaseBody').textContent.includes('Simulated failure'),'install errors')
   }
-  check(document.documentElement.scrollWidth<=innerWidth+1,'overflow')
+  check(document.documentElement.scrollWidth<=innerWidth+1&&$('main').scrollWidth<=$('main').clientWidth+1,'overflow')
   send('PASS '+user)
  }catch(e){send(String(e))}
 }
 """
-doc = PAGE.replace('<script src="/state.js"></script>', '<script>'+SIM+'</script>')
+doc = PAGE.replace('<script src="/state.js"></script>', '<script>window.testItems='+json.dumps(ITEMS).replace('<', '\\u003c')+SIM+'</script>')
 doc = doc.replace('<script src="/catalog.js"></script>',
                   '<script>window.PULSE_CATALOG='+json.dumps(CATALOG)+'</script>')
 doc = doc.replace('visitAlert();render();load()})', 'visitAlert();render();load().then(checks)})')

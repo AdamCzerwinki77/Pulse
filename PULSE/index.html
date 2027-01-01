@@ -2,201 +2,169 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulse / Security desk</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#090e16;color:#ebf1fa;font:14px/1.5 "Segoe UI",sans-serif;--muted:#96a6bc;--line:#253145;--mint:#58e6bf;color-scheme:dark}
-main,header{width:min(1420px,94%);margin:auto}header,.row,nav,.tools,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header{height:74px;border-bottom:1px solid var(--line)}.brand{font-size:21px;font-weight:750;letter-spacing:3px;display:flex;align-items:center;gap:10px}
-svg{color:var(--mint)}small,.meta,footer{color:var(--muted);font-size:12px}.mono,.pill,.id,.count,.tag{font:12px Consolas,monospace}
-.push,#olderLabel[hidden]+#period{margin-left:auto}button,select,input{font:inherit;background:#111b2a;color:inherit;border:1px solid #303e52;border-radius:7px;padding:9px 14px;min-width:0}button,select,summary{cursor:pointer}button:hover,select:hover,input:focus{border-color:var(--mint)}button:disabled{opacity:.45;cursor:default}
-.primary{background:var(--mint);color:#08241e;font-weight:650}h1{font-size:30px;margin:0;letter-spacing:-.8px}h2{font-size:19px;margin:0 0 12px}.lead{margin:29px 0 23px}.mint,a,.id{color:var(--mint)}a{text-decoration:none}a:hover{text-decoration:underline}
-.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.card,section,dialog{background:#101825;border:1px solid var(--line);border-radius:11px}.card{text-align:left;padding:16px 19px;position:relative;overflow:hidden}.card b{display:block;font:600 30px "Segoe UI";margin-top:5px;color:var(--accent)}.card:after{content:'';position:absolute;right:17px;top:21px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
-nav{gap:26px;margin-top:22px;border-bottom:1px solid var(--line)}nav button{background:none;border:none;border-radius:0;color:var(--muted);padding:13px 0;border-bottom:2px solid transparent;font-weight:600}nav .active{color:var(--mint);border-color:var(--mint)}
-.tools{margin:18px 0}#query{flex:1;min-width:180px}.head,summary{display:grid;grid-template-columns:154px minmax(0,1fr) 108px 101px 105px 14px;gap:16px;align-items:center;padding:15px 20px}.head{font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;padding-block:12px}
-details{border-top:1px solid var(--line)}summary{list-style:none}summary:hover,details[open]{background:#152234}summary:after{content:'⌄';color:var(--muted)}details[open] summary:after{content:'⌃'}summary::-webkit-details-marker{display:none}.title{font-weight:550;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pill,.tag{display:inline-block;padding:4px 7px;border-radius:5px;background:#243146;color:#bdcce1;width:fit-content}.Critical,.kev{background:#451f2d;color:#ff879d}.High{background:#402f20;color:#ffb773}.Medium,.watch{color:#f3d37c;background:#3a3321}.Low{color:#73ddcc;background:#173634}.watch{margin-right:6px}.extra{padding:0 22px 20px;color:#cad6e5;overflow-wrap:anywhere}.extra a{margin-right:16px}.news summary{grid-template-columns:160px 1fr 106px 18px}.news .id{font-family:inherit}.empty{padding:54px;text-align:center;color:var(--muted)}footer{margin:16px 0 30px}dialog{color:inherit;width:min(560px,96%);padding:24px}dialog::backdrop{background:#030712bd}#terms{width:100%;margin-bottom:16px}.source{padding:12px 0;border-top:1px solid var(--line)}.warn{color:#ffbc83}.report{padding:24px}p{max-width:100ch}
-@media(max-width:900px){.cards{grid-template-columns:repeat(3,1fr)}.head{display:none}summary,.news summary{grid-template-columns:1fr auto auto;gap:7px}.subject{grid-column:1/-1;grid-row:2}summary:after,header small{display:none}.card{padding:12px}.card:after{display:none}header{height:auto;padding:12px 0}.tools{gap:6px}}
-@media(max-width:540px){.cards{grid-template-columns:1fr 1fr;gap:6px}nav{gap:14px}.push,#olderLabel[hidden]+#period{margin-left:0}h1{font-size:24px}.lead{margin:15px 0}button,select{padding:8px}.head,summary{padding:12px}.card b{font-size:23px}}
-@media(min-width:901px){.head,section:not(.news) summary{grid-template-columns:145px minmax(0,1fr) 106px 75px 96px 98px 12px;gap:12px;padding-inline:14px}}
-.activity{margin-top:16px;gap:10px}.activity button,.activity select,.extra button{font-size:13px;padding:7px 10px}
-.id .flags{gap:5px}.id .flags small{padding:0!important}.id .flags :is(.tag,.matchBadge,small){display:inline-flex;align-items:center;box-sizing:border-box;height:22px;margin:0;padding:0 6px;font:600 11px/1 system-ui;border-radius:4px}.extra button{margin-right:12px}.report button{display:none}
-@media(max-width:900px){section:not(.news) summary{grid-template-columns:1fr auto auto}summary .mono{grid-row:3}summary .mono:before{content:'EPSS '}}
-details.unread>summary{box-shadow:inset 3px 0 var(--mint)}
-details.unread .title{font-weight:650}
-details.read:not([open])>summary{background:#0b111b;color:#8795a9;--muted:#7d8ba0}
-details.read:not([open]) .title{font-weight:400}
-details.read:not([open]) :is(.id,.subject .mint){color:#8292a8}
-details.read:not([open]) :is(.watch,.id .tag){filter:saturate(.35) brightness(.85)}
-details.read:not([open])>summary:is(:hover,:focus-visible){background:#131e2d;color:#b5c3d6}
-details.read .id small{font-weight:600;letter-spacing:.3px}
-#brief{padding:14px 20px;margin-bottom:16px;background:linear-gradient(105deg,#10282b,#101925 72%);border-color:#25504e}
-#brief strong{font-size:17px}#brief.folded{padding:8px 18px;background:#101825;border-color:var(--line)}#brief.folded strong{font-size:14px}#brief .row small{color:var(--muted,#8a96a8)}#brief button,#rules{color:var(--mint);padding:6px 12px}
-.metrics{display:grid;grid-template-columns:repeat(6,1fr);margin:12px 0 2px;gap:12px}
-.metrics div{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
-.metrics b{font-size:21px;font-variant-numeric:tabular-nums}
-.topic{font-size:11px;padding:3px 6px;margin:3px 4px 3px 0;font-weight:600}
-.priority{font:inherit;line-height:1.15;padding:1px 5px;margin:0 5px 0 0;vertical-align:baseline;border-radius:4px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 35%,transparent)}
-.p0{background:#ff6685;color:#220814}.p1{background:#451f2d;color:#ff879d}.p2{color:#ff986b;background:#48251e}.p3{color:#abcef3;background:#1a304a}
-.topic{color:#87cfec;background:#143044}.reason{border-left:2px solid #58e6bf;padding-left:12px}
-#context{margin:-6px 0 12px}nav{margin-top:4px}#levels{margin-top:14px;gap:8px}#levels button{padding:5px 12px;font-weight:600}#levels button[aria-pressed=true]{border-color:currentColor}#levels[hidden]{display:none}.metrics div{gap:6px}#brief{padding:12px 18px;margin-bottom:8px}
-@media(max-width:1050px){.metrics{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:550px){.metrics{grid-template-columns:repeat(2,1fr)}}
-#caseForm label{display:block;color:var(--muted);margin:12px 0}#caseForm select,#caseForm input,textarea{display:block;width:100%;margin-top:5px}textarea{background:#09111c;color:#eef;border:1px solid #354453;border-radius:6px;padding:10px;font:inherit;resize:vertical}
-.note{white-space:pre-wrap;overflow-wrap:anywhere}.workflow{margin:14px 0}.star{color:#ffd27a}.stat{display:grid;grid-template-columns:45% 1fr 50px;align-items:center;gap:8px;margin:6px 0;overflow-wrap:anywhere}.stat meter{width:100%;height:13px}.stat b{text-align:right}.bars{height:94px;display:flex;align-items:end;gap:4px;margin:12px 0;border-bottom:1px solid #415466;background:linear-gradient(transparent 49%,#243548 50%,transparent 51%)}
-.bars i{flex:1;background:var(--mint);border-radius:3px 3px 0 0}.bars i:hover{background:#fff}header{height:auto;min-height:74px;padding:10px 0}.report .workflow{display:none}
-.extra button.mail{display:inline-flex;align-items:center;color:#a6d6ff;background:#142e49;border-color:#37638c;padding:7px 12px;font-weight:600;margin:6px 0}.extra button.mail:hover{background:#1b4168;border-color:#87c5ff}
-.tools{gap:9px;margin:15px 0}.tools select,.tools button{padding:9px 11px}#query{min-width:210px}
-#advanced{padding:15px 18px;margin:0 0 16px}#advanced button{padding:6px 12px}
-.advancedFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:14px;margin-top:12px}
-.advancedFields label{color:var(--muted);font-size:12px}.advancedFields select{display:block;width:100%;margin-top:5px;color:#ebf1fa;font-size:14px}
-#body h3{color:var(--mint)}#context:empty{display:none}#rules{font-size:13px;border-color:transparent;background:transparent}#more[aria-expanded=true]{border-color:var(--mint)}
-.tools>input,.tools>select,.tools>button{height:38px}
-.tools{gap:8px;margin:10px 0 14px}.tools #query{padding:0 11px}
-.tools>select,.tools>#more{appearance:none;box-sizing:border-box;width:134px;padding:0 25px 0 11px;text-align:left;text-align-last:left;line-height:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' stroke='%23dae4f1' stroke-width='1.7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
-.tools>#more[aria-expanded=true]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 8 6 4.5 9.5 8' stroke='%2358e6bf' stroke-width='1.7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.tools>select option{text-align:left}.tools :is(#publisher,#topic,#savedView){width:205px}
-@media(max-width:980px){#query{flex-basis:100%}.tools>select,.tools>#more{flex:1 1 134px}.tools :is(#publisher,#topic,#savedView){flex-basis:205px}}
-.stock:not([hidden]){display:grid;grid-template-columns:1fr minmax(100px,40%);gap:10px;align-items:center}.build{font-size:13px;padding:7px}.stock small{font-size:11px}.stock label{cursor:pointer}#teamsText{line-height:1.55}
-dialog:has(#catalog){width:min(920px,96%)}
-#catalog .stock:not([hidden]){grid-template-columns:minmax(160px,1.4fr) minmax(100px,1fr) repeat(2,minmax(178px,1fr))}
-.stock :is(.build,select,input[type=number]){width:100%;min-width:0;font-size:13px;padding:7px}
-.stock small{display:block;color:var(--muted);margin-bottom:4px}
-.stock .rule{display:flex;gap:4px}.stock input[type=number]{max-width:65px}
-.stock:has(input:checked) label small{color:#99afc9}
-.stock:has(input:not(:checked)[type=checkbox]){opacity:.62}
-.detailGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(265px,1fr);gap:24px;align-items:start}
-.versionBox{border:1px solid var(--line);border-radius:8px;padding:14px;background:#101926;font-size:13px}
-.versionBox b{display:block;color:#ffac80;margin:10px 0 3px}.versionBox b.fixed{color:#58e6bf}
-.versionBox section+section{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
-@media(max-width:850px){#catalog .stock:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}.detailGrid{grid-template-columns:1fr;gap:8px}.versionBox{margin-bottom:12px}}
-@media(max-width:490px){#catalog .stock:not([hidden]){grid-template-columns:1fr}}
-#groupPolicy.stock{display:grid;grid-template-columns:1fr 2fr;gap:12px;padding:12px;background:#101926;border:1px solid var(--line);border-radius:8px;align-items:end}
-#groupFields>div:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#groupPolicy select{height:36px}
-@media(max-width:720px){#groupPolicy.stock,#groupFields>div:not([hidden]){grid-template-columns:1fr}}
-#brief .metrics{gap:6px;margin:6px -7px -5px}
-#brief .metrics button{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;text-align:left;min-width:0;padding:5px 6px;border:1px solid transparent;background:transparent;color:inherit}
-#brief .metrics button:enabled{cursor:pointer}
-#brief .metrics button:enabled:hover,#brief .metrics button:focus-visible{background:#1b3441;border-color:#42776f}
-#brief .metrics button[aria-pressed=true]{background:#153a39;border-color:var(--mint)}
-#brief .metrics button[aria-pressed=true] :is(b,small){color:var(--mint)}
-#brief .metrics button:disabled{opacity:.7;cursor:default}
-#brief .metrics small{white-space:normal}
-#brief #exitBrief{margin-left:auto;padding:3px 9px;font-size:12px}
-#body button.stat{width:100%;padding:7px 9px;text-align:left;background:transparent;border-color:transparent;white-space:normal}
-#body button.stat:is(:hover,:focus-visible){background:#173135;border-color:#42776f}
-#body button.stat b,#statName{color:var(--mint)}
-#body button.stat meter{pointer-events:none}
-#statView:not([hidden]){display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
-#statName{overflow-wrap:anywhere}
-#statView button{padding:5px 10px;font-size:13px}
-.versionBox .exposure{margin-top:13px;border-top:1px solid var(--line);line-height:1.45}
-.versionBox .exposure b{color:#8ed8fb}
-.exposure dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0}
-.exposure dt,.exposure small{color:var(--muted)}
-.exposure dd{margin:0}
-.returned{color:#ffd27a;font-size:12px;margin:4px 0 1px;overflow-wrap:anywhere}
-#privateAlert{position:fixed;bottom:18px;right:18px;max-width:min(420px,92vw);background:#122236;border:1px solid #58e6bf;padding:16px;border-radius:10px;z-index:90}
-#privateAlert button{margin-right:8px}
-#logout{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.newsToggle,#newsTopics label{display:flex;align-items:center;gap:8px;padding:5px 0}
-.newsToggle{font-weight:600;margin:12px 0}
-.newsToggle input,#newsTopics input{min-width:0;width:16px;height:16px;padding:0;accent-color:#58e6bf}
-#newsSources,#newsTopics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 20px}
-#newsSources label{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}
-#newsSources select{min-width:116px;padding:6px 9px}
-#newsMode,#newsCustom>label input{display:block;width:100%;margin:6px 0 12px}
-.newsActions{position:sticky;bottom:0;background:#101825;padding:10px 0;border-top:1px solid var(--line);margin-top:12px}
-.newsActions .row{margin-top:7px}
-@media(max-width:740px){#newsSources,#newsTopics{grid-template-columns:1fr}}
-.source.deviceRow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px 16px;overflow-wrap:anywhere}
-.source.deviceRow small{margin:0;padding:2px 6px;border:1px solid var(--line);border-radius:5px;white-space:nowrap}
-.mentionChoices{display:flex;gap:8px 20px;flex-wrap:wrap;margin:8px 0}
-/* PULSE 2.20 */
-#updates{font-size:13px;padding:6px 9px}
-#releaseNotice:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding:10px 14px;background:#10292e;border:1px solid #285652;border-radius:8px}
-#releaseNotice button{padding:6px 10px}
-#releaseDialog{width:min(510px,92vw);overflow-wrap:anywhere}
-#releaseNotes{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:34vh;font:inherit;line-height:1.55;background:#0b131e;padding:12px;border-radius:6px}
+/* PULSE 2.21 */
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0b111a;color:#e8eef7;font:14px/1.5 "Segoe UI",system-ui,sans-serif;--side:#0f1724;--panel:#121c2b;--muted:#9babc0;--line:#253145;--mint:#58e6bf;color-scheme:dark}
+button,select,input{font:inherit;background:#162133;color:inherit;border:1px solid #303e52;border-radius:7px;padding:7px 12px;min-width:0}
+button,select,summary{cursor:pointer}button:hover,select:hover,input:focus{border-color:var(--mint)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}p{max-width:90ch}
+small,.meta{color:var(--muted);font-size:12px}.mint{color:var(--mint)}.warn{color:#ffbc83}.star{color:#ffd27a}
+.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.push,.grow{margin-left:auto}
+.primary,a.primary{background:var(--mint);border-color:var(--mint);color:#06251c;font-weight:650}
+h1{font-size:20px;margin:0;letter-spacing:-.3px}h2{font-size:19px;margin:0 0 12px}#body h3{color:var(--mint)}
+/* Shell: header, side panel, list */
+body.app{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+body.app>header{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padding:9px 16px;background:var(--side);border-bottom:1px solid var(--line)}
+.brand{width:194px;font-size:18px;font-weight:750;letter-spacing:3px;display:flex;align-items:center;gap:9px}.brand svg{color:var(--mint)}
+#query{flex:1 1 220px;max-width:460px}.end{margin-left:auto;display:flex;gap:10px;align-items:center}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:7px 0 0 7px}.seg button:last-child{border-radius:0 7px 7px 0;border-left:0}
+.seg [aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#06251c;font-weight:650}
+#logout{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#updates{font-size:13px}
+#brief{display:flex;gap:2px 4px;align-items:center;white-space:nowrap}#brief button{background:none;border-color:transparent;color:var(--mint);padding:5px 8px}
+#brief button:hover{border-color:var(--mint)}#brief button[aria-pressed=true]{background:#1c3340;border-color:var(--mint)}#brief button:disabled{color:var(--muted);border-color:transparent}#brief #briefRead,#brief #briefShow{color:var(--muted)}
+.shell{display:grid;grid-template-columns:226px minmax(0,1fr);min-height:0}
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#nav{flex:1;min-height:0;overflow:auto;padding:12px 10px}
+.side button,.side summary{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;padding:8px 10px;border-radius:6px;text-align:left;list-style:none}
+.side summary::-webkit-details-marker{display:none}.side summary:after{content:'⌄';color:var(--muted)}.side details[open]>summary:after{content:'⌃'}
+.side .foot summary:after{content:'⌃'}.side .foot details[open]>summary:after{content:'⌄'}
+.side button:hover,.side summary:hover{background:#18243a}.side [aria-current]{background:#1c3340;color:var(--mint);font-weight:600}
+.side b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}.side b.warn{color:#ffbc83}
+.side h4{margin:16px 10px 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.sub{margin-left:12px;border-left:1px solid var(--line);padding:2px 0 6px 6px}.saved{display:flex}.saved button:last-child{width:auto;color:var(--muted)}
+.foot{flex:none;border-top:1px solid var(--line);padding:8px 10px}.foot summary small{display:block}.foot .sub{max-height:42vh;overflow:auto}
+.feed{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;font-size:13px;flex-wrap:wrap}.feed small{white-space:nowrap}.feed .warn{flex-basis:100%;white-space:normal;overflow-wrap:anywhere}
+main{min-height:0;overflow:auto}
+#top{position:sticky;top:0;z-index:5;background:#0b111a;border-bottom:1px solid var(--line);padding:14px 20px 10px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bar+.bar{margin-top:10px}.bar h1{margin-right:8px}#range{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#range input{padding:6px 8px}
+#chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#chips button{padding:5px 11px;font-weight:600}#chips button span{color:var(--muted);font-weight:500;margin-left:3px;font-variant-numeric:tabular-nums}
+#chips i{width:1px;height:22px;background:var(--line);margin:0 3px}#chips button[aria-pressed=true]{border-color:#0b111a;box-shadow:0 0 0 2px var(--mint)}
+#unreadOnly[aria-pressed=true]{background:#1c3340;border-color:var(--mint);color:var(--mint)}
+.menu{position:relative}.menu summary{list-style:none;border:1px solid #303e52;background:#162133;border-radius:7px;padding:7px 12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.menu summary::-webkit-details-marker{display:none}.menu summary:after{content:' ⌄';color:var(--muted)}
+.menu>div{position:absolute;top:110%;left:0;z-index:8;background:#1a273b;border:1px solid #3a4c68;border-radius:8px;padding:6px;min-width:210px;max-height:50vh;overflow:auto;box-shadow:0 10px 30px #0008}.menu label{display:flex;gap:8px;padding:6px 8px;border-radius:5px;cursor:pointer}.menu label:hover{background:#24344e}
+#advanced{display:flex;gap:12px 16px;flex-wrap:wrap;align-items:end;margin-top:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}#advanced label{color:var(--muted);font-size:12px}#advanced select{display:block;margin-top:4px;color:#e8eef7;font-size:14px;max-width:300px}#advanced .check{align-self:center;font-size:13px}
+#context{margin-top:8px}#context:empty{display:none}#context button,.empty button{margin-left:8px;padding:4px 10px;color:var(--mint)}#sortHelp{padding:0 6px;color:var(--mint);background:none;border:0}
+#statView,#alertView{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px 0}#statName{color:var(--mint);overflow-wrap:anywhere}#statView button,#alertView button{padding:5px 10px;font-size:13px}
+#releaseNotice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 20px 0;padding:10px 14px;background:#10292e;border:1px solid #285652;border-radius:8px}#releaseNotice button{padding:6px 10px}
+footer{padding:16px 20px 6px;color:var(--muted);font-size:13px}.legal{padding:4px 20px 26px}
+/* List */
+.cols,.entry>summary{display:grid;grid-template-columns:38px 104px minmax(0,1fr) 150px;gap:4px 14px;align-items:center;padding:11px 20px}
+.adv :is(.cols,.entry>summary){grid-template-columns:38px 104px minmax(0,1fr) 62px 62px 116px 142px 142px}
+.cols{padding-block:8px;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
+.entry{border-bottom:1px solid var(--line)}.entry>summary{list-style:none}.entry>summary::-webkit-details-marker{display:none}
+.entry>summary:hover{background:#111c2c}.entry[open]>summary{background:#172740}.entry.read:not([open])>summary{color:#a3b1c4}.entry.read .title{font-weight:400}
+.P{font-weight:700;border-radius:5px;padding:2px 0;text-align:center;width:36px;font-size:13px}.p0{background:#ff5c7a;color:#2b0009}.p1{background:#4c1c2b;color:#ff9db0}.p2{background:#472a19;color:#ffb27d}.p3{background:#1b3150;color:#9cc4f5}
+#chips .p0{background:#ff5c7a;color:#2b0009}#chips .p0 span{color:#2b0009}#chips .p1{background:#4c1c2b}#chips .p2{background:#472a19}#chips .p3{background:#1b3150}
+.match{display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:13px;border:1px solid currentColor;border-radius:99px;padding:2px 10px;width:fit-content;white-space:nowrap;background:color-mix(in srgb,currentColor 14%,transparent)}.match:before,#chips .dot:before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}#chips .dot:before{margin-right:6px}
+.directMatch,.risk{color:#ff8599}.possibleMatch,.uncertain{color:#ffb578}.mentionMatch{color:#8fc7ff}.otherMatch{color:#9babc0}.outside{color:#66e1c0}
+.title{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.about{color:var(--muted);font-size:13px;display:flex;gap:3px 10px;flex-wrap:wrap;align-items:center;min-width:0;overflow-wrap:anywhere}
+.g{color:#d9e4f4;background:#22314a;border-radius:4px;padding:0 7px}.ok{color:var(--mint)}.about .returned{color:#ffd27a}.about .meta{font-size:13px}
+.when{color:var(--muted);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}.when small{display:block}
+.pill,.tag{display:inline-block;padding:2px 7px;border-radius:5px;background:#243146;color:#bdcce1;width:fit-content;font-size:12px;font-weight:600}.pill{font-size:13px;font-variant-numeric:tabular-nums}.Critical,.kev{background:#451f2d;color:#ff879d}.High{background:#402f20;color:#ffb773}.Medium,.watch{color:#f3d37c;background:#3a3321}.Low{color:#73ddcc;background:#173634}.topic{color:#87cfec;background:#143044}
+.adv .entry.news>summary,.entry.news>summary{grid-template-columns:38px minmax(0,1fr) 150px}.unreadDot{text-align:center;color:var(--mint)}
+.sec{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:22px 20px 8px}.sec h3{margin:0;font-size:16px}.sec h3 b{font-weight:500;color:var(--muted);margin-left:4px}
+.sec.mentions{margin:18px 20px 10px;padding:14px 16px;border:1px solid #2d527a;border-left:4px solid #8fc7ff;border-radius:8px;background:#10213a;align-items:center}.sec.mentions h3{color:#8fc7ff}.sec.mentions p{margin:0;max-width:none;flex:1 1 320px;color:#c5d5e8}.sec.mentions button{border-color:#4a7bab;color:#cfe6ff;font-weight:600}
+.empty{padding:54px 20px;text-align:center;color:var(--muted)}
+/* Details */
+.extra{padding:16px 20px 22px;background:var(--panel);color:#d3deec;overflow-wrap:anywhere}.extra p{margin:0 0 10px}
+.detailGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,34%,460px);gap:26px;align-items:start}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 20px;margin:14px 0}.facts dt{color:var(--muted)}.facts dd{margin:0;max-width:80ch}
+.rowActions,.sourceLinks,.extra .actionList{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.extra .actionList{flex-basis:100%;margin-top:2px}.rowActions a{border-radius:7px;padding:7px 12px;border:1px solid #303e52}.sourceLinks a{margin-right:8px}
+.extra button.mail{color:#a6d6ff;background:#142e49;border-color:#37638c}
+.changed{border:1px solid #6b5426;background:#2b2415;color:#ffd27a;border-radius:7px;padding:8px 12px;margin-bottom:12px!important}
+.versionBox{border:1px solid var(--line);border-radius:8px;padding:14px;background:#0f1826;font-size:13px}
 .versionBox,.inventoryReview{overflow-wrap:anywhere;line-height:1.55;min-width:0}
-.versionBox section,.inventoryReview section{display:block;background:none;border:0;border-radius:0;padding:0;overflow:visible}
-.versionBox section+section,.inventoryReview section+section{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
-.eyebrow{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#a6bad2;font-weight:650;margin-bottom:8px}
+.versionBox section+section,.inventoryReview section+section,.versionBox .inventoryReview+section{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.eyebrow{font-size:12px;color:#a6bad2;font-weight:650;margin-bottom:8px}
 .versionBox strong,.versionBox small,.inventoryReview small{display:block;margin:4px 0}
-.pairs{display:grid;grid-template-columns:45% minmax(0,1fr);gap:5px 10px;margin:8px 0}
-.pairs dt,.devices .labels,.groupsHint{color:var(--muted)}
-.pairs dd{margin:0}
-.outside{color:#66e1c0}
-.possibleMatch,.uncertain{color:#ffb578}
-.mentionMatch{color:#9bcaff}
-.directMatch,.risk{color:#ff8599}
+.pairs{display:grid;grid-template-columns:45% minmax(0,1fr);gap:5px 10px;margin:8px 0}.pairs dt,.devices .labels{color:var(--muted)}.pairs dd{margin:0}
 .deviceCount{display:block;font-size:23px;font-weight:650;line-height:1.35}
 .devices>div,.devices .remaining>div{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.82fr) minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
-.devices>div>:last-child,.devices .remaining>div>:last-child{text-align:right}
-.devices .remaining{display:block;border:0;padding:0}
-.devices .remaining[hidden]{display:none}
-button.fold,.extra button.fold{margin:6px 0 0;padding:4px 0;color:#9bcaff;border:none;background:none;text-align:left}
-.fold:after{content:'  ⌄'}.fold[aria-expanded=true]:after{content:'  ⌃'}
-.matchBadge{display:inline-block;font:600 11px/1.5 system-ui;border-radius:4px;padding:2px 6px;background:color-mix(in srgb,currentColor 12%,transparent)}
-.id .flags,.sourceLinks,.rowActions,.extra .actionList:not([hidden]){display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:6px}
-.sourceLinks{margin:14px 0}.sourceLinks a{margin-right:5px}
-.extra .rowActions button,.extra .actionList button{margin:0}
-.extra .actionList{padding:6px 0}
-.groupsHint{cursor:help;border-bottom:1px dotted;position:relative}
-.groupsHint:is(:hover,:focus):after{content:attr(data-groups);position:absolute;left:0;bottom:110%;width:min(230px,46vw);z-index:3;background:#212f41;color:#eef6ff;padding:9px;border-radius:6px;box-shadow:0 4px 14px #0006}
-#sortHelp{padding:0 5px;color:var(--mint);background:none;border:0}
-@media(min-width:950px){.detailGrid{grid-template-columns:minmax(0,1fr) clamp(340px,34%,470px);gap:24px}}
-@media(max-width:949px){.detailGrid{grid-template-columns:1fr}}
-@media(min-width:951px){.head,section:not(.news) summary{grid-template-columns:145px minmax(0,1fr) 100px 65px 96px 118px 12px}}
-.report .fold{display:none}.report .fold+div[hidden]{display:block!important}
-.versionBox .inventoryReview+section{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
-.extra .actionList{flex-basis:100%}
+.devices>div>:last-child,.devices .remaining>div>:last-child{text-align:right}.devices .remaining{display:block;border:0;padding:0}
+button.fold{margin:6px 0 0;padding:4px 0;color:#9bcaff;border:none;background:none;text-align:left}.fold:after{content:'  ⌄'}.fold[aria-expanded=true]:after{content:'  ⌃'}
+/* Dialogs */
+dialog{background:#101825;border:1px solid var(--line);border-radius:11px;color:inherit;width:min(560px,96%);padding:24px}dialog::backdrop{background:#030712bd}
+#terms{width:100%;margin-bottom:16px}.source{padding:12px 0;border-top:1px solid var(--line)}
+#caseForm label,#reportForm label{display:block;color:var(--muted);margin:12px 0}:is(#caseForm,#reportForm) :is(select,input),textarea{display:block;width:100%;margin-top:5px}textarea{background:#09111c;color:#eef;border:1px solid #354453;border-radius:6px;padding:10px;font:inherit;resize:vertical}#teamsText{line-height:1.55}
+.note{white-space:pre-wrap;overflow-wrap:anywhere}
+.stat{display:grid;grid-template-columns:45% 1fr 50px;align-items:center;gap:8px;margin:6px 0;overflow-wrap:anywhere}.stat meter{width:100%;height:13px;pointer-events:none}.stat b{text-align:right;color:var(--mint)}
+#body button.stat{width:100%;padding:7px 9px;text-align:left;background:transparent;border-color:transparent;white-space:normal}#body button.stat:is(:hover,:focus-visible){background:#173135;border-color:#42776f}
+.bars{height:94px;display:flex;align-items:end;gap:4px;margin:12px 0;border-bottom:1px solid #415466;background:linear-gradient(transparent 49%,#243548 50%,transparent 51%)}.bars i{flex:1;background:var(--mint);border-radius:3px 3px 0 0}.bars i:hover{background:#fff}
+.stock:not([hidden]){display:grid;grid-template-columns:1fr minmax(100px,40%);gap:10px;align-items:center}.stock small{font-size:11px;display:block;color:var(--muted);margin-bottom:4px}.stock label{cursor:pointer}
+dialog:has(#catalog){width:min(920px,96%)}
+#catalog .stock:not([hidden]){grid-template-columns:minmax(160px,1.4fr) minmax(100px,1fr) repeat(2,minmax(178px,1fr))}
+.stock :is(.build,select,input[type=number]){width:100%;min-width:0;font-size:13px;padding:7px}.stock .rule{display:flex;gap:4px}.stock input[type=number]{max-width:65px}
+.stock:has(input:checked) label small{color:#99afc9}.stock:has(input:not(:checked)[type=checkbox]){opacity:.62}
+#groupPolicy.stock{display:grid;grid-template-columns:1fr 2fr;gap:12px;padding:12px;background:#101926;border:1px solid var(--line);border-radius:8px;align-items:end}
+#groupFields>div:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#groupPolicy select{height:36px}
+.mentionChoices{display:flex;gap:8px 20px;flex-wrap:wrap;margin:8px 0}
+.newsToggle,#newsTopics label{display:flex;align-items:center;gap:8px;padding:5px 0}.newsToggle{font-weight:600;margin:12px 0}.newsToggle input,#newsTopics input{min-width:0;width:16px;height:16px;padding:0;accent-color:#58e6bf}
+#newsSources,#newsTopics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 20px}#newsSources label{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}#newsSources select{min-width:116px;padding:6px 9px}
+#newsMode,#newsCustom>label input{display:block;width:100%;margin:6px 0 12px}.newsActions{position:sticky;bottom:0;background:#101825;padding:10px 0;border-top:1px solid var(--line);margin-top:12px}.newsActions .row{margin-top:7px}
+.source.deviceRow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px 16px;overflow-wrap:anywhere}
+#releaseDialog{width:min(510px,92vw);overflow-wrap:anywhere}#releaseNotes{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:34vh;font:inherit;line-height:1.55;background:#0b131e;padding:12px;border-radius:6px}
+#privateAlert{position:fixed;bottom:18px;right:18px;max-width:min(420px,92vw);background:#122236;border:1px solid #58e6bf;padding:16px;border-radius:10px;z-index:90}#privateAlert button{margin-right:8px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e8eef7;color:#10192a;border-radius:8px;padding:10px 16px;display:flex;gap:14px;align-items:center;z-index:80}#toast button{background:#10192a;color:#fff}
+/* Exported report */
+.report{padding:24px;overflow:visible}.report button{display:none}.report .fold+div[hidden]{display:block!important}
+/* Narrower screens */
+@media(max-width:1560px){#brief .long{display:none}}
+@media(max-width:1250px){#brief{order:5;flex-basis:100%;flex-wrap:wrap}#brief .long{display:inline}.adv .wide{display:none}.adv :is(.cols,.entry>summary){grid-template-columns:38px 104px minmax(0,1fr) 62px 62px 142px}.adv .entry.news>summary{grid-template-columns:38px minmax(0,1fr) 150px}}
+@media(max-width:1050px){.detailGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:850px){#catalog .stock:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#newsSources,#newsTopics,#groupPolicy.stock,#groupFields>div:not([hidden]){grid-template-columns:1fr}
+ body.app{height:auto;display:block}.shell{display:block}.side{border-right:0;border-bottom:1px solid var(--line)}main{overflow:visible}#top{position:static}.brand{width:auto}
+ .cols,.adv .num{display:none}.entry>summary,.adv .entry>summary{grid-template-columns:38px minmax(0,1fr)}.entry>summary .subject{grid-column:2;grid-row:2}.entry>summary .when{grid-column:2}.entry.news>summary .subject{grid-row:1}}
+@media(max-width:490px){#catalog .stock:not([hidden]){grid-template-columns:1fr}.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:8px}}
 </style>
-<header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 13V8L18 2L32 8V13M4 22Q7 30 18 34Q29 30 32 22M0 18H11L15 10L20 26L24 18H36"/></svg>PULSE</div><small>SECURITY DESK · 2.20</small><button id="updates" title="GitHub Releases" hidden>Updates</button><button class="push" id="stats">Statistics</button><button id="alerts">Windows alerts</button><button id="health">Connecting…</button><button id="refresh">↻ Refresh</button><button id="logout" hidden></button></header><aside id="privateAlert" role="status" hidden></aside>
-<main>
+<body class="app">
+<header><div class="brand"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 13V8L18 2L32 8V13M4 22Q7 30 18 34Q29 30 32 22M0 18H11L15 10L20 26L24 18H36"/></svg>PULSE</div>
+<input type="search" id="query" placeholder="Search CVE, product or keyword" aria-label="Search">
+<div id="brief" role="group" aria-label="Morning Brief"></div>
+<div class="end"><button id="updates" title="GitHub Releases" hidden>Updates</button><div class="seg" role="group" aria-label="View"><button data-mode="basic">Basic</button><button data-mode="advanced">Advanced</button></div><button id="logout" hidden></button></div></header>
+<div class="shell">
+<div class="side"><nav id="nav">
+<button data-tab="1">My threats <b></b></button><button data-tab="4">Reported <b></b></button><button data-tab="3">Bookmarks <b></b></button><button data-tab="2">News <b></b></button>
+<div data-only="advanced"><button data-tab="0">All vulnerabilities</button><h4>Saved views</h4><div id="savedViews"></div><h4>Tools</h4><button id="stats">Statistics</button><button id="save">Export HTML</button></div>
+<details id="settings"><summary>Settings</summary><div class="sub"><button id="edit">Watchlist</button><button id="alerts">Windows alerts</button><button id="jiraSettings">Jira address</button></div></details>
+<button id="rules">Guide</button></nav>
+<div class="foot"><details id="feeds"><summary id="health"><span><span id="healthDot">●</span> <span id="healthText">Connecting…</span><small id="stamp">Loading local data…</small></span></summary><div class="sub"><button id="refresh">↻ Check now</button><div id="feedList"></div><small>SECURITY DESK · 2.21</small></div></details></div></div>
+<main id="main">
 <aside id="releaseNotice" role="status" hidden><strong class="mint" id="releaseTitle"></strong><button class="push" id="releaseView">View changelog</button><button id="releaseLater">Later</button></aside>
-<dialog id="releaseDialog" aria-labelledby="releaseHeading"><button id="releaseClose" aria-label="Close" style="float:right">×</button><h2 id="releaseHeading">GitHub updates</h2><div id="releaseBody" aria-live="polite"></div></dialog>
-<div class="row lead"><div><h1>Threat overview</h1><div class="meta" id="stamp">Loading local intelligence…</div></div>
-<label class="push meta" id="olderLabel" title="Include newly published CVEs with an earlier ID year"><input type="checkbox" id="older"> Include older CVE IDs</label>
-<select id="period" aria-label="Publication period"><option value="auto" selected>Auto · Last 24 hours</option><option value="24">Last 24 hours</option><option value="72">Last 72 hours</option><option value="168">Last 7 days</option><option value="since">Since last visit</option></select>
-<button class="primary" id="save">↓ Export HTML</button></div>
-<section id="brief"></section>
-<nav id="tabs"></nav>
-<div class="row activity"><button class="mint" id="since">Since last visit</button><small id="visit"></small><span class="warn" id="storage"></span>
-<select class="push" id="reading" aria-label="Read status"><option>All statuses</option><option>Unread</option><option>Read</option><option>New</option><option>Updated</option></select>
-<button id="pageRead" disabled>✓ Mark page read</button><button id="allRead" hidden disabled>✓ Mark all as read</button></div>
-<div class="tools"><input type="search" id="query" placeholder="Search CVE, product or keyword…" aria-label="Search">
+<div id="top"><div class="bar"><h1 id="viewTitle">My threats</h1>
+<select id="period" aria-label="Period"><option value="auto" selected>Last 24 hours</option><option value="1">Last hour</option><option value="2">Last 2 hours</option><option value="8">Last 8 hours</option><option value="24">Last 24 hours</option><option value="72">Last 3 days</option><option value="168">Last 7 days</option><option value="since">Since my last visit</option><option value="range">Custom range…</option></select>
+<form id="range" hidden><input type="datetime-local" id="from" aria-label="From" required><span>to</span><input type="datetime-local" id="until" aria-label="To" required><button>Apply</button></form>
+<span class="grow"></span><button id="unreadOnly" aria-pressed="true">Unread only</button><button id="pageRead" disabled>✓ Mark shown as read</button><button id="allRead" hidden disabled>Mark all as read…</button></div>
+<div class="bar"><div id="chips" role="group" aria-label="Filters"></div>
+<details class="menu" id="groupMenu"><summary id="groupLabel">Group</summary><div id="groups"></div></details>
 <select id="sev" aria-label="Severity"><option>All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Unscored</option></select>
-<select id="order" aria-label="Sort"><option>Newest first</option><option>Highest CVSS</option><option>KEV first</option><option>Watchlist first</option><option>Highest EPSS</option><option>Smart Priority</option></select>
-<button id="sortHelp" hidden aria-label="Smart Priority explained" title="P0 first, then P1–P3. Ties use KEV, EPSS, CVSS and publication time.">ⓘ</button>
-<select id="topic"  aria-label="Topic" hidden><option value="">All topics</option></select>
-<select id="publisher" aria-label="News source" hidden><option value="">All publishers</option></select>
-<select id="group" aria-label="Watchlist group" hidden><option value="">All groups</option></select>
-<select id="savedView" hidden aria-label="Saved scope"><option>Bookmarks only</option><option>All tracked cases</option></select>
-<button id="more" aria-controls="advanced" aria-expanded="false">More filters</button>
-<button id="rules" title="How sorting, matching and priorities work">ⓘ Filter guide</button></div>
-<section id="advanced" hidden>
-<div class="row"><strong>More filters</strong><button class="push" id="resetMore">Reset filters</button><button id="edit">☆ Edit watchlist</button></div>
-<div class="advancedFields">
-<label>Watchlist match<select id="scope" aria-label="Match type"><option value="focus">Product matches</option><option>Direct</option><option>Possible</option><option>Mentioned only</option><option>Vendor only</option><option value="all">All matches + global alerts</option></select></label>
-<label>Case status<select id="stage" aria-label="Case status"><option value="">All case statuses</option></select></label>
-<label>Review reason<select id="trigger" aria-label="Review reason"><option value="">All reasons</option><option>Inventory only</option><option value="KEV">Actively exploited (KEV)</option><option value="Vendor exploited">Exploited per vendor advisory</option><option value="VulnCheck KEV">Exploited per VulnCheck KEV</option><option value="Public exploit">Public exploit (Metasploit, nuclei, GitHub PoC)</option><option>New KEV</option><option>New fix</option><option>High EPSS</option><option>EPSS rise</option><option>Urgent review</option></select></label>
-<label>Priority<select id="priority" aria-label="Priority"><option value="">All priorities</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option></select></label>
-</div>
-<div id="levels" class="row" aria-label="Filter by priority"></div>
-
-</section>
-<div class="meta" id="context"></div>
-<div id="statView" hidden><button id="backStats">← Statistics</button><strong id="statName"></strong><button class="push" id="exitStat">Back to previous view</button></div>
-<div id="alertView" hidden style="margin:10px 0"><button id="leaveAlert">← My Threats</button> <small id="alertHint"></small></div>
-
+<select id="topic" aria-label="Topic" hidden><option value="">All topics</option></select>
+<select id="reading" aria-label="Read status"><option>All statuses</option><option>Unread</option><option>Read</option><option>New</option><option>Updated</option></select>
+<select id="order" aria-label="Sort"><option>Newest first</option><option>Highest CVSS</option><option>KEV first</option><option>Watchlist first</option><option>Highest EPSS</option><option selected>Smart Priority</option></select>
+<button id="sortHelp" aria-label="Smart Priority explained" title="P0 first, then P1–P3. Ties use KEV, EPSS, CVSS and publication time.">ⓘ</button>
+<select id="savedView" hidden aria-label="Reported scope"><option>Reported only</option><option>All tracked cases</option></select>
+<button id="more" aria-controls="advanced" aria-expanded="false">More filters</button><button id="saveView">Save view</button><button id="clear" hidden>Clear filters</button></div>
+<div id="advanced" hidden>
+<label>Case status<select id="stage"><option value="">All case statuses</option></select></label>
+<label>Review reason<select id="trigger"><option value="">All reasons</option><option>Inventory only</option><option value="KEV">Actively exploited (KEV)</option><option value="Vendor exploited">Exploited per vendor advisory</option><option value="VulnCheck KEV">Exploited per VulnCheck KEV</option><option value="Public exploit">Public exploit (Metasploit, nuclei, GitHub PoC)</option><option>New KEV</option><option>New fix</option><option>High EPSS</option><option>EPSS rise</option><option>Urgent review</option></select></label>
+<label id="scopeLabel">Also show in My threats<select id="scope"><option value="">Product matches only</option><option value="Vendor only">Vendor name matches</option><option value="all">Vendor matches and urgent CVEs outside the watchlist</option></select></label>
+<label class="check" title="Include newly published CVEs with an earlier ID year"><input type="checkbox" id="older"> Include older CVE IDs</label></div>
+<div class="meta" id="context"></div><div class="warn" id="storage"></div></div>
+<div id="statView" hidden><button id="backStats">← Statistics</button><strong id="statName"></strong><button id="exitStat">← Back</button></div>
+<div id="alertView" hidden><button id="leaveAlert">← My threats</button> <small id="alertHint"></small></div>
 <section id="list"></section>
 <footer><span id="total"></span><button class="push" id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></footer>
-<div class="meta">Times are local. Lists use publication dates. A recent KEV entry or public exploit signal can bring back an older CVE without changing its publication date. Other updates do not reset it. News retains its original language.<br>This product uses data from the NVD API but is not endorsed or certified by the NVD.</div>
-</main>
-<dialog id="dialog"><button style="float:right" onclick="this.parentNode.close()">×</button><div id="body"></div></dialog>
+<div class="meta legal">Times are local. Lists show CVEs published in the selected period, CVEs that reached PULSE in it up to 7 days after publication, and older CVEs with a new exploitation signal. News retains its original language.<br>This product uses data from the NVD API but is not endorsed or certified by the NVD.</div>
+</main></div>
+<aside id="privateAlert" role="status" hidden></aside><div id="toast" role="status" hidden></div>
+<dialog id="releaseDialog" aria-labelledby="releaseHeading"><button id="releaseClose" aria-label="Close" style="float:right">×</button><h2 id="releaseHeading">GitHub updates</h2><div id="releaseBody" aria-live="polite"></div></dialog>
+<dialog id="dialog"><button style="float:right" aria-label="Close" onclick="this.parentNode.close()">×</button><div id="body"></div></dialog>
 <script src="/state.js"></script>
 <script src="/catalog.js"></script>
 <script>
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const labels=['All Vulnerabilities','My Threats','Breaking News','Bookmarks'],size=25
+const size=25
 // Settings, read marks and visit history live on the PULSE server (ui_state.sqlite),
 // not in this browser: they survive a cleared browser, another browser and container
 // restarts. /state.js delivers them before this script runs; changes are written back.
@@ -277,7 +245,6 @@ function dates(x){
 }
 function score(x){return x.score>=9?'Critical':x.score>=7?'High':x.score>=4?'Medium':x.score>0?'Low':x.score===0?'None':'Unscored'}
 const inventories=window.PULSE_CATALOG.inventories
-for(const label of [...Object.keys(inventories),'Personal'])$('group').add(new Option(label,label))
 const aliases=window.PULSE_CATALOG.aliases
 const recorded={}
 Object.assign(recorded,JSON.parse(store.getItem('pulse.versions')||'{}'))
@@ -362,7 +329,7 @@ function groupEditor(){
  picker.add(new Option(name+' · '+list.split('|').length,name))
  const row=document.createElement('div')
  row.dataset.group=name
- row.innerHTML=ruleField(name,'mine','My Threats',true)+ruleField(name,'banner','Windows banners',true)
+ row.innerHTML=ruleField(name,'mine','My threats',true)+ruleField(name,'banner','Windows banners',true)
  fields.append(row)
  }
  function showGroup(){
@@ -377,7 +344,7 @@ function groupEditor(){
  const select=row.querySelector('.'+key),{source,value}=inherited(name,key,draft)
  const caption=typeof value==='number'?'CVSS ≥ '+value:select.querySelector('option[value="'+value+'"]').text
  select.options[0].text='Auto · '+caption
- select.closest('.rule').previousElementSibling.textContent=(key==='mine'?'My Threats':'Windows banners')+(select.value==='inherit'&&source?' · '+source:'')
+ select.closest('.rule').previousElementSibling.textContent=(key==='mine'?'My threats':'Windows banners')+(select.value==='inherit'&&source?' · '+source:'')
  }
  }
  }
@@ -405,7 +372,7 @@ function groupEditor(){
 }
 function inventoryEditor(){
  const box=$('catalog')
- box.innerHTML=[...catalog].sort(([a],[b])=>a.localeCompare(b)).map(([n,g])=>'<div class="source stock"><label><input type="checkbox" value="'+esc(n)+'" '+(disabled.has(n)?'':'checked')+'> '+esc(n)+'<br><small>'+esc(g.join(' · '))+'</small></label><div><small>Installed versions</small><input class="build" data-name="'+esc(n)+'" aria-label="'+esc(n)+' versions" maxlength="30000" placeholder="Versions" value="'+esc(recorded[n])+'"></div>'+ruleField(n,'mine','My Threats')+ruleField(n,'banner','Windows banners')+'</div>').join('')
+ box.innerHTML=[...catalog].sort(([a],[b])=>a.localeCompare(b)).map(([n,g])=>'<div class="source stock"><label><input type="checkbox" value="'+esc(n)+'" '+(disabled.has(n)?'':'checked')+'> '+esc(n)+'<br><small>'+esc(g.join(' · '))+'</small></label><div><small>Installed versions</small><input class="build" data-name="'+esc(n)+'" aria-label="'+esc(n)+' versions" maxlength="30000" placeholder="Versions" value="'+esc(recorded[n])+'"></div>'+ruleField(n,'mine','My threats')+ruleField(n,'banner','Windows banners')+'</div>').join('')
  for(const row of box.children){
  const on=row.querySelector('input[type=checkbox]')
  on.onchange=()=>{for(const e of row.querySelectorAll('.rule select,.rule input'))e.disabled=!on.checked}
@@ -505,7 +472,9 @@ function classify(x){
  else if(x.activity==='New'&&x.t<previous?.at&&!previous?.signals)x.activity=''
  x.read=!!x.rev&&readMap.get(x.id)===x.rev
 }
+// Returns a function that undoes the change.
 function setRead(items,value){
+ const before=items.map(x=>[x,readMap.get(x.id)])
  for(const x of items){
  if(value)readMap.set(x.id,x.rev)
  else readMap.delete(x.id)
@@ -513,6 +482,11 @@ function setRead(items,value){
  }
  if(historyDB)putHistory('read',readMap)
  render()
+ return ()=>{
+  for(const [x,rev] of before){rev===undefined?readMap.delete(x.id):readMap.set(x.id,rev);classify(x)}
+  if(historyDB)putHistory('read',readMap)
+  render()
+ }
 }
 document.addEventListener('visibilitychange',async()=>{
  if(document.hidden){away=Date.now();return}
@@ -528,10 +502,6 @@ const phases=['New','Investigating','Patch pending','Resolved','Not affected','A
 for(const s of phases)$('stage').add(new Option(s,s))
 function phase(x){return x.work?.stage||'New'}
 function pin(x){return !!x.work?.pinned}
-function stages(x){
- if(x.news)return ''
- return (pin(x)?'<span class="star" title="Bookmarked">★ </span>':'')+(phase(x)==='New'?'':'<span class="tag topic">'+esc(phase(x))+'</span> ')
-}
 function compareVersion(a,b){
  if(!/^\d+(\.\d+)*$/.test(a)||!/^\d+(\.\d+)*$/.test(b))return null
  const v=a.split('.').map(Number),w=b.split('.').map(Number)
@@ -769,12 +739,6 @@ function plot(x){
  return '<div class="trend"><b>EPSS history</b> <small>'+esc(t[0][0])+' — '+esc(t.at(-1)[0])+' · '+t.length+' observations</small> '+(delta===null?'':'<strong class="'+(delta>=10?'warn':'mint')+'">'+(delta>0?'+':'')+delta.toFixed(2)+' pp</strong>')+
  '<div class="bars">'+t.map(([d,p])=>'<i title="'+esc(d)+' · '+esc(pct(p))+'" style="height:'+Math.max(3,100*p)+'%"></i>').join('')+'</div><small>0–100% · hover for daily scores · change vs previous observation</small></div>'
 }
-function controls(x){
- const id=esc(x.id)
- const read='<button data-review="'+id+'">'+(x.read?'Mark unread':'✓ Mark read')+'</button>'
- if(x.news)return read
- return versionRows(x)+'<div class="rowActions">'+read+'<button data-pin="'+id+'">'+(pin(x)?'★ Remove bookmark':'☆ Bookmark')+'</button><button data-case="'+id+'">Case · '+esc(phase(x))+'</button><button class="actionToggle" aria-expanded="false">Actions ▾</button><div class="actionList" hidden>'+mailButton(x,false)+'<button data-versions="'+id+'">Check versions</button><button data-trend="'+id+'">EPSS history</button></div></div>'
-}
 async function post(path,payload){
  const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
  if(!res.ok)throw Error('Local request failed: '+res.status)
@@ -929,8 +893,8 @@ function newsControls(options){
    [['off','Off'],['filtered','Filtered'],['all','All articles']].map(([value,text])=>'<option value="'+value+'" '+(selected===value?'selected':'')+'>'+text+'</option>').join('')+'</select></label>'
  }).join('')
  const topics=options.topics.map(name=>'<label><input type="checkbox" value="'+esc(name)+'" '+(prefs.topics.includes(name)?'checked':'')+'> '+esc(name)+'</label>').join('')
- return '<label class="newsToggle"><input type="checkbox" id="newsAlerts" '+(options.news?'checked':'')+'> Breaking News alerts · last 48 h</label>'+
- '<div id="newsOptions"><select id="newsMode" aria-label="Breaking News preferences"><option value="default">Default · Polish incidents and urgent watchlist news</option><option value="custom" '+(prefs.mode==='custom'?'selected':'')+'>Custom · Choose sources and filters</option></select>'+
+ return '<label class="newsToggle"><input type="checkbox" id="newsAlerts" '+(options.news?'checked':'')+'> News alerts · last 48 h</label>'+
+ '<div id="newsOptions"><select id="newsMode" aria-label="News preferences"><option value="default">Default · Polish incidents and urgent watchlist news</option><option value="custom" '+(prefs.mode==='custom'?'selected':'')+'>Custom · Choose sources and filters</option></select>'+
  '<div id="newsCustom"><div class="row"><h3>Sources</h3><button class="push" id="filterAll">Filter all</button><button id="clearSources">All off</button></div>'+
  '<div id="newsSources">'+inputs+'</div><h3>Categories</h3><div id="newsTopics">'+topics+'</div>'+
  '<p class="meta">Filtered sources need a category or keyword match in the headline or description. Polish company attacks are estimated from the wording.</p>'+
@@ -972,7 +936,7 @@ $('alerts').onclick=async()=>{
   const prefs=readNewsPreferences()
   if(enabled&&news&&prefs.mode==='custom'){
    const modes=Object.values(prefs.sources)
-   if(!modes.length){state.textContent='Choose at least one source or uncheck Breaking News alerts.';return}
+   if(!modes.length){state.textContent='Choose at least one source or uncheck News alerts.';return}
    if(modes.includes('filtered')&&!prefs.topics.length&&!prefs.keywords.split(',').some(k=>k.trim())){
     state.textContent='Select a category or enter a keyword for filtered sources.';return
    }
@@ -1054,29 +1018,23 @@ function exploitCode(x){
   (/^https:\/\/github\.com\//.test(v.url||'')?'<a target="_blank" rel="noopener noreferrer" href="'+esc(v.url)+'">'+esc(tool)+(v.kind?' '+esc(v.kind):'')+': '+esc(v.name)+' ↗</a>':esc(tool)+': '+esc(v.name))+
   (v.added?' <small>(since '+esc(v.added.slice(0,10))+')</small>':'')).join(' · ')+'</p>'
 }
-function badges(x){
- return stages(x)+(x.activity?'<span class="tag '+(x.activity==='New'?'Low':'Medium')+'">'+x.activity+'</span> ':'')+(x.read?'<small>✓ Read</small>':'')
-}
-function probability(x){
- return '<span class="mono '+(x.epss>=.5?'warn':'')+'" title="FIRST EPSS · 30-day probability">'+esc(pct(x.epss))+'</span>'
-}
-function review(x){
- return x.news?'':'<p class="meta">FIRST EPSS · '+(x.epss==null?'No published score in the local dataset':esc(pct(x.epss))+' estimated probability of exploitation in 30 days · Percentile '+esc(pct(x.percentile))+' · '+esc(data.epssDate))+'</p>'
-}
 $('list').addEventListener('click',event=>{
  const btn=event.target.closest('button[data-review]')
  if(!btn)return
  const x=rows.find(v=>v.id===btn.dataset.review)
- if(x)setRead([x],!x.read)
+ if(x)markRead([x],!x.read,x.read?'Marked as unread':'Marked as read')
 })
-$('pageRead').onclick=()=>setRead(rows.slice(page*size,(page+1)*size),true)
+$('pageRead').onclick=()=>{
+ const items=rows.slice(page*size,(page+1)*size).filter(x=>!x.read)
+ markRead(items,true,items.length+(items.length===1?' entry':' entries')+' marked as read')
+}
 $('allRead').onclick=()=>{
  const unread=items=>items.filter(x=>!x.news&&x.rev&&!x.read)
  const filtered=unread(rows),all=unread(data.items)
  modal('Mark vulnerabilities as read','<p>Choose which unread CVEs to mark. New arrivals will stay unread.</p><div class="row">'+
   (filtered.length&&filtered.length<all.length?'<button id="readResults">Current results · '+filtered.length+'</button>':'')+
   '<button id="readDatabase">All local CVEs · '+all.length+'</button><button id="cancelRead">Cancel</button></div>')
- const apply=items=>{setRead(items,true);sendState();$('dialog').close()}
+ const apply=items=>{$('dialog').close();markRead(items,true,items.length+' CVEs marked as read');sendState()}
  if($('readResults'))$('readResults').onclick=()=>apply(filtered)
  $('readDatabase').onclick=()=>apply(all)
  $('cancelRead').onclick=()=>$('dialog').close()
@@ -1088,13 +1046,14 @@ function defaultWindow(now){
  start.setHours(0,0,0,0)
  return {cut:start.getTime(),label:'Since Friday 00:00',monday:true}
 }
-$('since').onclick=()=>{briefView=null;$('period').value=$('period').value==='since'?'auto':'since';store.setItem('pulse.period',$('period').value);page=0;render()}
 function publishedAt(x){
  if(!x.news&&Object.keys(x.links).every(s=>s==='CISA KEV'))return NaN
  return Date.parse(x.date)
 }
 function publicationIn(x,cut,now){
- if(!(x.t>=cut&&x.t<=now))return false
+ // A CVE that reached PULSE late still counts as new, up to 7 days after its publication.
+ const late=!x.news&&x.firstTrusted&&x.firstSeen>=cut&&x.firstSeen<=now&&x.t>=cut-7*86400000
+ if(!(x.t<=now&&(x.t>=cut||late)))return false
  if(x.news||$('older').checked)return true
  const year=/^CVE-(\d{4})-/i.exec(x.id)
  return !year||Number(year[1])>=new Date(x.t).getUTCFullYear()
@@ -1116,15 +1075,6 @@ function recentChanges(now){
  const cut=sinceCut(now)
  // an update that adds an exploitation signal from the last 30 days counts even for an older CVE
  return data.items.filter(x=>(publishedIn(x,cut,now)||x.activity==='Updated'&&x.signalT<=now&&x.signalT>=now-30*86400000)&&(x.activity||x.rise))
-}
-function activitySummary(){
- const changes=recentChanges(Date.now())
- const fresh=changes.filter(x=>x.activity==='New').length,updated=changes.length-fresh
- $('since').textContent=($('period').value==='since'?'Back to Auto':'Since last visit')+' · '+fresh+' new · '+updated+' updated'
- $('visit').textContent=(!previous||previous.at>=visitStarted?'Tracking changes from this visit':'Previous visit · '+time(previous.at))+'  /  FIRST EPSS · '+(data.epssDate||'pending')
- $('pageRead').disabled=!rows.length||rows.slice(page*size,(page+1)*size).every(x=>x.read)
- $('allRead').hidden=tab!==0
- $('allRead').disabled=!historyDB||!online||!data.items.some(x=>!x.news&&x.rev&&!x.read)
 }
 const topics={
  'Ransomware':/ransomware|ransom demand|okup[u ]|szyfruj[ąa]c/i,
@@ -1152,41 +1102,160 @@ function prioritize(x){
  x.actionable=x.p<=1||product&&(x.newFix||x.rise)
 }
 function describe(x){
- if(x.news)return (x.plPublisher?'<span class="tag mint">PL · priority</span> ':'')+x.tags.map(t=>'<span class="tag topic">'+esc(t)+'</span>').join(' ')
- return '<span class="tag priority p'+x.p+'" title="'+esc(x.reasons.map(r=>x.matchType==='Mentioned only'&&r==='Inventory match'?'Text mention':r).join(' · '))+'">P'+x.p+'</span> '
+ return (x.plPublisher?'<span class="tag mint">PL · priority</span> ':'')+x.tags.map(t=>'<span class="tag topic">'+esc(t)+'</span>').join(' ')
 }
-function explanation(x){
- if(x.news)return ''
- return '<p class="reason"><b>Priority P'+x.p+'</b> · '+esc(x.reasons.map(r=>x.matchType==='Mentioned only'&&r==='Inventory match'?'Text mention':r).join(' · '))+'<br><small>Check the vendor advisory and installed versions. A text match does not establish exposure.</small></p>'
+function reasonText(x){return x.reasons.map(r=>mentioned(x)&&r==='Inventory match'?'Text mention':r).join(' · ')}
+// ---- Queue view: filters, sections, rows ----
+let briefView=null,menOpen=false
+const mode=()=>store.getItem('pulse.mode')==='advanced'?'advanced':'basic'
+// Filters with several values at once. An empty set means "everything".
+const F={p:new Set(),match:new Set(),group:new Set(),publisher:new Set()}
+const MATCHES=[['Direct','Direct','directMatch','The affected product is on your watchlist'],['Possible','Possible','possibleMatch','The product data is incomplete. Check whether it is yours'],['Mentioned only','Mentioned','mentionMatch','Another product is affected. Yours is only named in the text']]
+const SECTIONS=[['Act now','Your products with confirmed attacks'],['Check today','Attacked elsewhere, likely to be attacked, critical or with public exploit code'],['Later','No known attacks'],['Mentioned only','Another product has the vulnerability. Yours is only named in the description. Usually nothing to do.'],['News','']]
+const mentioned=x=>x.matchType==='Mentioned only'
+const section=x=>x.news?4:tab===1&&mentioned(x)?3:Math.min(x.p,2)
+const viewControls=['query','period','sev','reading','topic','trigger','scope','stage','savedView','order']
+const savedFields=['sev','reading','trigger','scope','stage','order']
+const KEEP_PERIOD=['auto','24','72','168','since']
+function setSelect(id,value){if([...$(id).options].some(o=>o.value===value))$(id).value=value}
+function readFilters(){
+ return {...Object.fromEntries(savedFields.map(id=>[id,$(id).value])),older:$('older').checked,...Object.fromEntries(['p','match','group'].map(k=>[k,[...F[k]]]))}
 }
-let briefView=null
-const briefControls=['query','period','sev','group','reading','priority','topic','publisher','trigger','scope','stage','savedView']
-const threatControls=['query','period','sev','group','reading','priority','trigger','scope','stage','order']
-function saveThreatFilters(){
- if(tab!==1||briefView||alertCve)return
- const values=Object.fromEntries(threatControls.map(id=>[id,$(id).value]))
- values.older=$('older').checked
- values.expanded=!$('advanced').hidden
- store.setItem('pulse.threatFilters',JSON.stringify(values))
+function applyFilters(v){
+ if(!v||typeof v!=='object')return
+ for(const id of savedFields)if(typeof v[id]==='string')setSelect(id,v[id])
+ if('older' in v)$('older').checked=v.older===true
+ const allowed={p:['P0','P1','P2','P3'],match:MATCHES.map(m=>m[0]),group:groupNames}
+ for(const k of ['p','match','group'])if(Array.isArray(v[k]))F[k]=new Set(v[k].filter(x=>allowed[k].includes(x)))
 }
-function restoreThreatFilters(){
- let values
- try{values=JSON.parse(store.getItem('pulse.threatFilters'))}catch{return}
- if(!values||typeof values!=='object')return
- for(const id of threatControls){
-  const control=$(id),value=values[id]
-  if(typeof value==='string'&&(id==='query'||Array.from(control.options).some(option=>option.value===value)))control.value=value
+function saveQueue(){
+ if(tab!==1||briefView||alertCve||mode()!=='advanced')return
+ store.setItem('pulse.queueFilters',JSON.stringify(readFilters()))
+}
+// Filters saved by 2.20 and older are read once; their key stays for a return to that version.
+function savedQueue(){
+ try{
+  const own=store.getItem('pulse.queueFilters')
+  if(own)return JSON.parse(own)
+  const old=JSON.parse(store.getItem('pulse.threatFilters')||'null')
+  if(!old||typeof old!=='object')return null
+  const scope=String(old.scope||'')
+  return {sev:old.sev,reading:old.reading,trigger:old.trigger,stage:old.stage,older:old.older,
+   scope:['Vendor only','all'].includes(scope)?scope:'',match:MATCHES.some(m=>m[0]===scope)?[scope]:[],
+   p:old.priority?[old.priority]:[],group:old.group?[old.group]:[]}
+ }catch{return null}
+}
+function resetFilters(){
+ for(const k in F)F[k]=new Set()
+ for(const id of ['sev','topic','trigger','scope','stage','savedView'])$(id).selectedIndex=0
+ $('reading').value=tab===1?'Unread':'All statuses'
+ $('older').checked=false
+ menOpen=false
+}
+function filtersActive(){
+ return Object.values(F).some(s=>s.size)||['sev','topic','trigger','scope','stage'].some(id=>$(id).selectedIndex>0)||$('reading').value!==(tab===1?'Unread':'All statuses')||$('older').checked
+}
+const groupNames=[...Object.keys(inventories),'Personal']
+$('groups').innerHTML=groupNames.map(n=>'<label><input type="checkbox" value="'+esc(n)+'"> '+esc(n)+'</label>').join('')
+$('groups').onchange=e=>{e.target.checked?F.group.add(e.target.value):F.group.delete(e.target.value);filtered()}
+document.addEventListener('click',e=>{if(!e.target.closest('#groupMenu'))$('groupMenu').open=false})
+$('groupMenu').addEventListener('keydown',e=>{if(e.key==='Escape'){$('groupMenu').open=false;$('groupLabel').focus()}})
+function filtered(){clearAlert();page=0;saveQueue();render()}
+$('chips').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ const set=F[b.dataset.set],value=b.dataset.value
+ set.has(value)?set.delete(value):set.add(value)
+ filtered()
+}
+$('clear').onclick=()=>{resetFilters();filtered()}
+$('unreadOnly').onclick=()=>{$('reading').value=$('reading').value==='Unread'?'All statuses':'Unread';filtered()}
+let moreOpen=false
+$('more').onclick=()=>{moreOpen=!moreOpen;render()}
+for(const id of ['sev','topic','reading','trigger','scope','stage','savedView','older'])$(id).addEventListener('input',filtered)
+$('order').addEventListener('input',()=>{store.setItem('pulse.order',$('order').value);filtered()})
+$('query').addEventListener('input',()=>{clearAlert();page=0;render()})
+$('sortHelp').onclick=()=>modal('Smart Priority','<p>'+esc($('sortHelp').title)+'</p>')
+// A short or custom period is not remembered: the next day would start with a stale, nearly empty list.
+let customRange=null
+$('period').onchange=()=>{
+ const value=$('period').value
+ briefView=null
+ if(KEEP_PERIOD.includes(value))store.setItem('pulse.period',value)
+ if(value==='range'&&!customRange){
+  const now=Date.now()
+  customRange=[now-8*3600000,now];$('from').value=localInput(customRange[0]);$('until').value=localInput(now)
  }
- $('older').checked=values.older===true
- $('advanced').hidden=values.expanded!==true
+ clearAlert();page=0;render()
+ if(value==='range')$('from').focus()
 }
+$('range').onsubmit=e=>{
+ e.preventDefault()
+ const from=new Date($('from').value).getTime(),until=new Date($('until').value).getTime()
+ $('until').setCustomValidity(until>from?'':'Choose an end later than the start.')
+ if(!$('until').reportValidity())return
+ customRange=[from,until+59999];briefView=null;page=0;render()
+}
+$('until').oninput=$('from').oninput=()=>$('until').setCustomValidity('')
+function periodWindow(now,windowInfo){
+ const value=$('period').value
+ if(value==='range'&&customRange)return [customRange[0],Math.min(customRange[1],now)]
+ if(value==='since')return [sinceCut(now),now]
+ return [['auto','range'].includes(value)?windowInfo.cut:now-Number(value)*3600000,now]
+}
+function setMode(next){
+ if(next===mode())return
+ saveQueue()
+ store.setItem('pulse.mode',next)
+ change(next==='basic'&&tab===0?1:tab)
+}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode)
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)change(Number(b.dataset.tab))})
+// ---- Saved views ----
+function savedViews(){
+ try{const v=JSON.parse(store.getItem('pulse.savedViews'));if(Array.isArray(v))return v.filter(x=>x&&typeof x.name==='string')}catch{}
+ return [{name:'P0 + P1',filters:{p:['P0','P1']}}]
+}
+function showSavedViews(){
+ $('savedViews').innerHTML=savedViews().map((v,i)=>'<div class="saved"><button data-view="'+i+'">'+esc(v.name)+'</button><button data-drop="'+i+'" aria-label="Delete view '+esc(v.name)+'" title="Delete this view">×</button></div>').join('')||'<small style="padding:0 10px">Set filters and choose Save view.</small>'
+}
+$('savedViews').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ const views=savedViews()
+ if(b.dataset.drop){
+  const before=JSON.stringify(views),[gone]=views.splice(Number(b.dataset.drop),1)
+  store.setItem('pulse.savedViews',JSON.stringify(views));showSavedViews()
+  toast('Deleted view '+gone.name,()=>{store.setItem('pulse.savedViews',before);showSavedViews()})
+  return
+ }
+ change(1);resetFilters();applyFilters(views[Number(b.dataset.view)].filters);filtered()
+}
+$('saveView').onclick=()=>{
+ modal('Save view','<form id="viewForm"><p>Saves the current My threats filters under a name in the left panel.</p><input id="viewName" maxlength="40" required aria-label="View name" placeholder="Servers, direct" style="width:100%"><p></p><button class="primary">Save view</button></form>')
+ $('viewName').focus()
+ $('viewForm').onsubmit=e=>{
+  e.preventDefault()
+  const name=$('viewName').value.trim();if(!name)return
+  store.setItem('pulse.savedViews',JSON.stringify([...savedViews().filter(v=>v.name!==name),{name,filters:readFilters()}].slice(-20)))
+  $('dialog').close();showSavedViews();toast('Saved view '+name)
+ }
+}
+// ---- Undo ----
+let toastTimer=0
+function toast(text,undo){
+ const box=$('toast');box.replaceChildren(Object.assign(document.createElement('span'),{textContent:text}))
+ if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{box.hidden=true;undo()};box.append(b)}
+ box.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.hidden=true,undo?10000:3500)
+}
+function markRead(items,value,text){toast(text,setRead(items,value))}
+// ---- Brief, statistics and alert views ----
 function captureView(){
- return {tab,page,alert:alertCve,hidden:$('advanced').hidden,values:Object.fromEntries(briefControls.map(id=>[id,$(id).value]))}
+ return {tab,page,menOpen,alert:alertCve,sets:Object.fromEntries(Object.entries(F).map(([k,s])=>[k,[...s]])),older:$('older').checked,values:Object.fromEntries(viewControls.map(id=>[id,$(id).value]))}
 }
 function restoreView(back){
- briefView=back.previous||null;tab=back.tab;page=back.page
+ briefView=back.previous||null;tab=back.tab;page=back.page;menOpen=back.menOpen
+ for(const [k,list] of Object.entries(back.sets))F[k]=new Set(list)
  for(const [id,value] of Object.entries(back.values))$(id).value=value
- $('advanced').hidden=back.hidden
+ $('older').checked=back.older
  if(back.alert){history.replaceState(null,'','#cve='+back.alert);alertCve=back.alert;expandAlert=true}
  render()
 }
@@ -1194,94 +1263,63 @@ $('brief').onclick=e=>{
  const button=e.target.closest('button')
  if(!button||button.disabled)return
  if(button.id==='briefRead'||button.id==='briefShow'){
-  if(button.id==='briefRead')store.setItem('pulse.briefRead',String(Date.now()))
-  else store.removeItem('pulse.briefRead')
-  if(briefView)restoreView(briefView.back);else render()
+  const before=store.getItem('pulse.briefRead')
+  if(button.id==='briefRead'){
+   store.setItem('pulse.briefRead',String(Date.now()))
+   toast('Brief hidden until '+inline(nextBrief(Date.now())),()=>{before===null?store.removeItem('pulse.briefRead'):store.setItem('pulse.briefRead',before);render()})
+  }else store.removeItem('pulse.briefRead')
+  if(briefView&&!briefView.stat)restoreView(briefView.back);else render()
   return
  }
  const index=Number(button.dataset.metric)
- if(button.id==='exitBrief'||briefView?.index===index){
- restoreView(briefView.back)
- return
- }
+ if(briefView?.index===index){restoreView(briefView.back);return}
  const back=briefView?.back||captureView()
- change(Number(button.dataset.tab),0,'',{index,back})
+ change(Number(button.dataset.to),0,'',{index,back})
  $('brief').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
 }
-// "Mark read" folds the brief away until 06:00 the next morning; that brief then
+// "Done" folds the brief away until 06:00 the next morning; that brief then
 // starts where the reader stopped instead of repeating the whole window.
 function nextBrief(at){const d=new Date(at);d.setHours(6,0,0,0);if(d.getTime()<=at)d.setDate(d.getDate()+1);return d.getTime()}
 function brief(now,windowInfo){
  const readAt=Number(store.getItem('pulse.briefRead'))||0
  if(readAt&&now<nextBrief(readAt)&&!briefView){
-  $('brief').classList.add('folded')
-  $('brief').innerHTML='<div class="row"><strong>Morning Brief</strong><small>Read '+time(readAt)+' · next brief '+time(nextBrief(readAt))+'</small><button id="briefShow" class="push">Show</button></div>'
+  $('brief').innerHTML='<button id="briefShow" title="Next brief '+time(nextBrief(readAt))+'. Show this one again">✓ Morning Brief</button>'
   return null
  }
- $('brief').classList.remove('folded')
- if(readAt>windowInfo.cut)windowInfo={...windowInfo,cut:readAt,label:'Since '+time(readAt)}
+ if(readAt>windowInfo.cut)windowInfo={...windowInfo,cut:readAt}
  const returning=!windowInfo.monday&&previous&&previous.at<visitStarted&&previous.at>readAt
  const recent=returning?recentChanges(now):data.items.filter(x=>publishedIn(x,windowInfo.cut,now))
- const c=recent.filter(x=>!x.news)
- const metrics=[
- ['New CVEs',0,c.filter(x=>returning?x.activity==='New':Date.parse(x.date)>=windowInfo.cut)],
- ['Critical',0,c.filter(x=>x.score>=9)],
- ['Product matches',1,c.filter(x=>included(x,'focus'))],
- ['Added to KEV',0,c.filter(x=>returning?x.newKev:Date.parse(x.kev)>=windowInfo.cut)],
- ['EPSS +10 pp',0,returning&&previous.signals?c.filter(x=>x.rise):null],
- ['News',2,recent.filter(x=>x.news)]]
+ const mine=recent.filter(x=>!x.news&&['Direct','Possible'].includes(x.matchType)&&!x.muted)
+ const metrics=[['for your products',1,mine],['being exploited',1,mine.filter(x=>x.p===0)],['news',2,recent.filter(x=>x.news)]]
  const selected=briefView&&metrics[briefView.index]
  if(selected)$('period').value=returning?'since':'auto'
- const heading='<div class="row"><strong>Morning Brief</strong><small>'+(returning?'Since '+time(previous.at):windowInfo.label)+'</small>'+(selected?'<button id="exitBrief">← Back to previous view</button>':'')+'<button id="briefRead" class="push" title="Fold the brief until tomorrow 06:00">✓ Mark read</button></div>'
- $('brief').innerHTML=heading+'<div class="metrics">'+metrics.map(([name,target,items],i)=>
- '<button type="button" data-metric="'+i+'" data-tab="'+target+'" aria-pressed="'+(briefView?.index===i)+'" '+(items?'title="Show '+name+'"':'disabled title="Comparison unavailable"')+'><b>'+(items?items.length.toLocaleString('en-US'):'—')+'</b><small>'+name+'</small></button>').join('')+'</div>'
- return selected?selected[2]||[]:null
+ briefName=selected?'Morning Brief · '+selected[2].length+' '+selected[0]:''
+ $('brief').innerHTML='<strong>Morning Brief</strong><small class="long">since '+inline(returning?sinceCut(now):windowInfo.cut)+'</small>'+metrics.map(([name,target,items],i)=>
+ '<button type="button" data-metric="'+i+'" data-to="'+target+'" aria-pressed="'+(briefView?.index===i)+'"'+(items.length?'':' disabled')+'><b>'+items.length+'</b> '+name+'</button>').join('')+'<button id="briefRead" title="Hide the brief until tomorrow 06:00">✓ Done</button>'
+ return selected?selected[2]:null
 }
-const extraIds=['scope','stage','trigger','priority']
-function showMore(open){
- $('advanced').hidden=!open
- $('more').setAttribute('aria-expanded',String(open))
- updateTools()
-}
-function updateTools(){
- const active=extraIds.filter(id=>$(id).selectedIndex>0)
- const open=!$('advanced').hidden
- $('more').hidden=tab===2
- $('more').textContent='More filters'+(active.length?' ('+active.length+')':'')
- $('more').classList.toggle('mint',!!active.length)
- $('resetMore').disabled=!active.length
- for(const id of extraIds)$(id).parentElement.hidden=$(id).hidden
- $('sortHelp').hidden=tab===2||$('order').selectedIndex!==5
- const hints=[]
- if(!open&&active.length)hints.push('Filters · '+active.map(id=>$(id).selectedOptions[0].text).join(' / '))
- if(tab===3)hints.push('Saved records cover all dates.')
- $('context').textContent=hints.join('   •   ')
-}
-$('sortHelp').onclick=()=>modal('Smart Priority','<p>'+esc($('sortHelp').title)+'</p>')
-$('more').onclick=()=>showMore($('advanced').hidden)
-$('resetMore').onclick=()=>{for(const id of extraIds)$(id).selectedIndex=0;page=0;render()}
-$('order').addEventListener('change',()=>store.setItem('pulse.sort',$('order').value))
-function preferredOrder(){
- const choice=store.getItem('pulse.sort')
- $('order').value=choice||'Newest first'
- if($('order').selectedIndex<0)$('order').selectedIndex=0
-}
-$('rules').onclick=()=>modal('Filter guide',`
-<h3>Everyday filters</h3>
-<p><b>Severity</b> filters by CVSS. Critical starts at 9.0, High at 7.0 and Medium at 4.0. Unscored means no CVSS is available.</p>
-<p><b>Newest first</b> uses publication time. <b>Highest CVSS</b> sorts by technical severity. <b>Highest EPSS</b> sorts by the estimated probability of exploitation in the next 30 days.</p>
-<p><b>All groups</b> includes every group. Choose a catalog group or Personal to narrow the list. A CVE matching several groups appears once.</p>
-<h3>Watchlist matches</h3>
-<p><b>Direct</b> means the product field or an NVD CPE product matches an inventory name or alias. <b>Possible</b> covers incomplete product data or custom keywords. <b>Mentioned only</b> means a catalog name appears in the title or description while the record identifies another product. Edit watchlist controls visibility and alerts separately. No match confirms exposure.</p>
-<p><b>Vendor only</b> means only a default vendor keyword matched. <b>All matches + global alerts</b> includes those records and urgent CVEs outside your inventory.</p>
-<h3>Smart Priority</h3>
-<p>Pulse puts P0 first. Within each level, KEV records come first, followed by higher EPSS, higher CVSS and newer publications.</p>
-<p><span class="tag p0">P0</span> An inventory match listed in CISA’s Known Exploited Vulnerabilities catalog (KEV) or reported as exploited in a vendor advisory (Microsoft, Palo Alto Networks, Fortinet, Broadcom VMware, Cisco and the feeds in advisories.json) or listed in VulnCheck KEV.</p>
-<p><span class="tag p1">P1</span> Other KEV records or reported exploitation, EPSS ≥ 50%, or an inventory match with CVSS ≥ 9 or public exploit code (a Metasploit module, a nuclei template or a GitHub PoC reported by cve.now).</p>
-<p><span class="tag p2">P2</span> Other watchlist matches, critical CVEs or an EPSS increase of at least 10 percentage points.</p>
-<p><span class="tag p3">P3</span> All remaining CVEs.</p>
-<p>Inventory matches include Direct, Possible and Mentioned only matches to catalog products. Personal keywords alone do not qualify. Urgent review includes P0 and P1 plus inventory matches with a new fix or a large EPSS rise.</p>
-<p><b>Case status</b> tracks your investigation. <b>Read</b> only records that you reviewed an entry.</p>`)
+let briefName=''
+$('rules').onclick=()=>modal('Guide',`
+<h3>What to do with an entry</h3>
+<p>1. Start with <b>Act now</b>, then <b>Check today</b>. 2. Open an entry and compare the affected versions with yours. 3. Report it in Jira if needed and choose <b>Mark as reported</b>. 4. Choose <b>Mark read</b>. The entry leaves the queue and returns only after an important change.</p>
+<h3>Match labels</h3>
+<p><span class="match directMatch">Direct</span> The affected product is on your watchlist. Check your version.</p>
+<p><span class="match possibleMatch">Possible</span> The record has incomplete product data, or one of your own keywords matched. Check whether the product is yours.</p>
+<p><span class="match mentionMatch">Mentioned</span> Another product has the vulnerability. Yours is only named in the description, for example “a plugin for WordPress”. These entries have their own section at the end of the queue, because usually there is nothing to do. Watchlist settings can hide them or turn on alerts for them. No label confirms that your systems are vulnerable.</p>
+<h3>Priorities</h3>
+<p><span class="P p0" style="display:inline-block">P0</span> <b>Act now.</b> A catalog product with confirmed attacks: listed in CISA’s Known Exploited Vulnerabilities catalog (KEV), in VulnCheck KEV, or reported as exploited by the vendor.</p>
+<p><span class="P p1" style="display:inline-block">P1</span> <b>Check today.</b> Confirmed attacks on other products, EPSS ≥ 50%, or a catalog product with CVSS ≥ 9 or public exploit code (a Metasploit module, a nuclei template or a GitHub PoC reported by cve.now).</p>
+<p><span class="P p2" style="display:inline-block">P2</span> <b>Later.</b> Other watchlist matches, critical CVEs or an EPSS increase of at least 10 percentage points.</p>
+<p><span class="P p3" style="display:inline-block">P3</span> <b>Later.</b> All remaining CVEs.</p>
+<p>Within a level, KEV entries come first, then higher EPSS, higher CVSS and newer publications. Mentions of catalog products count as catalog matches for the priority, so a mention can also be P0. Personal keywords alone do not.</p>
+<h3>Times and periods</h3>
+<p><b>Seen by PULSE</b> is the moment PULSE first received the CVE. Entries from the very first download show their publication time. <b>Since my last visit</b> lists entries that are new or changed since you last had PULSE open, up to 7 days back. Older CVEs return to the list after a new exploitation signal.</p>
+<h3>Reports</h3>
+<p><b>Reported</b> lists CVEs you marked. <b>Changed after report</b> appears when a CVE gets a KEV entry, public exploit code, a fix or a new CVSS after you marked it. <b>Find in Jira</b> only opens a search in your browser.</p>
+<h3>Basic and Advanced</h3>
+<p>Both show the same queue. Advanced adds CVSS, EPSS, exploitation and publication columns, Defender data in the list, groups, sorting, more filters, saved views, all vulnerabilities, case status, drafts and statistics. <b>All vulnerabilities</b> also contains entries you muted.</p>
+<p><b>Severity</b> uses CVSS: Critical from 9.0, High from 7.0, Medium from 4.0. <b>EPSS</b> estimates the probability of exploitation in the next 30 days. A full CVE ID in the search box looks through the whole database and ignores filters.</p>
+<p><b>Urgent review</b> includes P0 and P1 plus catalog matches with a new fix or a large EPSS rise. <b>Case status</b> tracks your investigation. <b>Read</b> only records that you reviewed an entry.</p>`)
 const profile=store.getItem('pulse.profile')||crypto.randomUUID()
 store.setItem('pulse.profile',profile)
 function alertRequest(options){
@@ -1440,30 +1478,162 @@ function versionPanel(x,result,exporting=false){
  }).join('')
  return (exporting?'':defenderPanel(x,result))+html+(showFix?'<small>Reported fixes · '+esc(fix)+'</small>':'')+attackPanel(x,result)+(result&&!result.available&&!exporting?'<p class="meta">Public details unavailable · local data only</p>':'')
 }
+// "Today, 19:07" for recent times, the full local date otherwise.
+function clock(t){
+ const full=time(t);if(full==='—')return full
+ const day=new Date(),today=time(day).slice(0,10)
+ day.setDate(day.getDate()-1)
+ return full.startsWith(today)?'Today'+full.slice(10):full.startsWith(time(day).slice(0,10))?'Yesterday'+full.slice(10):full
+}
+const inline=t=>clock(t).replace(/^[TY]/,c=>c.toLowerCase())
+// Time of the first sighting. Records from the very first sync have no meaningful one.
+const seenAt=x=>x.firstTrusted?x.firstSeen:null
+function ticketName(url){return /([A-Za-z][A-Za-z0-9_]+-\d+)(?:[/?#]|$)/.exec(url||'')?.[1]||'ticket'}
+const ticketUrl=x=>/^https:\/\//i.test(x.work?.jira||'')?x.work.jira:''
+function isReported(x){return !x.news&&!!(x.work?.jira||x.work?.reported)}
+// What was known when the CVE was reported, to tell later what changed.
+function reportState(x){return {kev:!!x.kev,exploited:!!x.exploited,vcKev:!!x.vcKev,code:Object.keys(x.exploitCode||{}).sort(),fix:[x.fix||[]].flat().join(', '),score:x.score??null}}
+function reportChanges(x){
+ const old=x.work?.reported?.seen;if(!old)return []
+ const now=reportState(x)
+ return [now.kev&&!old.kev&&'Added to CISA KEV',now.exploited&&!old.exploited&&'Vendor reports attacks',now.vcKev&&!old.vcKev&&'Added to VulnCheck KEV',
+  now.code.some(c=>!old.code.includes(c))&&'Public exploit found',now.fix&&now.fix!==old.fix&&(old.fix?'Fixed version changed':'Fix available'),
+  now.score!=null&&now.score!==old.score&&'CVSS '+(old.score??'none')+' → '+now.score].filter(Boolean)
+}
+function reportTag(x){
+ if(!isReported(x))return ''
+ const changes=reportChanges(x),name=x.work.jira?' · '+esc(ticketName(x.work.jira)):''
+ return changes.length?'<span class="warn">Changed after report'+name+' · '+esc(changes.join(', '))+'</span>':'<span class="ok">✓ Reported'+name+'</span>'
+}
+function exploitation(x){
+ return [x.kev?'CISA KEV':'',x.exploited?'Reported by the vendor':'',x.vcKev?'VulnCheck KEV':'',x.exploitCode?'Public exploit code ('+Object.keys(x.exploitCode).join(', ')+')':''].filter(Boolean).join(' · ')
+}
+function matchBadge(x){
+ const m=MATCHES.find(m=>m[0]===x.matchType)
+ return m?'<span class="match '+m[2]+'" title="'+m[3]+'">'+m[1]+'</span>':x.matchType?'<span class="match otherMatch" title="Only the vendor name matched">Vendor</span>':'<span></span>'
+}
+const quoteList=names=>names.map(n=>'<b>'+esc(n)+'</b>').join(', ')
+function whySee(x){
+ const mentions=x.hit.filter(n=>x.mentions?.includes(n)),own=x.hit.filter(n=>!mentions.includes(n)),groups=x.groups.length?' (group'+(x.groups.length>1?'s':'')+': '+esc(x.groups.join(', '))+')':''
+ if(mentioned(x))return 'The vulnerable product is <b>'+esc(x.product||'named in the CVE record')+'</b>. Your '+quoteList(mentions.length?mentions:x.hit)+groups+' is only named in the description. Usually nothing to do.'
+ if(x.matchType==='Direct')return quoteList(own)+groups+' is on your watchlist.'+(mentions.length?' Also named in the text: '+esc(mentions.join(', '))+'.':'')+' Check your version before you act.'
+ if(x.matchType==='Possible')return 'Possible match with '+quoteList(x.hit)+groups+'. The record does not identify the product clearly, so check whether it is yours.'
+ return x.matchType?'Only the vendor name matched: '+quoteList(x.hit)+'.':'Not on your watchlist.'
+}
+function item(x,exporting=false){
+ const links=Object.entries(x.links).filter(([,url])=>/^https?:\/\//i.test(url)),out=(url,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(text)+' ↗</a>'
+ const id=esc(x.id),when=t=>exporting?time(t):clock(t),open='<details class="entry '+(x.news?'news ':'')+(x.read?'read':'unread')+'" data-id="'+id+'"><summary>'
+ if(x.news){
+  const cves=[...new Set((x.title+' '+(x.desc||'')).match(/CVE-\d{4}-\d{4,}/gi)||[])].map(s=>s.toUpperCase()).slice(0,4)
+  return open+'<span class="unreadDot" title="'+(x.read?'Read':'Unread')+'">'+(x.read?'':'●')+'</span><span class="subject"><span class="title">'+esc(x.title)+'</span><span class="about"><span>'+esc(Object.keys(x.links).join(' · '))+'</span>'+describe(x)+(newsPinned(x)?'<span class="star" title="Bookmarked">★</span>':'')+'</span></span><span class="when">'+when(x.t)+'</span></summary><div class="extra"><p>'+esc(x.desc||x.title)+'</p>'+
+   (exporting?'<p>'+links.map(([k,u])=>out(u,k)).join(' ')+'</p>':'<div class="rowActions">'+links.map(([k,u],i)=>'<a '+(i?'':'class="primary" ')+'target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+(links.length>1?'Read on '+esc(k):'Read article')+' ↗</a>').join('')+cves.map(c=>'<button data-find="'+c+'">Show '+c+'</button>').join('')+'<button data-review="'+id+'">'+(x.read?'Mark unread':'✓ Mark read')+'</button><button data-newspin="'+id+'">'+(newsPinned(x)?'★ Remove bookmark':'☆ Bookmark')+'</button></div>')+'</div></details>'
+ }
+ const adv=exporting||mode()==='advanced',seen=seenAt(x),s=score(x)
+ const named=mentioned(x)?'<span>Affects '+esc(x.product||'another product')+' · names your '+esc(x.hit.slice(0,2).join(', '))+'</span>':'<span>'+esc(x.product||x.hit[0]||'Product not stated')+'</span>'
+ const groups=x.groups.slice(0,3).map(g=>'<span class="g">'+esc(g)+'</span>').join('')+(x.groups.length>3?'<span class="g" title="'+esc(x.groups.slice(3).join(', '))+'">+'+(x.groups.length-3)+'</span>':'')
+ const about='<span class="about">'+(adv?'<span>'+id+'</span>':'')+named+groups+(pin(x)?'<span class="star" title="Bookmarked">★</span>':'')+reportTag(x)+
+  (phase(x)==='New'?'':'<span class="tag topic">'+esc(phase(x))+'</span>')+(x.activity==='Updated'||adv&&x.activity?'<span class="tag '+(x.activity==='New'?'Low':'Medium')+'" title="Since your last visit">'+x.activity+'</span>':'')+(x.read?'<span>✓ Read</span>':'')+(x.returned?'<span class="returned">'+esc(x.returned)+'</span>':'')+(adv&&!exporting?'<span class="deviceSummary">'+defenderLabel(x,publicDetails.get(x.id+'@'+x.rev))+'</span>':'')+'</span>'
+ const signal=x.kev?'CISA KEV':x.exploited?'Vendor':x.vcKev?'VulnCheck KEV':x.exploitCode?'Exploit code':''
+ const columns=adv?'<span class="num"><span class="pill '+s+'" title="CVSS · '+s+'">'+(x.score==null?'—':Number(x.score).toFixed(1))+'</span></span><span class="num '+(x.epss>=.5?'warn':'')+'" title="FIRST EPSS · 30-day probability">'+esc(pct(x.epss))+'</span><span class="num wide">'+(signal?'<span class="tag '+(signal==='Exploit code'?'watch':'kev')+'" title="'+esc(exploitation(x))+'">'+signal+'</span>':'—')+'</span><span class="when num wide">'+when(x.t)+'</span>':''
+ const summary='<span class="P p'+x.p+'" title="'+esc(reasonText(x))+'">P'+x.p+'</span>'+matchBadge(x)+'<span class="subject"><span class="title">'+esc(x.title)+'</span>'+about+'</span>'+columns+'<span class="when">'+(seen?when(seen):adv?'—':'<small>Published</small>'+when(x.t))+'</span></summary>'
+ const facts=[['Why you see it',whySee(x)],['Priority','P'+x.p+' · '+esc(reasonText(x))],['Attacks and exploits',esc(exploitation(x))||'None reported'],
+  ['Seen by PULSE',seen?when(seen):'Before tracking started'],['Published',esc(dates(x).replace('Published ',''))],
+  adv?['CVSS · EPSS',(x.score==null?'Unscored':esc(x.score)+' '+s)+' · '+esc(pct(x.epss))+(x.percentile==null?'':' (percentile '+esc(pct(x.percentile))+', '+esc(data.epssDate)+')')]:null,
+  x.kev||x.vcKev?['On exploited lists since',[x.kev?'CISA KEV '+esc(x.kev):'',x.vcKev?'VulnCheck KEV '+esc(x.vcKev):''].filter(Boolean).join(' · ')]:null,
+  x.zimbraFix?['Zimbra Collaboration','Fixed in '+esc(x.zimbraFix.join(', '))]:null,x.action?['Required action',esc(x.action)]:null].filter(Boolean)
+ const others=links.filter(([k])=>!['NVD','CVE List'].includes(k)).map(([k,u])=>out(u,k)).join('')
+ const changes=reportChanges(x)
+ return open+summary+'<div class="extra">'+(changes.length&&!exporting?'<p class="changed">Changed after you reported it: '+esc(changes.join(', '))+'. Update the ticket, then choose <b>Ticket updated</b>.</p>':'')+'<div class="detailGrid"><div><p><b>'+id+'</b></p><p>'+esc(x.desc||x.title)+'</p><dl class="facts">'+facts.map(([k,v])=>pair(k,v)).join('')+'</dl>'+(adv?exploitCode(x):'')+
+  '<div class="sourceLinks"><small>Sources</small>'+out('https://nvd.nist.gov/vuln/detail/'+x.id,'NVD')+out('https://www.cve.org/CVERecord?id='+x.id,'CVE.org')+others+'</div>'+(exporting?'':controls(x,adv))+'</div><aside class="versionBox" data-id="'+id+'">'+versionPanel(x,exporting?{}:null,exporting)+'</aside></div></div></details>'
+}
+function controls(x,adv){
+ const id=esc(x.id),url=ticketUrl(x),changed=reportChanges(x).length
+ const report=(url?'<a class="primary" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Open '+esc(ticketName(url))+' ↗</a>':'')+(changed?'<button data-ticket="'+id+'">✓ Ticket updated</button>':'')+'<button '+(isReported(x)?'':'class="primary" ')+'data-report="'+id+'">'+(isReported(x)?'Edit report':'Mark as reported')+'</button>'
+ return (adv?versionRows(x):'')+'<div class="rowActions">'+report+'<button data-review="'+id+'">'+(x.read?'Mark unread':'✓ Mark read')+'</button><button data-pin="'+id+'">'+(pin(x)?'★ Remove bookmark':'☆ Bookmark')+'</button><button data-jira="'+id+'">Find in Jira</button>'+
+  (adv?'<button data-case="'+id+'">Case · '+esc(phase(x))+'</button><button class="actionToggle" aria-expanded="false">Actions ▾</button><div class="actionList" hidden>'+mailButton(x,false)+'<button data-versions="'+id+'">Check versions</button><button data-trend="'+id+'">EPSS history</button></div>':'')+'</div>'
+}
+// ---- News bookmarks: kept with the other settings, by article address ----
+function newsPins(){try{const v=JSON.parse(store.getItem('pulse.newsPins'));if(Array.isArray(v))return v}catch{}return []}
+let newsPinSet=new Set(newsPins())
+const newsPinned=x=>newsPinSet.has(x.id)
+// ---- Reports and Jira ----
+function reportDialog(x){
+ const done=isReported(x)
+ modal((done?'Report · ':'Mark as reported · ')+x.id,'<form id="reportForm"><p>'+(done?'Change the ticket link or remove the mark.':'Marks this CVE as reported, so nobody reports it twice. PULSE will show when something important changes later.')+'</p><label>Jira ticket link (optional)<input id="reportUrl" type="url" pattern="https://.+" maxlength="1024" placeholder="https://…/browse/ABC-123" value="'+esc(x.work?.jira)+'"></label><div class="row"><button class="primary">'+(done?'Save':'Mark as reported')+'</button>'+(done?'<button type="button" id="unreport">Remove report mark</button>':'')+'<small id="reportState" role="status">Saved only in PULSE. Nothing is sent to Jira.</small></div></form>')
+ const save=async(jira,reported)=>{
+  for(const b of $('reportForm').querySelectorAll('button'))b.disabled=true
+  try{await updateCase(x.id,{stage:phase(x),jira,reported});$('dialog').close()}
+  catch{$('reportState').textContent='Could not save. Use an https:// link and check the local server.';for(const b of $('reportForm').querySelectorAll('button'))b.disabled=false}
+ }
+ $('reportForm').onsubmit=e=>{e.preventDefault();save($('reportUrl').value.trim(),x.work?.reported?.seen||reportState(x))}
+ if(done)$('unreport').onclick=()=>save('',null)
+}
+function jiraBase(){const v=store.getItem('pulse.jiraUrl')||'';return /^https:\/\/[^\s]+$/.test(v)?v.replace(/\/+$/,''):''}
+function jiraDialog(next){
+ modal('Jira address','<form id="jiraForm"><p>PULSE opens a Jira search in your browser. You sign in there as usual, no password or token is needed here. The address stays in your local PULSE settings.</p><input id="jiraUrl" type="url" pattern="https://.+" required maxlength="300" aria-label="Jira address" placeholder="https://your-company.atlassian.net" style="width:100%" value="'+esc(jiraBase())+'"><p></p><button class="primary">Save</button></form>')
+ $('jiraForm').onsubmit=e=>{
+  e.preventDefault()
+  const url=new URL($('jiraUrl').value.trim())
+  store.setItem('pulse.jiraUrl',url.origin+url.pathname.replace(/\/(?:browse|issues|projects|secure|jira\/(?:software|core|servicedesk|your-work|dashboards|projects|people))(?:\/.*)?$/,'').replace(/\/+$/,''))
+  $('dialog').close();next?next():toast('Jira address saved')
+ }
+}
+const jiraSearch=id=>window.open(jiraBase()+'/issues/?jql='+encodeURIComponent('text ~ "\\"'+id+'\\"" ORDER BY created DESC'),'_blank','noopener')
+$('jiraSettings').onclick=()=>jiraDialog()
+$('list').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return
+ const d=b.dataset,x=rows.find(v=>v.id===(d.report||d.ticket||d.jira||d.newspin))
+ if(d.find)return change(0,0,d.find)
+ if(d.mentions){
+  menOpen=!menOpen
+  if(!menOpen)page=0
+  render()
+  // With several pages the section can start further on: go there.
+  if(menOpen){page=Math.max(0,Math.floor(rows.findIndex(x=>section(x)===3)/size));render();reveal($('list').querySelector('.sec.mentions'),true)}
+  return
+ }
+ if(d.all)return change(0,0,$('query').value)
+ if(!x)return
+ if(d.report)return reportDialog(x)
+ if(d.jira)return jiraBase()?jiraSearch(x.id):jiraDialog(()=>jiraSearch(x.id))
+ if(d.newspin){
+  newsPinSet.has(x.id)?newsPinSet.delete(x.id):newsPinSet.add(x.id)
+  store.setItem('pulse.newsPins',JSON.stringify([...newsPinSet]));render();return
+ }
+ b.disabled=true
+ try{await updateCase(x.id,{reported:reportState(x)})}catch{b.disabled=false;toast('Could not save. Check the local server.')}
+})
+$('context').addEventListener('click',e=>{if(e.target.closest('[data-all]'))change(0,0,$('query').value)})
+// ---- Opening an entry: one at a time, scrolled so the whole of it is visible ----
+let opened='',touched=0
+for(const name of ['wheel','touchmove','keydown','mousedown'])$('main').addEventListener(name,()=>touched=Date.now(),{passive:true})
+function reveal(el,top=false){
+ if(!el)return
+ const m=$('main'),inner=m.scrollHeight>m.clientHeight&&getComputedStyle(m).overflowY==='auto',box=inner?m.getBoundingClientRect():{top:0,height:innerHeight}
+ const head=inner?$('top').offsetHeight:0,room=box.height-head,r=el.getBoundingClientRect()
+ const gap=top?0:Math.max(0,(room-r.height)/2)
+ ;(inner?m:window).scrollBy({top:r.top-box.top-head-gap,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+}
+$('list').addEventListener('click',e=>{
+ const d=e.target.closest('summary')?.parentElement
+ if(!d?.matches('.entry')||d.open)return
+ for(const other of $('list').querySelectorAll('.entry[open]'))other.open=false
+ opened=d.dataset.id
+})
 $('list').addEventListener('toggle',async e=>{
- const box=e.target.querySelector('.versionBox')
- if(!box||!e.target.open)return
- const x=rows.find(v=>v.id===box.dataset.id)
+ const entry=e.target,box=entry.querySelector('.versionBox')
+ if(!entry.open)return
+ const mine=opened===entry.dataset.id,at=Date.now()
+ if(mine){opened='';reveal(entry)}
+ const x=box&&rows.find(v=>v.id===box.dataset.id)
  if(!x)return
  const result=await loadVersions(x).catch(()=>({available:false}))
- if(box.isConnected){
-  box.innerHTML=versionPanel(x,result)
-  const summary=box.closest('details').querySelector('.deviceSummary')
-  if(summary)summary.innerHTML=defenderLabel(x,result)
- }
+ if(!box.isConnected)return
+ box.innerHTML=versionPanel(x,result)
+ const summary=entry.querySelector('.deviceSummary')
+ if(summary)summary.innerHTML=defenderLabel(x,result)
+ if(mine&&touched<=at&&Date.now()-at<5000)reveal(entry)
 },true)
-function item(x,exporting=false){
- const src=Object.keys(x.links),s=score(x),watch=x.hit.length&&x.matchType!=='Mentioned only'?'<span class="tag watch">★ '+esc(x.hit[0])+'</span>':''
- const links=src.filter(k=>/^https?:\/\//i.test(x.links[k])).map(k=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.links[k])+'">'+esc(k)+' ↗</a>').join('')
- const mixed=x.matchType==='Direct'?x.hit.filter(n=>x.mentions?.includes(n)):[]
- const matchNames=x.hit.filter(n=>!mixed.includes(n)).join(', ')+(mixed.length?' · Mentioned only — '+mixed.join(', '):'')
- const type=x.matchType
- const badge=!x.news&&type?'<span class="matchBadge '+(type==='Direct'?'directMatch':type==='Possible'?'possibleMatch':'mentionMatch')+'" title="'+esc(type)+'">'+esc(type==='Mentioned only'?'Mentioned':type)+'</span>':''
- const groups=x.groups.length?' <span class="groupsHint" tabindex="0" aria-label="'+esc(x.groups.join(', '))+'" data-groups="'+esc(x.groups.join(' · '))+'">+'+x.groups.length+(x.groups.length===1?' group':' groups')+'</span>':''
- const subject='<div class="subject"><span class="title">'+(x.news?'':describe(x))+watch+esc(x.title)+'</span>'+(x.news?'<div>'+describe(x)+'</div>':'')+'<small>'+esc(x.product||x.kind||src.join(' · '))+'</small>'+(x.returned?'<div class="returned">'+esc(x.returned)+'</div>':'')+(x.hit.length?'<div class="meta mint">'+esc(matchNames)+groups+'</div>':'') +(exporting===true||x.news?'':'<div class="deviceSummary">'+defenderLabel(x,publicDetails.get(x.id+'@'+x.rev))+'</div>')+'</div>'
- return '<details class="'+(x.read?'read':'unread')+'"><summary><span class="id">'+esc(x.news?src[0]:x.id)+'<span class="flags">'+badges(x)+badge+'</span></span>'+subject+(x.news?'':'<span class="pill '+s+'">'+(x.score==null?'Unscored':Number(x.score).toFixed(1)+' '+s)+'</span>'+probability(x)+'<span>'+(x.kev?'<span class="tag kev">CISA KEV</span>':x.exploited?'<span class="tag kev" title="The vendor reports exploitation">Vendor · exploited</span>':x.vcKev?'<span class="tag kev" title="Listed in VulnCheck KEV">VulnCheck KEV</span>':x.exploitCode?'<span class="tag watch" title="Public exploit code: '+esc(Object.keys(x.exploitCode).join(', '))+'">Exploit code</span>':'<small>—</small>')+'</span>')+'<small>'+time(x.t)+'</small></summary><div class="extra">'+(x.news?'':'<div class="detailGrid"><div>')+explanation(x)+(x.zimbraFix?'<p>Zimbra Collaboration · Fixed in '+esc(x.zimbraFix.join(', '))+'</p>':'')+'<p>'+esc(x.desc||x.title)+'</p><p class="meta">'+dates(x)+(x.kev?' · Added to KEV '+esc(x.kev):'')+(x.vcKev?' · Added to VulnCheck KEV '+esc(x.vcKev):'')+'</p>'+exploitCode(x)+(x.action?'<p>Required action · '+esc(x.action)+'</p>':'')+(links?'<div class="sourceLinks"><small>Sources</small>'+links+'</div>':'')+review(x)+(exporting===true?'':controls(x))+(x.news?'':'</div><aside class="versionBox" data-id="'+esc(x.id)+'">'+versionPanel(x,exporting===true?{}:null,exporting===true)+'</aside></div>')+'</div></details>'
-}
-function pickPriority(i){$('priority').selectedIndex=i;page=0;render()}
 let alertCve='',expandAlert=false
 function clearAlert(){
  if(!alertCve)return
@@ -1501,12 +1671,16 @@ window.addEventListener('hashchange',visitAlert)
 $('leaveAlert').onclick=()=>change(1)
 function change(i,sev=0,key='',metric=null){
  briefView=metric
- if(!key)clearAlert()
- $('advanced').hidden=true
- tab=i;page=0;$('query').value=key;$('sev').selectedIndex=sev
- for(const id of ['priority','topic','publisher','group','reading','trigger','scope','stage','savedView'])$(id).selectedIndex=0
- if(i===1&&!metric){$('reading').value='Unread';restoreThreatFilters()}
+ if(key!==alertCve)clearAlert()
+ tab=i;page=0;$('query').value=key;resetFilters();$('sev').selectedIndex=sev
+ $('order').value='Smart Priority'
+ if(mode()==='advanced'){
+  setSelect('order',store.getItem('pulse.order')||'Smart Priority')
+  if(i===1&&!metric)applyFilters(savedQueue())
+ }
+ if(metric)$('reading').value='All statuses'
  render()
+ $('main').scrollTop=0
 }
 let lookupKey='', lookupMessage='', lookupTimer
 function exactSearch(key,found){
@@ -1531,90 +1705,118 @@ function exactSearch(key,found){
  }
 }
 $('query').addEventListener('keydown',e=>{if(e.key==='Enter'){lookupKey='';render()}})
+let foldedMentions=0
+const titles=['All vulnerabilities','My threats','News','Bookmarks','Reported']
 function render(){
- const now=Date.now(),windowInfo=defaultWindow(now)
- $('period').options[0].text='Auto · '+windowInfo.label
- const briefRows=brief(now,windowInfo)
- const cut=$('period').value==='auto'?windowInfo.cut:$('period').value==='since'?sinceCut(now):now-Number($('period').value)*3600000
- const stat=briefView?.stat
- $('statView').hidden=!stat
- if(stat)$('statName').textContent=stat.label+' · '+stat.ids.size+' CVEs'
- $('olderLabel').hidden=tab>=2||!!stat
- $('period').hidden=$('since').hidden=!!stat
- $('period').disabled=$('since').disabled=tab===3||!!alertCve||!!stat
- $('alertView').hidden=!alertCve
- $('stage').hidden=tab===2
- $('savedView').hidden=tab!==3
- const all=$('period').value==='since'?recentChanges(now):data.items.filter(x=>publishedIn(x,cut,now)),cv=all.filter(x=>!x.news),news=all.filter(x=>x.news)
- const mine=cv.filter(x=>included(x,$('scope').value))
- $('trigger').hidden=tab===2
- $('scope').hidden=tab!==1
- $('priority').hidden=tab===1||tab===2
- $('topic').hidden=$('publisher').hidden=tab!==2
- const publishers=[...new Set(data.items.filter(x=>x.news).flatMap(x=>Object.keys(x.links)))].sort()
- if($('publisher').length!==publishers.length+1){
- const lastPublisher=$('publisher').value
- $('publisher').length=1
- for(const src of publishers)$('publisher').add(new Option(src,src))
- if(publishers.includes(lastPublisher))$('publisher').value=lastPublisher
+ const now=Date.now(),windowInfo=defaultWindow(now),adv=mode()==='advanced',auto=$('period').options
+ const focused=document.activeElement?.closest?.('#chips button,#brief button'),focusKey=focused&&(focused.id||focused.dataset.metric||focused.dataset.value)
+ auto[0].text=windowInfo.label
+ ;[...auto].find(o=>o.value==='24').hidden=!windowInfo.monday&&$('period').value!=='24'
+ const sinceOption=[...auto].find(o=>o.value==='since'),hasVisit=previous&&previous.at<visitStarted
+ sinceOption.text='Since my last visit'+(hasVisit?' · '+inline(sinceCut(now)):'')
+ const briefRows=brief(now,windowInfo),stat=briefView?.stat,[cut,until]=periodWindow(now,windowInfo)
+ const plain=tab>=3||!!alertCve||!!stat
+ document.body.classList.toggle('adv',adv)
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode()))
+ for(const el of document.querySelectorAll('[data-only]'))el.hidden=!adv
+ const all=$('period').value==='since'?recentChanges(now):data.items.filter(x=>publishedIn(x,cut,until)),cv=all.filter(x=>!x.news),news=all.filter(x=>x.news)
+ const queue=cv.filter(x=>included(x,'focus')||$('scope').value&&included(x,$('scope').value))
+ const reported=data.items.filter(isReported),bookmarks=data.items.filter(x=>x.news?newsPinned(x):pin(x)),changedReports=reported.filter(x=>reportChanges(x).length).length
+ // Side panel
+ const counts=['',queue.filter(x=>!x.read&&!mentioned(x)).length,news.filter(x=>!x.read).length,bookmarks.length,changedReports?changedReports+' changed':reported.length]
+ for(const b of $('nav').querySelectorAll('[data-tab]')){
+  const i=Number(b.dataset.tab),n=b.querySelector('b')
+  if(n){n.textContent=counts[i]||'';n.className=i===4&&changedReports?'warn':''}
+  i===tab&&!alertCve&&!stat?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')
  }
- const pending=mine.filter(x=>!x.read).length
- $('tabs').innerHTML=[1,0,2,3].map(i=>'<button class="'+(tab===i?'active':'')+'" onclick="change('+i+')">'+labels[i]+(i===1?' · '+pending:'')+'</button>').join('')
- $('sev').hidden=$('order').hidden=tab===2
- let q=$('query').value.toLowerCase().trim(),o=tab===2?0:$('order').selectedIndex
- $('group').hidden=false
- updateTools()
- const group=$('group').hidden?'':$('group').value
- const saved=tab===3?data.items.filter(x=>!x.news&&($('savedView').selectedIndex?x.work:pin(x))):[]
- const source=stat?data.items.filter(x=>!x.news&&stat.ids.has(x.id)):briefRows??[cv,mine,news,saved][tab]
- rows=source.filter(x=>(!group||x.groups.includes(group))&&x.text.includes(q)&&(tab===2||!$('sev').selectedIndex||score(x)===$('sev').value))
- if(briefRows&&tab===1)rows=rows.filter(x=>included(x,$('scope').value))
- if(tab!==2&&$('stage').value)rows=rows.filter(x=>phase(x)===$('stage').value)
- if(tab===2)rows=rows.filter(x=>(!$('topic').value||x.tags.includes($('topic').value))&&(!$('publisher').value||$('publisher').value in x.links))
- const status=$('reading').value
- if(tab!==2&&$('trigger').value)rows=rows.filter(x=>({
- 'Inventory only':x.inventory,'KEV':x.kev,'Vendor exploited':x.exploited,'VulnCheck KEV':x.vcKev,'Public exploit':x.exploitCode,'New KEV':x.newKev,'New fix':x.newFix,'High EPSS':x.epss>=.5,'EPSS rise':x.rise,'Urgent review':x.actionable
- })[$('trigger').value])
- if(status!=='All statuses')rows=rows.filter(x=>status==='Read'?x.read:status==='Unread'?!x.read:x.activity===status)
- $('levels').hidden=tab!==1
- if(tab===1){
- const counts=[0,0,0,0]
- for(const x of rows)counts[x.p]++
- $('levels').innerHTML=['All','P0','P1','P2','P3'].map((name,i)=>'<button class="'+(i?'p'+(i-1):'')+'" aria-pressed="'+($('priority').selectedIndex===i)+'" onclick="pickPriority('+i+')">'+name+' · '+(i?counts[i-1]:rows.length)+'</button>').join('')
+ // Controls that belong to this view
+ $('viewTitle').textContent=alertCve?'Alert':stat?'Statistics':titles[tab]
+ $('period').hidden=plain;$('range').hidden=plain||$('period').value!=='range'
+ $('statView').hidden=!stat&&!briefRows;$('backStats').hidden=!stat;$('alertView').hidden=!alertCve
+ $('statName').textContent=stat?stat.label+' · '+stat.ids.size+' CVEs':briefRows?briefName:''
+ for(const id of ['groupMenu','sev','order','more'])$(id).hidden=!adv||tab===2
+ $('reading').hidden=!adv;$('unreadOnly').hidden=adv||plain;$('unreadOnly').setAttribute('aria-pressed',String($('reading').value==='Unread'))
+ $('topic').hidden=!adv||tab!==2;$('savedView').hidden=!adv||tab!==4;$('saveView').hidden=!adv||tab!==1||!!briefRows
+ $('scopeLabel').hidden=tab!==1;$('sortHelp').hidden=$('order').hidden||$('order').value!=='Smart Priority'
+ const extra=['stage','trigger','scope'].filter(id=>$(id).selectedIndex>0).length+($('older').checked?1:0)
+ $('advanced').hidden=$('more').hidden||!moreOpen
+ $('more').textContent='More filters'+(extra?' ('+extra+')':'');$('more').setAttribute('aria-expanded',String(moreOpen));$('more').classList.toggle('mint',!!extra)
+ $('groupLabel').textContent='Group'+(F.group.size?': '+[...F.group].join(' + '):'')
+ for(const box of $('groups').querySelectorAll('input'))box.checked=F.group.has(box.value)
+ // Filtering
+ const q=$('query').value.toLowerCase().trim(),exact=/^cve-[0-9]{4}-[0-9]{4,19}$/i.test(q)?q.toUpperCase():'',status=$('reading').value
+ const tracked=tab===4&&$('savedView').selectedIndex?data.items.filter(x=>!x.news&&x.work):reported
+ const source=stat?data.items.filter(x=>!x.news&&stat.ids.has(x.id)):briefRows??[cv,queue,news,bookmarks,tracked][tab]
+ let found=source.filter(x=>x.text.includes(q)&&(status==='All statuses'||(status==='Read'?x.read:status==='Unread'?!x.read:x.activity===status)))
+ if(tab===2)found=found.filter(x=>!$('topic').value||x.tags.includes($('topic').value))
+ else found=found.filter(x=>(!F.group.size||x.groups.some(g=>F.group.has(g)))&&(!$('sev').selectedIndex||score(x)===$('sev').value)&&(!$('stage').value||phase(x)===$('stage').value)&&(!$('trigger').value||({
+  'Inventory only':x.inventory,'KEV':x.kev,'Vendor exploited':x.exploited,'VulnCheck KEV':x.vcKev,'Public exploit':x.exploitCode,'New KEV':x.newKev,'New fix':x.newFix,'High EPSS':x.epss>=.5,'EPSS rise':x.rise,'Urgent review':x.actionable
+ })[$('trigger').value]))
+ const byP=x=>!F.p.size||F.p.has('P'+x.p),byMatch=x=>!F.match.size||F.match.has(x.matchType),folded=tab===1&&!F.match.size
+ if(tab===2){
+  const publishers=[...new Set([...found.flatMap(x=>Object.keys(x.links)),...F.publisher])].sort()
+  $('chips').innerHTML=publishers.map(n=>'<button data-set="publisher" data-value="'+esc(n)+'" aria-pressed="'+F.publisher.has(n)+'">'+esc(n)+'<span>'+found.filter(x=>n in x.links).length+'</span></button>').join('')
+  rows=found.filter(x=>!F.publisher.size||Object.keys(x.links).some(n=>F.publisher.has(n)))
+ }else{
+  const forP=found.filter(x=>byMatch(x)&&!(folded&&mentioned(x))),forM=found.filter(byP)
+  $('chips').innerHTML=['P0','P1','P2','P3'].map((n,i)=>'<button class="p'+i+'" data-set="p" data-value="'+n+'" aria-pressed="'+F.p.has(n)+'">'+n+'<span>'+forP.filter(x=>x.p===i).length+'</span></button>').join('')+'<i></i>'+MATCHES.map(([key,name,cls,hint])=>'<button class="dot '+cls+'" title="'+hint+'" data-set="match" data-value="'+key+'" aria-pressed="'+F.match.has(key)+'">'+name+'<span>'+forM.filter(x=>x.matchType===key).length+'</span></button>').join('')
+  rows=found.filter(x=>byP(x)&&byMatch(x))
  }
- if(tab!==2&&$('priority').value)rows=rows.filter(x=>'P'+x.p===$('priority').value)
+ $('clear').hidden=!filtersActive()
  if(alertCve){
- rows=data.items.filter(x=>!x.news&&x.id===alertCve)
- $('alertHint').textContent=alertCve+(rows.length?' · Opened from Windows alerts · All dates':!online||data.busy?' · Loading…':' · Not found in the local database.')
+  rows=data.items.filter(x=>!x.news&&x.id===alertCve)
+  $('alertHint').textContent=alertCve+(rows.length?' · Opened from an alert':!online||data.busy?' · Loading…':' · Not found in the local database.')
  }
- const exact=/^cve-[0-9]{4}-[0-9]{4,19}$/i.test(q)?q.toUpperCase():''
- if(exact){
-  rows=data.items.filter(x=>x.id===exact&&!x.news)
-  $('levels').hidden=true
- }
+ if(exact)rows=data.items.filter(x=>x.id===exact&&!x.news)
  exactSearch(exact,rows.some(x=>!x.zimbraFix||'CVE List' in x.links||'NVD' in x.links))
- if(exact)$('context').textContent='Exact CVE · All dates and groups · '+lookupMessage
- rows.sort((a,b)=>(b.newsRank||0)-(a.newsRank||0)||(o===5?a.p-b.p||Number(!!b.kev)-Number(!!a.kev)||(b.epss??-1)-(a.epss??-1)||(b.score??-1)-(a.score??-1):o===4?(b.epss??-1)-(a.epss??-1):o===1?(b.score??-1)-(a.score??-1):o===2?!!b.kev-!!a.kev:o===3?!!b.hit.length-!!a.hit.length:0)||b.t-a.t)
- for(const x of rows)x.returned=stat||alertCve||tab===3?'':returnReason(x,cut,now,$('period').value==='since')
+ $('chips').hidden=!!exact||!!alertCve
+ // Mentions are a section of their own. Folded by default, always with its count.
+ const separate=folded&&!alertCve&&!exact,mentions=separate?rows.filter(mentioned):[]
+ foldedMentions=separate&&!menOpen?mentions.length:0
+ if(separate&&!menOpen)rows=rows.filter(x=>!mentioned(x))
+ const o=$('order').selectedIndex,smart=o===5,last=x=>x.news?2:tab===1&&!alertCve&&!exact&&mentioned(x)?1:0
+ if(tab===2)rows.sort((a,b)=>b.newsRank-a.newsRank||b.t-a.t)
+ else rows.sort((a,b)=>last(a)-last(b)||(o===5?a.p-b.p||Number(!!b.kev)-Number(!!a.kev)||(b.epss??-1)-(a.epss??-1)||(b.score??-1)-(a.score??-1):o===4?(b.epss??-1)-(a.epss??-1):o===1?(b.score??-1)-(a.score??-1):o===2?!!b.kev-!!a.kev:o===3?!!b.hit.length-!!a.hit.length:0)||(b.t||0)-(a.t||0))
+ for(const x of rows)x.returned=stat||alertCve||tab>=3?'':returnReason(x,cut,now,$('period').value==='since')
  const pages=Math.max(1,Math.ceil(rows.length/size));page=Math.min(pages-1,Math.max(0,page))
- const open=new Set([ ...$('list').querySelectorAll('details[open] [data-review]')].map(e=>e.dataset.review))
- $('list').className=tab===2?'news':''
- $('list').innerHTML=(tab===2?'':'<div class="head"><span>Identifier</span><span>Vulnerability</span><span>CVSS</span><span>EPSS</span><span>Exploitation</span><span>Published</span></div>')+(rows.slice(page*size,(page+1)*size).map(item).join('')||'<div class="empty">'+(exact?(lookupMessage||'No local record.') :data.busy?'Syncing feeds…':'No matching records. Try a wider time window or edit your filters.')+'</div>')
- for(const d of $('list').querySelectorAll('details'))d.open=open.has(d.querySelector('[data-review]').dataset.review)
- if(expandAlert&&rows.length){
- expandAlert=false
- $('list').querySelector('details').open=true
- requestAnimationFrame(()=>{if(alertCve)$('alertView').scrollIntoView({block:'start'})})
+ // Text under the filters
+ const hints=[],elsewhere=q&&!exact&&tab===1&&!briefRows?cv.filter(x=>x.text.includes(q)&&!queue.includes(x)).length:0
+ if(exact)hints.push('Exact CVE · All dates and groups'+(lookupMessage?' · '+esc(lookupMessage):''))
+ if(extra&&!moreOpen&&!$('more').hidden)hints.push('Filters · '+esc([...['stage','trigger','scope'].filter(id=>$(id).selectedIndex>0).map(id=>$(id).selectedOptions[0].text),...($('older').checked?['Include older CVE IDs']:[])].join(' / ')))
+ if(tab>=3)hints.push('All dates')
+ if(elsewhere)hints.push(elsewhere+' more outside your watchlist<button data-all="1">Show</button>')
+ $('context').innerHTML=hints.join('   •   ')
+ // Rows
+ const open=new Set([...$('list').querySelectorAll('.entry[open]')].map(e=>e.dataset.id)),shown=rows.slice(page*size,(page+1)*size)
+ const sizes=new Map(),kind=x=>tab===2?-1:last(x)?section(x):smart&&!exact&&!alertCve?section(x):-1
+ for(const x of rows)sizes.set(kind(x),(sizes.get(kind(x))||0)+1)
+ const mentionHead=()=>{
+  const list=mentions.length?mentions:rows.filter(mentioned),high=list.filter(x=>x.p<=1).length
+  return '<div class="sec mentions"><h3>'+SECTIONS[3][0]+' <b>'+list.length+'</b></h3><p>'+SECTIONS[3][1]+(high?' <span class="warn">'+high+' with P0 or P1, worth a look.</span>':'')+'</p>'+(separate?'<button data-mentions="1" aria-expanded="'+menOpen+'">'+(menOpen?'Hide':'Show '+list.length)+'</button>':'')+'</div>'
  }
- activitySummary()
- $('total').textContent=rows.length+' results';$('page').textContent=(page+1)+' / '+pages;$('prev').disabled=!page;$('next').disabled=page===pages-1;$('save').disabled=!rows.length
+ let previousKind=-1,html=''
+ for(const x of shown){
+  const k=kind(x)
+  if(k!==previousKind)html+=k===3?mentionHead():k<0?'':'<div class="sec"><h3>'+SECTIONS[k][0]+' <b>'+sizes.get(k)+'</b></h3><span class="meta">'+SECTIONS[k][1]+'</span></div>'
+  previousKind=k;html+=item(x)
+ }
+ const nothing=exact?(lookupMessage||'No local record.'):data.busy&&!data.items.length?'Downloading sources. The first time takes a few minutes.':tab===4?'Nothing reported yet. Open an entry and choose Mark as reported.':tab===3?'No bookmarks yet. Open an entry and choose Bookmark.':tab===1&&!q&&!filtersActive()&&status==='Unread'&&source.some(x=>x.read&&!mentioned(x))?'All caught up. Everything in this period is read.':'Nothing matches. Try a longer period or clear the filters.'
+ if(!shown.length)html='<div class="empty">'+esc(nothing)+(elsewhere?'<br><button data-all="1">Search all vulnerabilities</button>':'')+'</div>'
+ if(separate&&mentions.length&&!menOpen)html+=mentionHead()
+ $('list').innerHTML=(tab===2||!shown.length?'':'<div class="cols"><span>Priority</span><span>Match</span><span>Vulnerability</span>'+(adv?'<span>CVSS</span><span>EPSS</span><span class="wide">Exploitation</span><span class="wide">Published</span>':'')+'<span>Seen by PULSE</span></div>')+html
+ for(const d of $('list').querySelectorAll('.entry'))d.open=open.has(d.dataset.id)
+ if(expandAlert&&rows.length){expandAlert=false;const d=$('list').querySelector('.entry');opened=d.dataset.id;d.open=true}
+ if(focusKey)[...document.querySelectorAll('#chips button,#brief button')].find(b=>[b.id,b.dataset.metric,b.dataset.value].includes(focusKey))?.focus({preventScroll:true})
+ const unreadShown=shown.filter(x=>!x.read).length
+ $('pageRead').textContent='✓ Mark shown as read'+(unreadShown?' ('+unreadShown+')':'');$('pageRead').disabled=!unreadShown
+ $('allRead').hidden=tab!==0||!!stat||!!alertCve
+ $('allRead').disabled=!historyDB||!online||!data.items.some(x=>!x.news&&x.rev&&!x.read)
+ $('total').textContent=rows.length+(rows.length===1?' result':' results');$('page').textContent=(page+1)+' / '+pages;$('prev').disabled=!page;$('next').disabled=page===pages-1;$('save').disabled=!rows.length
 }
-$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()}
-for(let id of [...briefControls,'older','order'])$(id).oninput=()=>{if(id==='period'){briefView=null;store.setItem('pulse.period',$(id).value)}clearAlert();page=0;render()}
-for(const id of [...threatControls,'older'])$(id).addEventListener('input',saveThreatFilters)
-for(const id of ['since','more','resetMore','levels'])$(id).addEventListener('click',saveThreatFilters)
+$('prev').onclick=()=>{page--;render();$('main').scrollTop=0};$('next').onclick=()=>{page++;render();$('main').scrollTop=0}
+$('exitStat').onclick=()=>restoreView(briefView.back)
 $('edit').onclick=()=>{
- $('body').innerHTML='<h2>Watchlist</h2><div id="groupPolicy" class="stock"><div><small>Group defaults</small><select id="groupPicker" aria-label="Group defaults"></select></div><div id="groupFields"></div></div><p class="meta">Auto follows the last group rule changed for each channel. Individual settings override it. No rule removes a group default. Save watchlist applies changes to all groups.</p><b>Mentioned only</b><div class="mentionChoices"><label><input id="hideMentions" type="checkbox"> Hide in My Threats</label><label><input id="muteMentions" type="checkbox"> Mute alerts</label></div><p class="meta">A product appears only in the title or description of another product’s CVE. Unmute to apply normal alert thresholds to these mentions. All Vulnerabilities stays complete.</p><small>Personal keywords · comma separated</small><input id="terms" aria-label="Watchlist terms"><h3>Inventory · '+catalog.size+' products and technologies</h3><p class="meta">Uncheck a product to mute both channels. Choose independent rules below. P0 + P1 uses Smart Priority. CVSS includes the threshold and skips unscored CVEs. Any qualifying product can match.<br>Windows banners require enabled alerts and a direct match or an unmuted mention. Urgent only = KEV, exploitation reported by the vendor or VulnCheck KEV, public exploit code (Metasploit, nuclei, GitHub PoC), CVSS ≥ 9 or EPSS ≥ 50%. All Vulnerabilities stays complete. Versions are comma-separated. Settings are stored locally for this account or installation.</p><input id="lookup" type="search" placeholder="Filter by product or group" style="width:100%"><div id="catalog" style="max-height:40vh;overflow:auto;margin:12px 0"></div><button class="primary" id="apply">Save watchlist</button>'
+ $('body').innerHTML='<h2>Watchlist</h2><div id="groupPolicy" class="stock"><div><small>Group defaults</small><select id="groupPicker" aria-label="Group defaults"></select></div><div id="groupFields"></div></div><p class="meta">Auto follows the last group rule changed for each channel. Individual settings override it. No rule removes a group default. Save watchlist applies changes to all groups.</p><b>Mentioned only</b><div class="mentionChoices"><label><input id="hideMentions" type="checkbox"> Hide in My threats</label><label><input id="muteMentions" type="checkbox"> Mute alerts</label></div><p class="meta">Another product has the vulnerability and yours is only named in the title or description. My threats shows these in a separate section. Unmute to apply normal alert thresholds to these mentions. All vulnerabilities stays complete.</p><small>Personal keywords · comma separated</small><input id="terms" aria-label="Watchlist terms"><h3>Inventory · '+catalog.size+' products and technologies</h3><p class="meta">Uncheck a product to mute both channels. Choose independent rules below. P0 + P1 uses Smart Priority. CVSS includes the threshold and skips unscored CVEs. Any qualifying product can match.<br>Windows banners require enabled alerts and a direct match or an unmuted mention. Urgent only = KEV, exploitation reported by the vendor or VulnCheck KEV, public exploit code (Metasploit, nuclei, GitHub PoC), CVSS ≥ 9 or EPSS ≥ 50%. All vulnerabilities stays complete. Versions are comma-separated. Settings are stored locally for this account or installation.</p><input id="lookup" type="search" placeholder="Filter by product or group" style="width:100%"><div id="catalog" style="max-height:40vh;overflow:auto;margin:12px 0"></div><button class="primary" id="apply">Save watchlist</button>'
  if(account){
  for(const field of $('body').querySelectorAll('p'))field.textContent=field.textContent.replace('Windows banners','Private alerts')
  }
@@ -1661,9 +1863,24 @@ $('edit').onclick=()=>{
  store.setItem('pulse.watch',JSON.stringify(terms));$('dialog').close();prepare();render();checkBanners(true)}
 }
 function sources(){return Object.entries(data.sources).map(([k,[t,e]])=>'<div class="source">'+esc(k)+' <small>'+time(t*1000)+'</small> '+(e?'<span class="warn">'+esc(e)+'</span>':t?'<span class="mint">OK</span>':'Pending')+'</div>').join('')}
-$('health').onclick=()=>{$('body').innerHTML='<h2>Feed status</h2><p>Last successful check · 5 min interval, NVD every 2 h. Daily FIRST EPSS scores checked every 6 h. Failed feeds retain cached records.</p>'+sources();$('dialog').showModal()}
+const sourcePages={'CVE List':'https://www.cve.org/','NVD':'https://nvd.nist.gov/','CISA KEV':'https://www.cisa.gov/known-exploited-vulnerabilities-catalog','FIRST EPSS':'https://www.first.org/epss/','CVE.now':'https://cve.now/',
+ 'Zimbra Security Advisories':'https://wiki.zimbra.com/wiki/Zimbra_Security_Advisories','MSRC':'https://msrc.microsoft.com/update-guide','Palo Alto PSIRT':'https://security.paloaltonetworks.com/','Fortinet PSIRT':'https://www.fortiguard.com/psirt','Broadcom VMware':'https://support.broadcom.com/web/ecx/security-advisory','Cisco PSIRT':'https://sec.cloudapps.cisco.com/security/center/publicationListing.x','Jenkins':'https://www.jenkins.io/security/advisories/','Grafana':'https://grafana.com/security/security-advisories/','Elastic':'https://discuss.elastic.co/c/announcements/security-announcements/31','Ivanti':'https://www.ivanti.com/blog/topics/security-advisory',
+ 'The Hacker News':'https://thehackernews.com/','BleepingComputer':'https://www.bleepingcomputer.com/','Sekurak':'https://sekurak.pl/','CERT Polska':'https://cert.pl/en/','CERT Polska PL':'https://cert.pl/','SecurityWeek':'https://www.securityweek.com/','Dark Reading':'https://www.darkreading.com/','Security Affairs':'https://securityaffairs.com/','Niebezpiecznik':'https://niebezpiecznik.pl/','Zaufana Trzecia Strona':'https://zaufanatrzeciastrona.pl/','Microsoft Security':'https://www.microsoft.com/en-us/security/blog/','Google Threat Intelligence':'https://cloud.google.com/blog/topics/threat-intelligence','Unit 42':'https://unit42.paloaltonetworks.com/','Cisco Talos':'https://blog.talosintelligence.com/'}
+function showFeeds(){
+ const list=Object.entries(data.sources),ok=([,[t,e]])=>t&&!e,good=list.filter(ok).length,failed=list.some(([,v])=>v[1])
+ $('healthText').textContent=(data.busy?'Checking sources ':'Sources ')+good+'/'+list.length
+ $('healthDot').className=failed?'warn':good===list.length?'mint':'meta'
+ $('health').title=failed?'Some sources did not respond. PULSE keeps their last data.':''
+ const last=Math.max(0,...list.map(([,v])=>v[0]))
+ $('stamp').textContent=last?'Checked '+inline(last*1000):'Not checked yet'
+ // Failed sources first, otherwise the usual order.
+ $('feedList').innerHTML=list.sort((a,b)=>!!b[1][1]-!!a[1][1]).map(([name,[t,e]])=>{
+  const label=esc(name==='CERT Polska'?'CERT Polska EN':name),url=sourcePages[name]
+  return '<div class="feed">'+(url?'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' ↗</a>':'<span>'+label+'</span>')+'<small title="Last successful check">'+(t?clock(t*1000).replace('Today, ',''):'Pending')+'</small>'+(e?'<small class="warn">'+esc(e)+'</small>':'')+'</div>'
+ }).join('')
+}
 $('save').onclick=()=>{
- const file='<!doctype html><meta charset="utf-8"><title>Pulse report</title><style>'+document.querySelector('style').textContent+'</style><main class="report"><h1>Pulse / '+labels[tab]+'</h1><p>'+esc(time(Date.now()))+' · '+(briefView?.stat?esc(briefView.stat.label):tab===3?'All saved dates':$('period').selectedOptions[0].text)+' · '+rows.length+' results · '+esc($('query').value)+'</p><section class="'+(tab===2?'news':'')+'">'+rows.map(x=>item(x,true)).join('')+'</section><h2>Feed status</h2>'+sources()+'<p>This product uses data from the NVD API but is not endorsed or certified by the NVD.</p></main>'
+ const file='<!doctype html><meta charset="utf-8"><title>Pulse report</title><style>'+document.querySelector('style').textContent+'</style><main class="report"><h1>Pulse / '+titles[tab]+'</h1><p>'+esc(time(Date.now()))+' · '+(briefView?.stat?esc(briefView.stat.label):tab>=3?'All dates':$('period').selectedOptions[0].text)+' · '+rows.length+' results'+(foldedMentions?' · '+foldedMentions+' mentioned-only entries not included':'')+($('query').value?' · '+esc($('query').value):'')+'</p><section class="adv">'+rows.map(x=>item(x,true)).join('')+'</section><h2>Feed status</h2>'+sources()+'<p>This product uses data from the NVD API but is not endorsed or certified by the NVD.</p></main>'
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([file],{type:'text/html'}));a.download='Pulse-'+Date.now()+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 let timer,last='',version=''
@@ -1677,15 +1894,12 @@ async function load(){
  data.alerts.enabled=store.getItem('pulse.alerts')==='true'
  data.alerts.news=store.getItem('pulse.newsAlerts')!=='false'
  if(last!==raw){last=raw;await carryReadMarks();prepare();render()}
- const entries=Object.values(data.sources),n=entries.filter(([t,e])=>t&&!e).length
- $('health').textContent=(data.busy?'◌ Syncing · ':'● ')+n+'/'+entries.length+' feeds'
- $('health').className='push '+(n===entries.length?'mint':'warn')
- $('stamp').textContent='Latest feed check '+time(Math.max(...entries.map(a=>a[0]))*1000)+'  /  Auto-refresh 5 min'
+ showFeeds()
  $('refresh').disabled=data.busy
  if(data.alerts.enabled&&!data.busy)checkBanners()
  else if(!data.alerts.enabled)$('alerts').textContent=account?'Private alerts':'Windows alerts'
  pollNotifications()
- }catch(e){online=false;$('health').textContent='Offline · retrying';$('health').className='push warn';$('stamp').textContent='Local server unavailable. Displaying cached results.'}
+ }catch(e){online=false;$('healthText').textContent='Offline · retrying';$('healthDot').className='warn';$('stamp').textContent='Local server unavailable. Showing the last data.'}
  timer=setTimeout(load,data.busy?3000:15000)
 }
 $('refresh').onclick=async()=>{try{await fetch('/refresh',{method:'POST'})}finally{setTimeout(load,450)}}
@@ -1705,7 +1919,7 @@ function setupUpdates(){
    x.error?'<p class="warn">'+esc(x.error)+'</p>'+info+auth:
    !x.configured?info+auth:ready?'<h3>Version '+esc(x.version)+' is available</h3><pre id="releaseNotes">'+esc(x.notes||'No release notes provided.')+'</pre>'+(x.manual?'<p class="warn">'+esc(x.manual)+'</p>':''):
    '<p class="mint">PULSE is up to date.</p>'
-  body.innerHTML='<small>PULSE '+esc(x.current||'2.20')+(x.repo?' · '+esc(x.repo):'')+'</small>'+content+
+  body.innerHTML='<small>PULSE '+esc(x.current||'2.21')+(x.repo?' · '+esc(x.repo):'')+'</small>'+content+
    '<div class="row">'+(ready?(x.manual?'':'<button class="primary" id="releaseInstall">Update now</button>')+'<button id="releaseDismiss">Later</button>':'')+
    '<button id="releaseCheck" '+(checking?'disabled':'')+'>Check for updates</button></div>'
   $('releaseCheck').onclick=()=>check('check')
@@ -1787,11 +2001,11 @@ function setupUpdates(){
  check('status')
  setInterval(()=>{if(!button.hidden)check('status')},6*60*60*1000)
 }
-$('reading').value='Unread';preferredOrder()
+showSavedViews()
 startHistory().then(()=>{
  const saved=store.getItem('pulse.period')
- if([...$('period').options].some(o=>o.value===saved))$('period').value=saved
- restoreThreatFilters()
+ if(KEEP_PERIOD.includes(saved))$('period').value=saved
+ change(1)
  setupUpdates()
  visitAlert();render();load()})
 </script></html>

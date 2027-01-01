@@ -1,6 +1,6 @@
 # PULSE Security Desk — założenia i odbiór zmian
 
-**Punkt odniesienia: wydanie 2.20 dla Windows.** Ten dokument służy głównemu agentowi do oceny zmian. [AGENTS.md](AGENTS.md) określa zasady współpracy, [TASKS.md](TASKS.md) zawiera przydziały i dowody odbioru, a [README aplikacji](PULSE/README.md) opisuje obsługę i konfigurację.
+**Punkt odniesienia: wydanie 2.21 dla Windows.** Ten dokument służy głównemu agentowi do oceny zmian. [AGENTS.md](AGENTS.md) określa zasady współpracy, [TASKS.md](TASKS.md) zawiera przydziały i dowody odbioru, a [README aplikacji](PULSE/README.md) opisuje obsługę i konfigurację.
 
 ## 1. Po co powstał PULSE
 
@@ -14,11 +14,12 @@ Przykład kontrolny z historii projektu. Rekord UVdesk core-framework wspomina M
 
 | Etap | Efekt dla użytkownika |
 |---|---|
-| Fundament i 2.1 | Ciemny dashboard, cykliczne odświeżanie, agregacja CVE i newsów, EPSS, historia wizyt i przeczytania. My Threats połączyło Action Required i Watchlist. Morning Brief pozostał podsumowaniem. |
+| Fundament i 2.1 | Ciemny dashboard, cykliczne odświeżanie, agregacja CVE i newsów, EPSS, historia wizyt i przeczytania. My threats połączyło Action Required i Watchlist. Morning Brief pozostał podsumowaniem. |
 | Rozwój do 2.14 | Reguły produktów i grup, alerty otwierające konkretne wpisy, klikalne statystyki, wersje i warunki ataku, sprawy, zakładki, szkice Outlook, podgląd Teams, opcjonalne konta, pełne wyszukiwanie CVE i biuletyn Zimbry. |
 | 2.15 | Lokalny import CSV z Defendera, grupa Defender Inventory, wersje i oszacowanie liczby urządzeń na podstawie ostatniego importu. |
 | 2.16 | Osobiste reguły alertów Breaking News według źródeł, kategorii, słów i wykluczeń. |
 | 2.17 | Mentioned only, niezależne ukrywanie wzmianek i wyciszanie ich alertów, pomijanie nieuzasadnionych oszacowań urządzeń. |
+| 2.21 | Widoki Basic i Advanced, kolejka Act now / Check today / Later, osobna sekcja Mentioned only, zgłoszenia ze zmianami po zgłoszeniu, wielokrotny wybór filtrów, krótkie okresy i zakres dat. |
 | 2.20 | Bazy, profile i logi w folderze `data`, przenoszone przez aktualizator i przy powrocie do starszej wersji. |
 | 2.19 | Katalog firmowy poza kodem, przykładowy katalog w paczce, aktualizacje z GitHub Releases w aplikacji i powrót do poprzedniej wersji. |
 | 2.18 | Exposure assessment, tabela wersji, etykiety obok CVE, menu Actions, uproszczone filtry, lokalne daty i aktualizator Windows zachowujący dane. |
@@ -27,17 +28,20 @@ Przykład kontrolny z historii projektu. Rekord UVdesk core-framework wspomina M
 
 ### D1. Pełny zbiór i osobista kolejka
 
-- **My Threats** jest głównym widokiem do pracy. Watchlista konfiguruje dopasowania. Nie przywracamy drugiej kolejki Action Required. **All Vulnerabilities** zachowuje dostęp do wpisów wyciszonych przez użytkownika.
-- **Morning Brief** podsumowuje ostatnie 24 godziny, w poniedziałek od piątku 00:00 czasu lokalnego. **Since last visit** odnosi się do poprzedniej wizyty. Nie utożsamiaj tych okresów.
+- Aplikacja startuje w **Basic**. Oba widoki pokazują tę samą kolejkę. **Advanced** tylko dodaje kolumny, filtry i narzędzia. Basic zawsze zaczyna bez filtrów, żeby stary filtr nie ukrył nowych wpisów.
+- Kolejka dzieli się według Smart Priority: **Act now** (P0), **Check today** (P1), **Later** (P2 i P3). Nie pokazuje P0 ani P1 w sekcji Later.
+- **My threats** jest głównym widokiem do pracy. Watchlista konfiguruje dopasowania. Nie przywracamy drugiej kolejki Action Required. **All vulnerabilities** zachowuje dostęp do wpisów wyciszonych przez użytkownika.
+- **Morning Brief** podsumowuje ostatnie 24 godziny, w poniedziałek od piątku 00:00 czasu lokalnego. Gdy jest zapisana poprzednia wizyta, brief liczy zmiany od niej, a nagłówek podaje ten moment. Okres **Since my last visit** wybiera się osobno.
 - Licznik w briefie lub **Statistics** ma prowadzić do wpisów, które złożyły się na wynik. Statystyki obsługują 24 h, 7 i 30 dni, lokalną historię i okres od poprzedniej wizyty, gdy jest dostępny.
 - Pełny identyfikator CVE przeszukuje całą bazę z pominięciem filtrów. Przy braku rekordu aplikacja próbuje go pobrać. Błąd źródła należy odróżnić od braku wyniku.
+- **Reported** oznacza sprawę zgłoszoną poza PULSE. W sprawie zapisuje się stan sygnałów z chwili zgłoszenia (`reported.seen`), a interfejs pokazuje różnice. PULSE niczego nie wysyła do Jira.
 - **Bookmarks** i sprawy służą do dalszej pracy. **Read** oznacza zapoznanie się z informacją. Nie potwierdza wdrożenia poprawki ani zamknięcia sprawy.
 
 ### D2. Aktualność i wiarygodność
 
 Podstawowe działanie pozostaje bezpłatne. Typowy cykl sprawdzania źródeł trwa 5 minut. Niektóre źródła są sprawdzane rzadziej. Zachowuj poprzednie dane przy awarii i pokazuj stan źródeł. Rozróżniaj publikację, zmianę rekordu, pobranie danych i moment wykrycia sygnału przez PULSE.
 
-Świeże publikacje mają pierwszeństwo. Starsze CVE może wrócić po nowym sygnale, np. wpisie do KEV lub informacji o publicznym exploicie. Samo pobranie starego rekordu nie powinno powodować nowego alertu. Zachowuj odnośnik do źródła i oznaczenia niezweryfikowanych informacji.
+Świeże publikacje mają pierwszeństwo. Lista okresu obejmuje też CVE, które w tym czasie dotarły do PULSE najwyżej 7 dni po publikacji. Wymaga to wiarygodnego momentu pierwszego pobrania (`firstTrusted`). Starsze CVE może wrócić po nowym sygnale, np. wpisie do KEV lub informacji o publicznym exploicie. Samo pobranie starego rekordu nie powinno powodować nowego alertu. Zachowuj odnośnik do źródła i oznaczenia niezweryfikowanych informacji.
 
 ### D3. Dopasowanie, priorytet i ekspozycja to trzy osobne oceny
 
@@ -54,9 +58,9 @@ Podstawowe działanie pozostaje bezpłatne. Typowy cykl sprawdzania źródeł tr
 ### D4. Użytkownik kontroluje szum
 
 - Grupy pochodzą z aktywnego katalogu. Przykładowy obejmuje 20 produktów w grupach Desktop, Servers i Defender Inventory. Nazw grup i produktów firmowych nie wpisuj do kodu ani dokumentacji. Produkt może należeć do kilku grup. Przy zmianach sprawdź aliasy, CPE i oba mechanizmy dopasowań.
-- Progi **My Threats** i **Windows banners** działają osobno. Wyjątek produktu ma pierwszeństwo. Auto dziedziczy ostatnio zmienioną regułę grupową dla danego kanału. Zachowuj kolejność grup. Próg CVSS jest włącznie i pomija rekordy bez oceny.
-- Domyślnie wzmianki są widoczne i wyciszone. Hide in My Threats i Mute alerts są niezależne. Przy mieszanym dopasowaniu nie zgub produktu wskazanego bezpośrednio.
-- **Breaking News** obejmuje także incydenty bez CVE. Wyróżniaj publikacje Sekuraka, CERT Polska i Niebezpiecznika. Filtry alertów obejmują wiadomości z ostatnich 48 godzin. Nie ograniczają pełnej listy. Kliknięcie alertu powinno otworzyć konkretny wpis albo całą sygnalizowaną grupę.
+- Progi **My threats** i **Windows banners** działają osobno. Wyjątek produktu ma pierwszeństwo. Auto dziedziczy ostatnio zmienioną regułę grupową dla danego kanału. Zachowuj kolejność grup. Próg CVSS jest włącznie i pomija rekordy bez oceny.
+- Domyślnie wzmianki są widoczne i wyciszone. Mają osobną, zwiniętą sekcję z liczbą i wyjaśnieniem oraz własny przycisk nad listą. Nie wliczają się do licznika My threats ani briefu. Sekcja podaje, ile wzmianek ma P0 lub P1. Hide in My threats i Mute alerts są niezależne. Przy mieszanym dopasowaniu nie zgub produktu wskazanego bezpośrednio.
+- **News** (dawniej Breaking News) obejmuje także incydenty bez CVE. Wyróżniaj publikacje Sekuraka, CERT Polska i Niebezpiecznika. Filtry alertów obejmują wiadomości z ostatnich 48 godzin. Nie ograniczają pełnej listy. Kliknięcie alertu powinno otworzyć konkretny wpis albo całą sygnalizowaną grupę.
 
 ### D5. Prywatność i trwałość
 
@@ -68,7 +72,7 @@ Testy wykonuj na danych syntetycznych lub izolowanej kopii. Nie wysyłaj testowy
 
 ### D6. Czytelny interfejs i komunikacja
 
-Interfejs pozostaje angielski, ciemny i kompaktowy. Instrukcje i szkice wiadomości są po polsku. Na wierzchu pozostają wyszukiwarka, severity, sortowanie i grupy. Pozostałe filtry i wyjaśnienia są dostępne na żądanie. Etykiety mają tekst i kolor. Daty pokazuj lokalnie jako `YYYY-MM-DD, HH:MM`.
+Interfejs pozostaje angielski, ciemny i kompaktowy. Instrukcje i szkice wiadomości są po polsku. W Basic na wierzchu są wyszukiwarka, okres, priorytety i etykiety dopasowań. Advanced dodaje grupy, severity, status i sortowanie, a pozostałe filtry są w More filters. Stan źródeł jest w lewym dolnym rogu. Etykiety mają tekst i kolor. Daty pokazuj lokalnie jako `YYYY-MM-DD, HH:MM`, na listach także `Today, HH:MM` i `Yesterday, HH:MM`. Oznaczanie jako przeczytane można cofnąć.
 
 Panel szczegółów rozdziela ocenę ekspozycji, wersje i warunki ataku. Szkic Outlook podaje produkt, CVE, opis, znane wersje i źródło bez zakładania ekspozycji firmy. Oddzielaj podgląd Teams od wysyłki.
 
@@ -122,7 +126,7 @@ Przypisz zadaniu decyzje D1–D7 i wybierz właściwe scenariusze. Dla każdej z
 | ID | Próba i oczekiwany wynik |
 |---|---|
 | K1 · D1, D2 | Ustaw poniedziałek i dodaj wpisy sprzed i po piątku 00:00. Sprawdź granicę briefu, listę z licznika i osobno okres od wizyty. Wyszukaj pełny CVE spoza filtrów. Zasymuluj osobno brak publikacji i awarię źródła. Komunikaty powinny się różnić. |
-| K2 · D3, D4 | Porównaj bezpośrednie dopasowanie, samą wzmiankę i wpis mieszany. Sprawdź CVSS równy progowi, niższy i brak oceny. Wycisz alerty bez ukrywania wiersza, potem ukryj go w My Threats. Sprawdź All Vulnerabilities. Porównuj kwalifikację do alertów. W 2.18 widok rozróżnia P2 i P3, a serwer dla progów alertów traktuje je łącznie. |
+| K2 · D3, D4 | Porównaj bezpośrednie dopasowanie, samą wzmiankę i wpis mieszany. Sprawdź CVSS równy progowi, niższy i brak oceny. Wycisz alerty bez ukrywania wiersza, potem ukryj go w My threats. Sprawdź All vulnerabilities. Porównuj kwalifikację do alertów. W 2.18 widok rozróżnia P2 i P3, a serwer dla progów alertów traktuje je łącznie. |
 | K3 · D3 | Zaimportuj syntetyczny CSV. Sprawdź wersje przed granicą, na granicy i poza nią, brak zakresu i nakładające się liczniki. Po ponownym uruchomieniu wynik i data importu mają pozostać dostępne. |
 | K4 · D4, D5 | Zasymuluj wiadomość spełniającą reguły, wykluczenie i duplikat. Sprawdź liczbę alertów, cel kliknięcia pojedynczego i grupowego oraz brak wycieku do drugiego profilu. |
 | K5 · D5 | Na kopii oznacz CVE jako Read, ustaw filtr, zapisz notatkę i otwórz drugie konto. Po odświeżeniu i aktualizacji porównaj mapy history/read każdego profilu oraz ustawienia. Potwierdź zachowanie Read dla niezmienionego wpisu i izolację notatki. |

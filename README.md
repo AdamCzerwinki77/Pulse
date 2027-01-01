@@ -13,8 +13,8 @@ Repozytorium zawiera przykładowy katalog. [Konfigurację firmową i aktualizacj
 ## Codzienna praca
 
 - **Morning Brief** podsumowuje ostatnie zmiany. W poniedziałek obejmuje również weekend.
-- **My Threats** uwzględnia reguły produktów i grup. **All Vulnerabilities** pozwala przejrzeć również wyciszone wpisy.
-- **Breaking News** zbiera informacje o incydentach. Własne słowa kluczowe i wykluczenia pomagają ograniczyć alerty.
+- **My threats** uwzględnia reguły produktów i grup. **All vulnerabilities** pozwala przejrzeć również wyciszone wpisy.
+- **News** zbiera informacje o incydentach. Własne słowa kluczowe i wykluczenia pomagają ograniczyć alerty.
 - **Exposure assessment** pokazuje dostępne zakresy wersji i szacunki z importu. Dopasowanie produktu wymaga potwierdzenia ekspozycji.
 
 ## Prywatność

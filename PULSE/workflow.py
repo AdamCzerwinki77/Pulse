@@ -31,6 +31,14 @@ def read(c,table,key,default):
 def put(c,key,value):
     c.execute('INSERT OR REPLACE INTO preferences VALUES(?,?)',(key,json.dumps(value)))
 
+def report_state(value):
+    code,fix,score=value['code'],value['fix'],value['score']
+    if (not isinstance(code,list) or len(code)>20 or not all(isinstance(t,str) and len(t)<=100 for t in code)
+            or not isinstance(fix,str) or len(fix)>4000 or isinstance(score,bool)
+            or not (score is None or isinstance(score,(int,float)) and 0<=score<=10)):
+        raise ValueError('Invalid report')
+    return dict(kev=bool(value['kev']),exploited=bool(value['exploited']),vcKev=bool(value['vcKev']),code=code,fix=fix,score=score)
+
 def edit(c,body,feed=None):
     key=body['id']
     if not re.fullmatch(r'CVE-\d{4}-\d{4,}',key) or not (feed or c).execute('SELECT 1 FROM items WHERE id=?',(key,)).fetchone():
@@ -54,6 +62,16 @@ def edit(c,body,feed=None):
             changes.append('Ticket updated' if jira else 'Ticket removed')
             state['jira']=jira
         if note: changes.append(note)
+    if 'reported' in body:
+        # What was known when the CVE was reported: the page compares it to show later changes.
+        if body['reported'] is None:
+            if state.pop('reported',None): changes.append('Report mark removed')
+        else:
+            seen=report_state(body['reported'])
+            old=state.get('reported')
+            if not old or old['seen']!=seen:
+                changes.append('Marked as reported' if not old else 'Report updated')
+                state['reported']={'at':int(time.time()*1000),'seen':seen}
     if 'external' in body:
         # When another channel (Defender, SOCRadar, CERT Polska) reported this CVE: used for lead time.
         ext=body['external']

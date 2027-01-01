@@ -56,6 +56,14 @@ Sprawdzenia dotyczą przygotowania repozytorium. Nie wykonywano pełnego scenari
 
 ## Otwarte zadania
 
+### P-011 · PULSE 2.21, odświeżenie interfejsu
+
+- D1–D6, K1, K2, K5, K6. Koordynator, gałąź release/2.21. Podstawa: uwagi zespołu po próbach 2.18 i wybrany przez użytkownika układ C w obu widokach.
+- Zakres: `index.html`, `workflow.py` (stan zgłoszenia w sprawie), `edge219.py`, `test_workflow.py`, dokumentacja.
+- Kryteria: Direct, Possible i Mentioned widoczne w Basic. Wzmianki podpisane i zrozumiałe bez instrukcji. Zachowane Read, sprawy, zakładki i ustawienia po aktualizacji z 2.20.
+- Poza zakresem: przewodnik ze zrzutami i tworzenie zgłoszeń Jira (2.22).
+- Stan: w toku. Publikacja wymaga zgody użytkownika.
+
 ### P-010 · PULSE 2.20, folder data
 
 - D5, D7, K5, K7. Koordynator, gałąź release/2.20. Bazy, profile i logi w `data/`, migracja, powrót do starszej wersji i ponowna aktualizacja.

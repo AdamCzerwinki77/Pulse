@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.21 · 2027-01-01
+
+- New layout: navigation and sources on the left, Morning Brief next to the search, full-width list.
+- **Basic** and **Advanced** views. PULSE starts in Basic and remembers each person's choice.
+- My threats is split into **Act now**, **Check today** and **Later**. Direct, Possible and Mentioned labels are visible in both views.
+- **Mentioned only** entries have their own section with an explanation and a count.
+- **Mark as reported** and the **Reported** list. PULSE shows what changed after the report. **Find in Jira** opens a search in the browser.
+- Select several priorities, matches, groups and news sources at once. Save filters as a view.
+- Periods of 1, 2 and 8 hours and a custom range. Lists also include CVEs that reached PULSE in the period up to 7 days after publication.
+- **Undo** after marking entries as read. Opening an entry scrolls to its details.
+- News looks like the alert list, with summaries, read marks and bookmarks.
+- Settings, read marks, bookmarks, cases and accounts are kept.
+
 ## 2.20 · 2026-12-30
 
 - Databases, profiles and logs moved to `data/`. The update moves them and keeps settings, read marks, cases and accounts.
