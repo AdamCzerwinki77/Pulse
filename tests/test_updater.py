@@ -209,6 +209,35 @@ class Migration(unittest.TestCase):
         u.install(self.target)
         self.assertIn(('prefs', 'later'), self.databases()['ui_state.sqlite'])
 
+    def test_jira_connections_follow_the_databases(self):
+        u.install(self.target)
+        names = ('jira.env', 'profiles/abc/jira.env')
+        for name in names:
+            (self.target / 'data' / name).write_text(name)
+        u.rollback(self.target, u.latest_backup(self.target))
+        self.assertEqual([(self.target / n).read_text() for n in names], list(names))
+        u.install(self.target)
+        self.assertEqual([(self.target / 'data' / n).read_text() for n in names], list(names))
+        self.assertEqual([p for p in self.target.parent.rglob('jira.env') if self.target / 'data' not in p.parents], [])
+
+    def test_interrupted_update_of_a_release_without_jira(self):
+        class PowerLoss(BaseException):
+            pass
+        replace = Path.replace
+
+        def stop(path, dest):
+            if path.name == 'release.json':
+                raise PowerLoss
+            return replace(path, dest)
+        with patch.object(u, 'REQUIRED_FILES', u.REQUIRED_FILES - {'jira.py'}):
+            self.release('2.20')
+            with patch.object(Path, 'replace', stop), patch.object(u, 'restore_files', side_effect=PowerLoss):
+                with self.assertRaises(PowerLoss):
+                    u.install(self.target)
+        self.release('2.21')
+        u.install(self.target)
+        self.assertEqual(u.installed_version(self.target)[0], (2, 21))
+
     def test_old_copy_in_data_never_wins(self):
         import shutil
         shutil.copytree(self.target / 'profiles', self.target / 'data/profiles')

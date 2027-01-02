@@ -4,6 +4,7 @@ import workflow, subprocess, outlook_draft, teams_preview, vendors, lead, exploi
 import accounts
 import defender
 import inventory
+import jira
 import update_service
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -485,11 +486,11 @@ class Handler(BaseHTTPRequestHandler):
         host=self.headers.get('Host')
         if host not in HOSTS or self.headers.get('Origin')!='http://'+host: return self.send_error(403)
         if not accounts.authorize(self):return
-        if self.path in ('/updates','/defender-preview','/lookup','/case','/alerts','/draft','/teams-preview','/teams-send','/versions','/state'):
+        if self.path in ('/updates','/defender-preview','/lookup','/case','/alerts','/draft','/teams-preview','/teams-send','/versions','/state','/jira'):
             if self.headers.get_content_type()!='application/json': return self.send_error(415)
             try:
                 length=int(self.headers.get('Content-Length',0))
-                limit={'/defender-preview':12000000,'/alerts':2000000,'/state':9000000}.get(self.path,64000)
+                limit={'/defender-preview':12000000,'/alerts':2000000,'/state':9000000,'/jira':256000}.get(self.path,64000)
                 if not 0<length<=limit: return self.send_error(413)
                 body=json.loads(self.rfile.read(length))
                 if not isinstance(body,dict): raise ValueError()
@@ -511,6 +512,8 @@ class Handler(BaseHTTPRequestHandler):
                     result=teams_preview.versions(body['id'],self.records)
                 elif self.path=='/draft':
                     result=outlook_draft.draft(body['id'],self.records)
+                elif self.path=='/jira':
+                    result=jira.handle(body,self.user,self.records,self.private_db,db)
                 elif self.path=='/case':
                     with self.private_db() as c, db() as feed: result=workflow.edit(c,body,feed)
                 else:

@@ -12,7 +12,7 @@ pre{overflow:auto;padding:14px;background:#111b2b;border-radius:8px;line-height:
 <li><strong>Dwa widoki.</strong> PULSE startuje w prostym <strong>Basic</strong>. <strong>Advanced</strong> dodaje kolumny, filtry i narzędzia. Wybór zapamiętuje się dla każdej osoby.</li>
 <li><strong>Kolejka dnia.</strong> Wpisy są podzielone na <strong>Act now</strong>, <strong>Check today</strong> i <strong>Later</strong>. Etykiety <strong>Direct</strong>, <strong>Possible</strong> i <strong>Mentioned</strong> widać przy każdym wpisie.</li>
 <li><strong>Osobna sekcja wzmianek.</strong> <strong>Mentioned only</strong> zbiera CVE innych produktów, w których Twój produkt jest tylko wymieniony w opisie.</li>
-<li><strong>Zgłoszenia.</strong> <strong>Mark as reported</strong> oznacza CVE jako zgłoszone. PULSE pokaże, gdy później pojawi się exploit, poprawka, wpis do KEV lub nowa ocena. <strong>Find in Jira</strong> wyszukuje numer CVE w Jira.</li>
+<li><strong>Zgłoszenia.</strong> <strong>Mark as reported</strong> oznacza CVE jako zgłoszone. PULSE pokaże, gdy później pojawi się exploit, poprawka, wpis do KEV lub nowa ocena. <strong>Find in Jira</strong> wyszukuje numer CVE w Twoich projektach Jira, a <strong>Create Jira ticket</strong> przygotowuje nowe zgłoszenie.</li>
 <li><strong>Wygodniejsze przeglądanie.</strong> Kilka priorytetów i grup naraz, okresy 1, 2 i 8 godzin, własny zakres dat, zapisane widoki, <strong>Undo</strong> po oznaczeniu wpisów jako przeczytane i automatyczne przewinięcie do otwartego wpisu.</li>
 <li><strong>Przełom roku.</strong> Lista pokazuje też nowe CVE z numerem z poprzedniego roku. Wcześniej w styczniu domyślny filtr je ukrywał.</li>
 <li><strong>Newsy jak alerty.</strong> Lista ze streszczeniem, statusem przeczytania i zakładkami.</li>
@@ -25,7 +25,7 @@ pre{overflow:auto;padding:14px;background:#111b2b;border-radius:8px;line-height:
 <h2 id="widok-szczegółów">Widok szczegółów</h2>
 <p>Kliknij wpis. Lista przewinie się tak, aby pokazać całe szczegóły. <strong>Why you see it</strong> wyjaśnia dopasowanie, a <strong>Seen by PULSE</strong> podaje, kiedy PULSE pierwszy raz zobaczył to CVE. Przy wpisach z pierwszego pobrania danych ten moment nie jest znany. Znaczenie etykiet i priorytetów opisuje <strong>Guide</strong> w lewym panelu.</p>
 <p>Panel <strong>Exposure assessment</strong> pokazuje ocenę dopasowania i dane Defendera. Tabela zawiera do pięciu wersji, najpierw te w podatnym zakresie. <strong>Show all versions</strong> rozwija resztę. <strong>In range</strong> oznacza zgodność z zakresem wersji. <strong>Outside</strong> oznacza wersję poza zakresem. <strong>Unknown</strong> oznacza brak podstaw do rozstrzygnięcia. Sekcja <strong>Who is exposed</strong> pojawia się tylko przy dostępnych informacjach. Rozwiń <strong>Attack conditions</strong>, aby sprawdzić szczegóły CVSS.</p>
-<p>Pod opisem są <strong>Sources</strong> z odnośnikami do NVD, CVE.org i producenta oraz przyciski zgłoszenia, przeczytania, zakładki i <strong>Actions</strong>. <strong>Actions</strong> rozwija <strong>Draft in Outlook</strong>, <strong>Draft for Teams</strong>, <strong>Find in Jira</strong> i <strong>Create Jira ticket</strong> (jeszcze nieaktywne, pojawi się w kolejnej wersji). W widoku Advanced są tam też <strong>Case</strong>, <strong>Check versions</strong> i <strong>EPSS history</strong>. Czas jest lokalny.</p>
+<p>Pod opisem są <strong>Sources</strong> z odnośnikami do NVD, CVE.org i producenta oraz przyciski zgłoszenia, przeczytania, zakładki i <strong>Actions</strong>. <strong>Actions</strong> rozwija <strong>Draft in Outlook</strong>, <strong>Draft for Teams</strong>, <strong>Find in Jira</strong> i <strong>Create Jira ticket</strong>. W widoku Advanced są tam też <strong>Case</strong>, <strong>Check versions</strong> i <strong>EPSS history</strong>. Czas jest lokalny.</p>
 <h2 id="pierwsze-pięć-minut-z-pulse">Pierwsze pięć minut z PULSE</h2>
 <ol start="1">
 <li>Zacznij od sekcji <strong>Act now</strong> w <strong>My threats</strong>, potem przejrzyj <strong>Check today</strong>. Jeśli lista jest pusta, wybierz dłuższy okres obok nagłówka.</li>
@@ -245,7 +245,8 @@ DeviceTvmSoftwareInventory
 <h2 id="co-zrobić-po-przeczytaniu-cve">Co zrobić po przeczytaniu CVE?</h2>
 <ul>
 <li><strong>Mark as reported</strong> oznacza CVE jako zgłoszone i opcjonalnie zapisuje link do Jira. Wpis trafia do <strong>Reported</strong>. Gdy po zgłoszeniu pojawi się wpis do KEV, exploit, poprawka lub nowa ocena CVSS, zobaczysz <strong>Changed after report</strong> z powodem. Po uzupełnieniu zgłoszenia kliknij <strong>Ticket updated</strong>. Przy sprawach z linkiem zapisanym przed wersją 2.21 porównanie działa po ponownym zapisaniu w <strong>Edit report</strong>.</li>
-<li><strong>Find in Jira</strong> otwiera w przeglądarce wyszukiwanie numeru CVE. Za pierwszym razem podaj adres Jira. Token nie jest potrzebny, a PULSE nie tworzy zgłoszeń.</li>
+<li><strong>Find in Jira</strong> pokazuje zgłoszenia z Twoich projektów, w których występuje numer CVE. <strong>Link to this CVE</strong> podpina wybrane zgłoszenie i oznacza CVE jako zgłoszone.</li>
+<li><strong>Create Jira ticket</strong> przygotowuje zgłoszenie z tytułem i opisem. Najpierw pokazuje istniejące zgłoszenia z tym CVE. Sprawdź treść, wybierz projekt i typ, a potem kliknij <strong>Create ticket</strong>. Dopiero wtedy zgłoszenie trafia do Jira, a CVE do <strong>Reported</strong>. Obie funkcje wymagają <a href="#połączenie-z-jira">połączenia z Jira</a>.</li>
 <li><strong>Mark read</strong> usuwa wpis z kolejki. <strong>Undo</strong> cofa oznaczenie, także po <strong>Mark shown as read</strong>, które obejmuje bieżącą stronę. Później wybierz status <strong>Read</strong>, otwórz wpis i kliknij <strong>Mark unread</strong>. Wpis wraca jako nieprzeczytany tylko po istotnej zmianie: nowej ocenie CVSS, nowej poprawce, wpisie do KEV, potwierdzeniu wykorzystania lub pojawieniu się exploita. Sama zmiana opisu go nie przywraca. Oznaczenie wpisu jako przeczytanego nie zamyka sprawy.</li>
 <li><strong>Bookmark</strong> zapisuje CVE lub artykuł w <strong>Bookmarks</strong>. W <strong>Case</strong> ustawisz status i dodasz lokalną notatkę. W sekcji <strong>Lead time</strong> zobaczysz, kiedy PULSE pierwszy raz zobaczył CVE. Możesz tam też dopisać, kiedy to samo CVE dotarło z Defendera, SOCRadar lub CERT Polska.</li>
 <li><strong>Draft in Outlook</strong> otwiera polski szkic bez adresatów w domyślnej aplikacji pocztowej. <strong>Draft for Teams</strong> pokazuje to samo podsumowanie do skopiowania. Jeśli skonfigurowano kanał Teams (zob. <a href="#konfiguracja">Konfiguracja</a>), pojawi się też przycisk wysyłki na kanał. Przed przekazaniem wiadomości sprawdź opis, wersje i link do źródła.</li>
@@ -323,10 +324,23 @@ DeviceTvmSoftwareInventory
 <li><code>config/advisories.local.json</code>: własne kanały RSS. Aktualizacja przenosi tu wpisy dodane wcześniej w <code>advisories.json</code>.</li>
 <li><code>data/pulse.sqlite</code>: lokalna baza (pobrane wpisy, sprawy, ustawienia alertów, historia Lead time). Tworzy się sama.</li>
 <li><code>data/ui_state.sqlite</code>: przeczytane wpisy, watchlista i ustawienia widoku. Tworzy się sama.</li>
+<li><code>data/jira.env</code>: Twoje połączenie z Jira, zob. <a href="#połączenie-z-jira">Połączenie z Jira</a>.</li>
+<li><code>config/jira.local.json</code>: opcjonalnie wspólny adres i projekty Jira, bez tokenów.</li>
 <li><code>data/logs/pulse.log</code>: log serwera (do 5 plików po 5 MB).</li>
 <li><code>Dockerfile</code>, <code>compose.yaml</code>, <code>.env.example</code>: pliki wariantu Docker w WSL.</li>
 </ul>
 <p>PULSE działa pod adresem <code>http://127.0.0.1:8765</code> i przyjmuje połączenia tylko z tego komputera.</p>
+<h3 id="połączenie-z-jira">Połączenie z Jira</h3>
+<p>Działa z Jira Cloud (<code>https://twoja-firma.atlassian.net</code>). Każda osoba używa własnego konta i tokenu.</p>
+<ol start="1">
+<li>Otwórz stronę <code>https://id.atlassian.com/manage-profile/security/api-tokens</code>, zaloguj się i kliknij <strong>Create API token</strong> (bez zakresów). Skopiuj token.</li>
+<li>W PULSE wybierz <strong>Settings → Jira connection</strong>.</li>
+<li>Wklej linki do tablic projektów albo same klucze, np. <code>ABC, XYZ</code>. Podaj adres e-mail konta Atlassian i token.</li>
+<li>Kliknij <strong>Test and save</strong>. PULSE sprawdzi logowanie i dostęp do projektów, a dopiero potem zapisze ustawienia.</li>
+</ol>
+<p>Ustawienia są w pliku <code>data/jira.env</code>, a przy włączonych kontach w folderze profilu danej osoby. W Windows token jest zaszyfrowany dla Twojego konta Windows i na innym komputerze trzeba go podać ponownie. W Linuksie i Dockerze plik może czytać tylko użytkownik, na którym działa PULSE. Strona PULSE nigdy nie dostaje zapisanego tokenu. <strong>Disconnect</strong> usuwa go z PULSE. Sam token unieważnisz na stronie Atlassian. Nie przekazuj nikomu pliku <code>jira.env</code>.</p>
+<p>Aby zespół nie wpisywał adresu i projektów, umieść w folderze <code>config</code> plik <code>jira.local.json</code>: <code>{&quot;url&quot;:&quot;https://twoja-firma.atlassian.net&quot;,&quot;projects&quot;:[&quot;ABC&quot;,&quot;XYZ&quot;]}</code>. Nie wpisuj tam tokenów.</p>
+<p>Jeśli Jira nie potwierdzi utworzenia zgłoszenia, PULSE blokuje kolejną próbę do czasu, aż sprawdzisz Jira i zaznaczysz to w formularzu.</p>
 <h3 id="dostęp-do-sieci">Dostęp do sieci</h3>
 <p>Jeśli firmowy proxy lub firewall ogranicza ruch, PULSE potrzebuje połączeń HTTPS do tych hostów:</p>
 <ul>
@@ -334,6 +348,7 @@ DeviceTvmSoftwareInventory
 <li><strong>Producenci:</strong> wiki.zimbra.com, <code>api.msrc.microsoft.com</code>, <code>security.paloaltonetworks.com</code>, <code>filestore.fortinet.com</code>, <code>support.broadcom.com</code>, <code>sec.cloudapps.cisco.com</code>, <code>www.jenkins.io</code>, <code>grafana.com</code>, <code>discuss.elastic.co</code>, <code>www.ivanti.com</code></li>
 <li><strong>Newsy:</strong> <code>sekurak.pl</code>, <code>cert.pl</code>, <code>niebezpiecznik.pl</code>, <code>zaufanatrzeciastrona.pl</code>, <code>www.bleepingcomputer.com</code>, <code>feeds.feedburner.com</code>, <code>www.securityweek.com</code>, <code>www.darkreading.com</code>, <code>securityaffairs.com</code>, <code>www.microsoft.com</code>, <code>cloudblog.withgoogle.com</code>, <code>unit42.paloaltonetworks.com</code>, <code>blog.talosintelligence.com</code></li>
 <li><strong>Aktualizacje:</strong> <code>api.github.com</code>, <code>release-assets.githubusercontent.com</code></li>
+<li><strong>Jira (opcjonalnie):</strong> <code>twoja-firma.atlassian.net</code></li>
 <li><strong>Teams i ntfy (opcjonalnie):</strong> hosty z <code>PULSE_TEAMS_WORKFLOW_URL</code> i <code>PULSE_NTFY_URL</code></li>
 <li><strong>Docker (tylko przy budowie obrazu):</strong> <code>registry-1.docker.io</code> (obraz Pythona)</li>
 </ul>
@@ -345,7 +360,7 @@ DeviceTvmSoftwareInventory
 <li>Przy włączonych kontach plik accounts.sqlite przechowuje dane logowania. Właściciel korzysta z dotychczasowych baz, a prywatne ustawienia, sprawy i oznaczenia kolejnych użytkowników trafiają do pliku private.sqlite w ich katalogu profilu.</li>
 <li><strong>Gdzie leżą te pliki:</strong> w podfolderze <code>data</code> folderu PULSE, w wariancie Docker w wolumenie <code>pulse-data</code> w WSL. Usunięcie folderu lub wolumenu (<code>docker compose down -v</code>) kasuje dane.</li>
 <li><strong>Katalog firmowy:</strong> w folderze <code>config</code>, tylko na tym komputerze. Nie dodawaj go do repozytorium.</li>
-<li><strong>Wysyłane na zewnątrz:</strong> tylko zapytania do źródeł z listy powyżej i do GitHuba o nowe wydanie. Przy otwieraniu szczegółów PULSE pobiera publiczny rekord CVE z GitHuba (<code>raw.githubusercontent.com</code>), wysyłając sam identyfikator CVE. Zapytania do cve.now też zawierają tylko identyfikatory CVE i znacznik czasu. Nazwy produktów, wersje i notatki nie opuszczają komputera, chyba że sam wyślesz wiadomość na kanał Teams albo włączysz ntfy (wtedy treść alertu trafia do serwera ntfy).</li>
+<li><strong>Wysyłane na zewnątrz:</strong> tylko zapytania do źródeł z listy powyżej i do GitHuba o nowe wydanie. Przy otwieraniu szczegółów PULSE pobiera publiczny rekord CVE z GitHuba (<code>raw.githubusercontent.com</code>), wysyłając sam identyfikator CVE. Zapytania do cve.now też zawierają tylko identyfikatory CVE i znacznik czasu. Nazwy produktów, wersje i notatki nie opuszczają komputera, chyba że sam wyślesz wiadomość na kanał Teams albo włączysz ntfy (wtedy treść alertu trafia do serwera ntfy). Do Jira trafia numer wyszukiwanego CVE, a przy tworzeniu zgłoszenia treść formularza, którą zatwierdzisz.</li>
 </ul>
 <p>Nie wpisuj poufnych danych w notatkach. Katalog produktów, baza i raporty są przeznaczone do użytku wewnętrznego. <strong>Export HTML</strong> zapisuje raport z aktualnie wybranych wyników. Przed przekazaniem raportu sprawdź szczegóły CVE, ponieważ mogą zawierać wersje i liczby urządzeń z importu Defendera.</p>
 <h2 id="rozwiązywanie-problemów">Rozwiązywanie problemów</h2>

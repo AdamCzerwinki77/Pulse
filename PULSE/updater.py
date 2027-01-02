@@ -28,7 +28,7 @@ REQUIRED_FILES = frozenset({
     'state.py', 'notify.py', 'outlook_draft.py', 'vendors.py', 'cvenow.py',
     'banner.py', 'exploits.py', 'catalog.example.json', 'advisories.json',
     'index.html', 'accounts.py', 'login.html', 'pulse-chime.wav', 'defender.py',
-    'updater.py', 'github_updates.py', 'inventory.py', 'update_service.py',
+    'updater.py', 'github_updates.py', 'inventory.py', 'update_service.py', 'jira.py',
 })
 OLD_START = ['3d7e80067c4c4f38844b4f7dd42e00ee3d2718fc960812e561cddc4cdeacaae6', '5c2a1df72b6bcdaa20ca3282e37c763d5de136377fd2393aa106f58595407103', 'b9800fb582ff26c484778da0811423a7b3e4b5e12f1be9daeb2c05eab5ba09c1', 'e1c52decff2391497c60187c05ecd26ea1f99235c66e96207f71a6f97956e4f9']
 OLD_SERVER = ['31ee190b85de50ca24f5ddfbaaded21cca0dfd8d234f383fb6944208ce2a9463', '6bdc34fc2ad124b7b860a39d17e8956f9370ce0f5033556cba645497564248df', '98230795112db6145e901733521226907601408f32bc8d9e9a111635c249285a', 'fc42b7260ed50fd9c9ee39c97b1e63500c3ad6dcc2453dc7a06b14a2107a64b6']
@@ -301,8 +301,30 @@ def replace_program(target, source, files, migrate=False):
     return backup
 
 
+def jira_files(folder):
+    return [p for p in (folder / 'jira.env', *folder.glob('profiles/*/jira.env')) if p.is_file()]
+
+
+def copy_jira(source, dest):
+    """Jira connections belong to the databases next to them."""
+    for path in jira_files(source):
+        new = dest / path.relative_to(source)
+        new.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, new)
+
+
+def drop_jira(folder):
+    """No API tokens in backups: Disconnect would not reach them."""
+    for path in jira_files(folder):
+        try:
+            persist(path.unlink)
+        except OSError:
+            print('Usuń ręcznie nieużywany plik z tokenem Jira:', path)
+
+
 def retire_root(target, backup):
     """Move databases left next to pulse.py to the backup, once data/ is in use."""
+    drop_jira(target)
     old = backup / ('root-' + secrets.token_hex(3))
     names = [n + suffix for n in DATABASES for suffix in ('', '-wal', '-shm', '-journal')] + ['profiles']
     for name in names:
@@ -335,6 +357,7 @@ def move_to_data(target, backup):
         try:
             partial.mkdir()
             compare_state(target, partial, snapshot(target, partial))
+            copy_jira(target, partial)
             if (target / 'data').exists():
                 (target / 'data').rmdir()  # only an empty folder may be replaced
             persist(os.replace, partial, target / 'data')  # the switch: all databases at once
@@ -356,14 +379,17 @@ def move_from_data(target, backup):
     try:
         partial.mkdir()
         compare_state(data, partial, snapshot(target, partial))
-        for path in [p for p in partial.rglob('*.sqlite')]:
+        copy_jira(data, partial)
+        for path in [*partial.rglob('*.sqlite'), *jira_files(partial)]:
             dest = target / path.relative_to(partial)
             dest.parent.mkdir(parents=True, exist_ok=True)
             for suffix in ('-wal', '-shm', '-journal'):
                 dest.with_name(dest.name + suffix).unlink(missing_ok=True)
             persist(os.replace, path, dest)
         # Until this rename data/ stays in use, so a failure above changes nothing.
-        persist(os.replace, data, backup / ('data-' + secrets.token_hex(3)))
+        old = backup / ('data-' + secrets.token_hex(3))
+        persist(os.replace, data, old)
+        drop_jira(old)
     finally:
         shutil.rmtree(partial, ignore_errors=True)
     print('Przeniesiono bazy z folderu data do folderu programu.')
@@ -407,8 +433,9 @@ def restore(target, backup):
     meta = json.loads(validate_path(backup, 'restore.json').read_bytes())
     original, current = meta['original'], meta['installed']
     allowed = REQUIRED_FILES | {'release.json'}
+    known = [names - extra for names in (allowed, allowed - {'jira.py'}) for extra in (set(), {'START.cmd'})]  # 2.20 had no jira.py
     if (meta['target'] != str(target) or set(original) != set(current)
-            or set(original) not in (allowed, allowed - {'START.cmd'})):
+            or set(original) not in known):
         raise RuntimeError('Kopia nie pasuje do tej instalacji.')
     # An interrupted update leaves a mix of both versions. Other edited files go to the new backup.
     if digest(target / 'pulse.py') not in (current['pulse.py'], original['pulse.py']):

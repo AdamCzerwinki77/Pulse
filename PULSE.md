@@ -35,7 +35,7 @@ Przykład kontrolny z historii projektu. Rekord UVdesk core-framework wspomina M
 - Licznik w briefie lub **Statistics** ma prowadzić do wpisów, które złożyły się na wynik. Statystyki obsługują 24 h, 7 i 30 dni, lokalną historię i okres od poprzedniej wizyty, gdy jest dostępny.
 - Pełny identyfikator CVE przeszukuje całą bazę z pominięciem filtrów. Przy braku rekordu aplikacja próbuje go pobrać. Błąd źródła należy odróżnić od braku wyniku.
 - Wiersz listy pokazuje numer CVE, produkt i rodzaj problemu, bez opisu. Opis jest w szczegółach. Rodzaj problemu PULSE ustala z tytułu, CWE i opisu. Gdy się nie da, pokazuje **Not classified**, a nie zgaduje.
-- **Reported** oznacza sprawę zgłoszoną poza PULSE. W sprawie zapisuje się stan sygnałów z chwili zgłoszenia (`reported.seen`), a interfejs pokazuje różnice. PULSE niczego nie wysyła do Jira.
+- **Reported** oznacza sprawę zgłoszoną poza PULSE. W sprawie zapisuje się stan sygnałów z chwili zgłoszenia (`reported.seen`), a interfejs pokazuje różnice. PULSE wysyła zgłoszenie do Jira tylko po zatwierdzeniu formularza przez użytkownika. Każdy używa własnego tokenu, który nie trafia do przeglądarki ani repozytorium.
 - **Bookmarks** i sprawy służą do dalszej pracy. **Read** oznacza zapoznanie się z informacją. Nie potwierdza wdrożenia poprawki ani zamknięcia sprawy.
 
 ### D2. Aktualność i wiarygodność
@@ -85,7 +85,7 @@ Panel szczegółów rozdziela ocenę ekspozycji, wersje i warunki ataku. Szkic O
 |---|---|
 | Serwer i źródła | `pulse.py` uruchamia serwer, pobiera i scala rekordy, obsługuje m.in. `/health`, `/data` i akcje. `vendors.py`, `advisories.json`, `cvenow.py`, `exploits.py` dostarczają dane i sygnały. |
 | Widoki i reguły | `index.html` zawiera widoki, filtry, brief, statystyki i ocenę wersji. `inventory.py` wybiera katalog, `catalog.example.json` jest przykładem. `matcher.py` odpowiada za reguły serwera. `defender.py` obsługuje import. |
-| Stan i proces obsługi | `state.py`, `accounts.py`, `login.html`, `workflow.py`, `lead.py` obsługują stan, konta, sprawy, historię EPSS, alerty i porównania czasu wykrycia. |
+| Stan i proces obsługi | `state.py`, `accounts.py`, `login.html`, `workflow.py`, `lead.py`, `jira.py` obsługują stan, konta, zgłoszenia Jira, sprawy, historię EPSS, alerty i porównania czasu wykrycia. |
 | Kanały | `banner.py`, `notify.py`, `outlook_draft.py`, `teams_preview.py` odpowiadają za powiadomienia i przygotowanie komunikacji. |
 | Dystrybucja | `START.cmd` uruchamia, `Accounts.cmd` zarządza kontami, `UPDATE.cmd` wywołuje `updater.py`. `update_service.py` obsługuje `POST /updates`, `github_updates.py` pobiera i sprawdza wydanie. `tools/build_release.py` tworzy ZIP z `release.json`. Opcjonalne wdrożenie kontenerowe opisują `Dockerfile`, `compose.yaml` i README. |
 
