@@ -8,7 +8,7 @@
 - Rows show the CVE ID, the affected product and the type of problem. The full description is in the details. Read entries are greyed out.
 - **All** in Morning Brief opens the whole brief as one list. The read status filter is also in Basic.
 - Entry buttons are the same in both views: **Mark as reported**, **Mark read**, **Bookmark** and **Actions** (Outlook draft, Teams draft, Jira search). **Create Jira ticket** is a placeholder for the next version.
-- **Older CVE IDs** switch above the list in both views.
+- **Older CVE IDs** switch next to **Mark shown as read** in both views.
 - **Mentioned only** entries have their own section with an explanation and a count.
 - **Mark as reported** and the **Reported** list. PULSE shows what changed after the report. **Find in Jira** opens a search in the browser.
 - Select several priorities, matches, groups and news sources at once. Save filters as a view.
