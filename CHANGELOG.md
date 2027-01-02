@@ -13,7 +13,7 @@
 - **Mark as reported** and the **Reported** list. PULSE shows what changed after the report.
 - **Jira Cloud** through its API, with each person's own API token from **Settings → Jira connection**. **Find in Jira** lists tickets that mention the CVE in your projects. **Create Jira ticket** prepares a ticket to check, warns about existing ones and marks the CVE as reported.
 - **Windows alerts** now also has thresholds for vulnerabilities: for all software, for a group and for a single program.
-- Fixed: a WordPress plugin named after a product, such as a third-party Grafana plugin, was shown as **Direct**. It is now **Mentioned**.
+- Fixed: a WordPress plugin named after a product, such as a third-party Grafana plugin, was shown as **Direct**. It is now **Mentioned**. The same applies to packages by other authors and tools made for a product, such as “Time Tracking for Grafana”.
 - Select several priorities, matches, groups and news sources at once. Save filters as a view.
 - Periods of 1, 2 and 8 hours and a custom range. Lists also include CVEs that reached PULSE in the period up to 7 days after publication.
 - **Undo** after marking entries as read. Opening an entry scrolls to its details.

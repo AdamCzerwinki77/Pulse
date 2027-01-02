@@ -73,6 +73,7 @@ Sprawdzenia dotyczą przygotowania repozytorium. Nie wykonywano pełnego scenari
 - Testy Windows w GitHub Actions przeszły dla 6ded43b, razem z szyfrowaniem tokenu Jira. Użytkownik połączył prawdziwą Jira i utworzył próbne zgłoszenie. Zgodził się na scalenie do main i publikację 2.01.2027.
 - Uwagi przed publikacją, wprowadzone: wtyczki WordPress z nazwą produktu są wzmianką (na próbce 1500 rekordów CVE List rozpoznano 142 z 142 wtyczek, bez pomyłek), progi alertów dla całości, grup i programów w **Windows alerts**.
 - Dowód: 61 testów Python, 154 sprawdzenia widoku, 432 zgodne wyniki serwera i przeglądarki, `edge219.py`. Niezależna recenzja zgłosiła 6 usterek (m.in. utrata oczekujących alertów przy zapisie ustawień). Poprawione z testami, ponownej recenzji nie wykonano.
+- Przegląd przed publikacją na prawdziwych CVE: w ostatnich 24 h żadna wtyczka nie miała błędnego Direct. W 7 dniach były błędne Direct dla pakietów innych autorów i narzędzi „dla” produktu, dodana reguła. Serwer i przeglądarka dały ten sam wynik na 7384 rekordach. Znane wyjątki, które zostają Direct: autor z nazwą produktu w swojej nazwie oraz nazwy bez myślnika, np. „Another Redis Desktop Manager”.
 - Pozostało: publikacja wydania przez użytkownika, powrót do 2.20 w Windows i budowa kontenera.
 
 ### P-010 · PULSE 2.20, folder data

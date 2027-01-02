@@ -72,10 +72,39 @@ ADDON_TEXT = re.compile(r'^.{1,160}?\b(?:WordPress (?:plugin|theme)|(?:plugin|th
 ADDON_NAME = re.compile(r'^(?:WordPress|The) (.{1,120}?) (?:WordPress )?(?:plugin|theme)\b', re.I)
 
 
+alias_list = {}
+for _alias, _name in sorted(patterns.items(), key=lambda p: -len(p[0])):
+    alias_list.setdefault(_name, []).append(_alias)
+FOR_PRODUCT = re.compile(r'\s(?:for|using|with)\s+(?:(?:[\w.+-]+\s+){1,3}(?:and|or|&)\s+)?$')
+OWN_PACKAGE = re.compile(r'[-_/](?:server|core|common|libs?|enterprise|community|ce|ee|esr|lts)(?![^\W_])')
+
+
+def derived(product, name):
+    """Somebody else's thing for the product: "Worklogs for Jira", "author nginx-ui", "Airflow Keycloak provider"."""
+    for part in product.lower().split(', '):
+        longer = []  # "chrome" inside "google chrome" says nothing new
+        for alias in alias_list.get(name, ()):
+            words = r'[\s_‐‑–-]+'.join(map(re.escape, alias.split(' ')))
+            for m in re.finditer(r'(?<![^\W_])' + words + r'(?![^\W_])', part):
+                if any(a <= m.start() and m.end() <= b for a, b in longer):
+                    continue
+                longer.append(m.span())
+                before, after = part[:m.start()], part[m.end():]
+                if FOR_PRODUCT.search(before) or (before.strip() and re.match(r'\s+provider\b', after)):
+                    continue
+                inside, more = re.search(r'[\w.][-_/]$', before), re.match(r'[-_/]\w', after)
+                # The author's name stands before the package name. Products of the same author stay.
+                author = before.rpartition(' ')[0]
+                if (inside or more) and not OWN_PACKAGE.match(after) and (inside or author) and product_key(alias) not in product_key(author):
+                    continue
+                return False
+    return True
+
+
 def product_match(x):
     """Catalog names in the affected product. "Someone's Grafana plugin" is not Grafana:
     for WordPress add-ons the whole name has to match, with or without the vendor."""
-    found = match({'product': x['product']}) if x.get('product') else []
+    found = [n for n in match({'product': x['product']}) if not derived(x['product'], n)] if x.get('product') else []
     title, desc = str(x.get('title') or ''), str(x.get('desc') or '')
     if not found or not (ADDON_TITLE.search(title) or ADDON_TEXT.search(title) or ADDON_TEXT.search(desc)):
         return found

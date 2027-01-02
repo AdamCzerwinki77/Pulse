@@ -32,6 +32,15 @@ class MatcherTest(unittest.TestCase):
             banner, blocked, direct = m.classify(x, m.Watchlist())
             self.assertEqual((direct, banner, blocked), (expected, bool(expected), not expected), product)
 
+    def test_things_made_for_a_product(self):
+        for product, expected in (
+                ('author nginx-ui', []), ('author php-zip', []), ('mailer-v3-php', []), ('Example Time Tracking for Grafana', []),
+                ('Example extension for Google Chrome and Firefox', []), ('Example Airflow Redis provider', []), ('@author/redis', []),
+                ('Comment System Using PHP', []), ('redis-server', ['Redis']), ('grafana grafana-image-renderer', ['Grafana']),
+                ('mozilla firefox-esr', ['Firefox']), ('Firefox for iOS', ['Firefox']), ('Grafana, author grafana-theme', ['Grafana']),
+                ('Microsoft Defender for Endpoint for Linux', ['Microsoft Defender for Endpoint']), ('7-Zip', ['7-Zip'])):
+            self.assertEqual(m.product_match({'product': product}), expected, product)
+
     def test_cpe_of_an_add_on(self):
         cpe = 'cpe:2.3:a:someone:redis:1:*:*:*:*:{}:*:*'
         self.assertEqual([m.cpe_product({'criteria': cpe.format(t)}) for t in ('*', 'wordpress')], ['Redis', None])
