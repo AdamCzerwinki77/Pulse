@@ -62,7 +62,7 @@ Sprawdzenia dotyczą przygotowania repozytorium. Nie wykonywano pełnego scenari
 - Zakres: `index.html`, `workflow.py` (stan zgłoszenia w sprawie), `edge219.py`, `test_workflow.py`, dokumentacja.
 - Kryteria: Direct, Possible i Mentioned widoczne w Basic. Wzmianki podpisane i zrozumiałe bez instrukcji. Zachowane Read, sprawy, zakładki i ustawienia po aktualizacji z 2.20.
 - Poza zakresem: przewodnik ze zrzutami i tworzenie zgłoszeń Jira (2.22).
-- Dowód (Linux, Chromium, dane syntetyczne): 40 testów Python, `edge219.py`, 123 sprawdzenia widoku, szerokości 480–1920 px, aktualizacja 2.20 → 2.21 z przycisku i powrót do 2.20 z zachowaniem Read, zakładek, spraw i ustawień.
+- Dowód (Linux, Chromium, dane syntetyczne): 40 testów Python, `edge219.py`, 124 sprawdzenia widoku, szerokości 480–1920 px, aktualizacja 2.20 → 2.21 z przycisku i powrót do 2.20 z zachowaniem Read, zakładek, spraw i ustawień.
 - Niezależna recenzja zgłosiła 10 usterek i trzy drobne uwagi. Koordynator poprawił wszystkie i dodał sprawdzenia. Ponownej recenzji nie wykonano.
 - Przy okazji: do 2.20 domyślny filtr ukrywał świeże CVE z numerem z poprzedniego roku. Poprawione w 2.21.
 - Gałąź wysłana za zgodą użytkownika. Testy Windows w GitHub Actions przeszły dla 19b4b30. Użytkownik potwierdził aktualizację 2.20 → 2.21 na kopii w Windows.
