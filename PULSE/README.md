@@ -153,11 +153,11 @@ Port PULSE jest dostępny tylko z tego komputera (`127.0.0.1:8765`). Kontener dz
 ## Poranny przegląd
 
 - **Morning Brief** obok wyszukiwarki podsumowuje zmiany. W poniedziałek obejmuje czas od piątku od 00:00, w pozostałe dni ostatnie 24 godziny lub czas od poprzedniej wizyty.
-- **My threats** pokazuje nieprzeczytane dopasowania w kolejności od najpilniejszych. Wyłącz **Unread only**, aby zobaczyć też przeczytane.
+- **My threats** pokazuje nieprzeczytane dopasowania w kolejności od najpilniejszych. Jeden wiersz podaje numer CVE, produkt, którego dotyczy, i rodzaj problemu. Dokładny opis zobaczysz po kliknięciu. **Not classified** oznacza, że źródła nie pozwalają ustalić rodzaju problemu. Aby zobaczyć też przeczytane, zmień **Unread** na **All statuses**. Przeczytane są wyszarzone.
 - Kolorowe przyciski nad listą działają jak filtry. Możesz włączyć kilka naraz, np. **P0** i **P1** albo **Direct** i **Possible**. **Clear filters** usuwa wszystkie.
 - **All vulnerabilities** w widoku Advanced pokazuje także CVE spoza watchlisty. Jeśli nie widzisz szukanego CVE, rozszerz okres, sprawdź status przeczytania i opcję **More filters → Include CVE IDs older than last year**.
 
-Kliknij liczbę w **Morning Brief**, aby zobaczyć wpisy z tego podsumowania, również przeczytane. Kliknij ją ponownie lub wybierz **← Back**, aby wrócić. **✓ Done** chowa brief do 6:00 następnego dnia. Nowy brief obejmie tylko to, co przyszło później. **Done** nie oznacza CVE jako przeczytanych.
+Kliknij liczbę w **Morning Brief**, aby zobaczyć wpisy z tego podsumowania, również przeczytane. **All** pokazuje cały brief na jednej liście: najpierw CVE od najpilniejszych, potem newsy. Kliknij ten sam przycisk ponownie lub wybierz **← Back**, aby wrócić. **✓ Done** chowa brief do 6:00 następnego dnia. Nowy brief obejmie tylko to, co przyszło później. **Done** nie oznacza CVE jako przeczytanych.
 
 ### Okres
 
@@ -320,7 +320,7 @@ Kliknij **Save & enable alerts** lub **Save preferences**. Nowe reguły dotyczą
 
 - **Mark as reported** oznacza CVE jako zgłoszone i opcjonalnie zapisuje link do Jira. Wpis trafia do **Reported**. Gdy po zgłoszeniu pojawi się wpis do KEV, exploit, poprawka lub nowa ocena CVSS, zobaczysz **Changed after report** z powodem. Po uzupełnieniu zgłoszenia kliknij **Ticket updated**. Przy sprawach z linkiem zapisanym przed wersją 2.21 porównanie działa po ponownym zapisaniu w **Edit report**.
 - **Find in Jira** otwiera w przeglądarce wyszukiwanie numeru CVE. Za pierwszym razem podaj adres Jira. Token nie jest potrzebny, a PULSE nie tworzy zgłoszeń.
-- **Mark read** usuwa wpis z kolejki. **Undo** cofa oznaczenie, także po **Mark shown as read**, które obejmuje bieżącą stronę. Później wyłącz **Unread only** i wybierz **Mark unread**. Wpis wraca jako nieprzeczytany tylko po istotnej zmianie: nowej ocenie CVSS, nowej poprawce, wpisie do KEV, potwierdzeniu wykorzystania lub pojawieniu się exploita. Sama zmiana opisu go nie przywraca. Oznaczenie wpisu jako przeczytanego nie zamyka sprawy.
+- **Mark read** usuwa wpis z kolejki. **Undo** cofa oznaczenie, także po **Mark shown as read**, które obejmuje bieżącą stronę. Później wybierz status **Read**, otwórz wpis i kliknij **Mark unread**. Wpis wraca jako nieprzeczytany tylko po istotnej zmianie: nowej ocenie CVSS, nowej poprawce, wpisie do KEV, potwierdzeniu wykorzystania lub pojawieniu się exploita. Sama zmiana opisu go nie przywraca. Oznaczenie wpisu jako przeczytanego nie zamyka sprawy.
 - **Bookmark** zapisuje CVE lub artykuł w **Bookmarks**. W **Case** ustawisz status i dodasz lokalną notatkę. W sekcji **Lead time** zobaczysz, kiedy PULSE pierwszy raz zobaczył CVE. Możesz tam też dopisać, kiedy to samo CVE dotarło z Defendera, SOCRadar lub CERT Polska.
 - **Draft in Outlook** otwiera polski szkic bez adresatów w domyślnej aplikacji pocztowej. **Teams preview** pokazuje to samo podsumowanie do skopiowania. Jeśli skonfigurowano kanał Teams (zob. [Konfiguracja](#konfiguracja)), pojawi się też przycisk wysyłki na kanał. Przed przekazaniem wiadomości sprawdź opis, wersje i link do źródła.
 

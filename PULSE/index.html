@@ -22,7 +22,7 @@ body.app>header{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padd
 .seg [aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#06251c;font-weight:650}
 #logout{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#updates{font-size:13px}
 #brief{display:flex;gap:2px 4px;align-items:center;white-space:nowrap}#brief button{background:none;border-color:transparent;color:var(--mint);padding:5px 8px}
-#brief button:hover{border-color:var(--mint)}#brief button[aria-pressed=true]{background:#1c3340;border-color:var(--mint)}#brief button:disabled{color:var(--muted);border-color:transparent}#brief #briefRead,#brief #briefShow{color:var(--muted)}
+#brief button:hover{border-color:var(--mint)}#brief button[aria-pressed=true]{background:#1c3340;border-color:var(--mint)}#brief button:disabled{color:var(--muted);border-color:transparent}#brief #briefRead,#brief #briefShow{color:var(--muted)}#brief #briefRead{margin-left:14px}#brief [data-metric="3"]{border-color:#2f6a5f;font-weight:650}
 .shell{display:grid;grid-template-columns:226px minmax(0,1fr);min-height:0}
 .side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 #nav{flex:1;min-height:0;overflow:auto;padding:12px 10px}
@@ -40,7 +40,6 @@ main{min-height:0;overflow:auto}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bar+.bar{margin-top:10px}.bar h1{margin-right:8px}#range{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#range input{padding:6px 8px}
 #chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#chips button{padding:5px 11px;font-weight:600}#chips button span{color:var(--muted);font-weight:500;margin-left:3px;font-variant-numeric:tabular-nums}
 #chips i{width:1px;height:22px;background:var(--line);margin:0 3px}#chips button[aria-pressed=true]{border-color:#0b111a;box-shadow:0 0 0 2px var(--mint)}
-#unreadOnly[aria-pressed=true]{background:#1c3340;border-color:var(--mint);color:var(--mint)}
 .menu{position:relative}.menu summary{list-style:none;border:1px solid #303e52;background:#162133;border-radius:7px;padding:7px 12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.menu summary::-webkit-details-marker{display:none}.menu summary:after{content:' ⌄';color:var(--muted)}
 .menu>div{position:absolute;top:110%;left:0;z-index:8;background:#1a273b;border:1px solid #3a4c68;border-radius:8px;padding:6px;min-width:210px;max-height:50vh;overflow:auto;box-shadow:0 10px 30px #0008}.menu label{display:flex;gap:8px;padding:6px 8px;border-radius:5px;cursor:pointer}.menu label:hover{background:#24344e}
 #advanced{display:flex;gap:12px 16px;flex-wrap:wrap;align-items:end;margin-top:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}#advanced label{color:var(--muted);font-size:12px}#advanced select{display:block;margin-top:4px;color:#e8eef7;font-size:14px;max-width:300px}#advanced .check{align-self:center;font-size:13px}
@@ -49,11 +48,15 @@ main{min-height:0;overflow:auto}
 #releaseNotice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 20px 0;padding:10px 14px;background:#10292e;border:1px solid #285652;border-radius:8px}#releaseNotice button{padding:6px 10px}
 footer{padding:16px 20px 6px;color:var(--muted);font-size:13px}.legal{padding:4px 20px 26px}
 /* List */
-.cols,.entry>summary{display:grid;grid-template-columns:38px 104px minmax(0,1fr) 150px;gap:4px 14px;align-items:center;padding:11px 20px}
-.adv :is(.cols,.entry>summary){grid-template-columns:38px 104px minmax(0,1fr) 62px 62px 116px 142px 142px}
+.cols,.entry>summary{display:grid;grid-template-columns:38px 104px 132px minmax(0,1fr) 140px;gap:4px 14px;align-items:center;padding:9px 20px}
+.subject{min-width:0}body:not(.adv) .cve .subject,body:not(.adv) .cols .subject{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,5fr);gap:4px 14px;align-items:center}
+@media(max-width:1180px){body:not(.adv) .cve .subject{display:block}body:not(.adv) .cols .subject>:not(:first-child){display:none}}
+.product{display:flex;gap:0 8px;align-items:baseline;min-width:0;flex-wrap:wrap}.product .title{-webkit-line-clamp:1}.product small{font-size:12px}.cveId{font-size:13px;color:#c3d0e2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.adv :is(.cols,.entry>summary){grid-template-columns:38px 104px 126px minmax(0,1fr) 46px 58px 112px 134px 134px}
 .cols{padding-block:8px;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
 .entry{border-bottom:1px solid var(--line)}.entry>summary{list-style:none}.entry>summary::-webkit-details-marker{display:none}
-.entry>summary:hover{background:#111c2c}.entry[open]>summary{background:#172740}.entry.read:not([open])>summary{color:#a3b1c4}.entry.read .title{font-weight:400}
+.entry>summary:hover{background:#111c2c}.entry[open]>summary{background:#172740}.entry.unread>summary{box-shadow:inset 3px 0 var(--mint)}.entry.read .title{font-weight:400}
+.entry.read:not([open])>summary{background:#0a0f17}.entry.read:not([open])>summary>*{opacity:.5;filter:grayscale(1)}.entry.read:not([open])>summary:is(:hover,:focus-visible)>*{opacity:.85;filter:grayscale(.4)}
 .P{font-weight:700;border-radius:5px;padding:2px 0;text-align:center;width:36px;font-size:13px}.p0{background:#ff5c7a;color:#2b0009}.p1{background:#4c1c2b;color:#ff9db0}.p2{background:#472a19;color:#ffb27d}.p3{background:#1b3150;color:#9cc4f5}
 #chips .p0{background:#ff5c7a;color:#2b0009}#chips .p0 span{color:#2b0009}#chips .p1{background:#4c1c2b}#chips .p2{background:#472a19}#chips .p3{background:#1b3150}
 .match{display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:13px;border:1px solid currentColor;border-radius:99px;padding:2px 10px;width:fit-content;white-space:nowrap;background:color-mix(in srgb,currentColor 14%,transparent)}.match:before,#chips .dot:before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}#chips .dot:before{margin-right:6px}
@@ -65,7 +68,7 @@ footer{padding:16px 20px 6px;color:var(--muted);font-size:13px}.legal{padding:4p
 .pill,.tag{display:inline-block;padding:2px 7px;border-radius:5px;background:#243146;color:#bdcce1;width:fit-content;font-size:12px;font-weight:600}.pill{font-size:13px;font-variant-numeric:tabular-nums}.Critical,.kev{background:#451f2d;color:#ff879d}.High{background:#402f20;color:#ffb773}.Medium,.watch{color:#f3d37c;background:#3a3321}.Low{color:#73ddcc;background:#173634}.topic{color:#87cfec;background:#143044}
 .adv .entry.news>summary,.entry.news>summary{grid-template-columns:38px minmax(0,1fr) 150px}.unreadDot{text-align:center;color:var(--mint)}
 .sec{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:22px 20px 8px}.sec h3{margin:0;font-size:16px}.sec h3 b{font-weight:500;color:var(--muted);margin-left:4px}
-.sec.mentions{margin:18px 20px 10px;padding:14px 16px;border:1px solid #2d527a;border-left:4px solid #8fc7ff;border-radius:8px;background:#10213a;align-items:center}.sec.mentions h3{color:#8fc7ff}.sec.mentions p{margin:0;max-width:none;flex:1 1 320px;color:#c5d5e8}.sec.mentions button{border-color:#4a7bab;color:#cfe6ff;font-weight:600}
+.sec.mentions{margin:12px 20px 8px;padding:5px 6px 5px 12px;width:fit-content;max-width:calc(100% - 40px);border:1px solid #2d527a;border-left:3px solid #8fc7ff;border-radius:7px;background:#10213a;align-items:center}.sec.mentions h3{color:#8fc7ff;font-size:13px}.sec.mentions p{margin:0;max-width:none;font-size:12px;color:#c5d5e8}.sec.mentions button{padding:3px 10px;font-size:12px;border-color:#4a7bab;color:#cfe6ff;font-weight:600}
 .empty{padding:54px 20px;text-align:center;color:var(--muted)}
 /* Details */
 .extra{padding:16px 20px 22px;background:var(--panel);color:#d3deec;overflow-wrap:anywhere}.extra p{margin:0 0 10px}
@@ -111,11 +114,11 @@ dialog:has(#catalog){width:min(920px,96%)}
 .report{padding:24px;overflow:visible}.report button{display:none}.report .fold+div[hidden]{display:block!important}
 /* Narrower screens */
 @media(max-width:1560px){#brief .long{display:none}}
-@media(max-width:1250px){#brief{order:5;flex-basis:100%;flex-wrap:wrap}#brief .long{display:inline}.adv .wide{display:none}.adv :is(.cols,.entry>summary){grid-template-columns:38px 104px minmax(0,1fr) 62px 62px 142px}.adv .entry.news>summary{grid-template-columns:38px minmax(0,1fr) 150px}}
+@media(max-width:1250px){#brief{order:5;flex-basis:100%;flex-wrap:wrap}#brief .long{display:inline}.adv .wide{display:none}.adv :is(.cols,.entry>summary){grid-template-columns:38px 104px 126px minmax(0,1fr) 46px 58px 134px}.adv .entry.news>summary{grid-template-columns:38px minmax(0,1fr) 150px}}
 @media(max-width:1050px){.detailGrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:850px){#catalog .stock:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#newsSources,#newsTopics,#groupPolicy.stock,#groupFields>div:not([hidden]){grid-template-columns:1fr}
  body.app{height:auto;display:block}.shell{display:block}.side{border-right:0;border-bottom:1px solid var(--line)}main{overflow:visible}#top{position:static}.brand{width:auto}
- .cols,.adv .num{display:none}.entry>summary,.adv .entry>summary{grid-template-columns:38px minmax(0,1fr)}.entry>summary .subject{grid-column:2;grid-row:2}.entry>summary .when{grid-column:2}.entry.news>summary .subject{grid-row:1}}
+ .cols,.adv .num{display:none}.entry>summary,.adv .entry>summary{grid-template-columns:38px minmax(0,1fr)}.entry>summary .subject{grid-column:2;grid-row:2}.entry>summary .when,.entry>summary .cveId{grid-column:2}body:not(.adv) .cve .subject{display:block}.entry.news>summary .subject{grid-row:1}}
 @media(max-width:490px){#catalog .stock:not([hidden]){grid-template-columns:1fr}.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:8px}}
 </style>
 <body class="app">
@@ -135,12 +138,11 @@ dialog:has(#catalog){width:min(920px,96%)}
 <div id="top"><div class="bar"><h1 id="viewTitle">My threats</h1>
 <select id="period" aria-label="Period"><option value="auto" selected>Last 24 hours</option><option value="1">Last hour</option><option value="2">Last 2 hours</option><option value="8">Last 8 hours</option><option value="24">Last 24 hours</option><option value="72">Last 3 days</option><option value="168">Last 7 days</option><option value="since">Since my last visit</option><option value="range">Custom range…</option></select>
 <form id="range" hidden><input type="datetime-local" id="from" aria-label="From" required><span>to</span><input type="datetime-local" id="until" aria-label="To" required><button>Apply</button></form>
-<span class="grow"></span><button id="unreadOnly" aria-pressed="true">Unread only</button><button id="pageRead" disabled>✓ Mark shown as read</button><button id="allRead" hidden disabled>Mark all as read…</button></div>
+<span class="grow"></span><select id="reading" aria-label="Read status"><option>All statuses</option><option>Unread</option><option>Read</option><option>New</option><option>Updated</option></select><button id="pageRead" disabled>✓ Mark shown as read</button><button id="allRead" hidden disabled>Mark all as read…</button></div>
 <div class="bar"><div id="chips" role="group" aria-label="Filters"></div>
 <details class="menu" id="groupMenu"><summary id="groupLabel">Group</summary><div id="groups"></div></details>
 <select id="sev" aria-label="Severity"><option>All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Unscored</option></select>
 <select id="topic" aria-label="Topic" hidden><option value="">All topics</option></select>
-<select id="reading" aria-label="Read status"><option>All statuses</option><option>Unread</option><option>Read</option><option>New</option><option>Updated</option></select>
 <select id="order" aria-label="Sort"><option>Newest first</option><option>Highest CVSS</option><option>KEV first</option><option>Watchlist first</option><option>Highest EPSS</option><option selected>Smart Priority</option></select>
 <button id="sortHelp" aria-label="Smart Priority explained" title="P0 first, then P1–P3. Ties use KEV, EPSS, CVSS and publication time.">ⓘ</button>
 <select id="savedView" hidden aria-label="Reported scope"><option>Reported only</option><option>All tracked cases</option></select>
@@ -1185,7 +1187,6 @@ $('chips').onclick=e=>{
  filtered()
 }
 $('clear').onclick=()=>{resetFilters();filtered()}
-$('unreadOnly').onclick=()=>{$('reading').value=$('reading').value==='Unread'?'All statuses':'Unread';filtered()}
 let moreOpen=false
 $('more').onclick=()=>{moreOpen=!moreOpen;render()}
 for(const id of ['sev','topic','reading','trigger','scope','stage','savedView','older'])$(id).addEventListener('input',filtered)
@@ -1311,11 +1312,12 @@ function brief(now,windowInfo){
  const recent=returning?recentChanges(now):data.items.filter(x=>publishedIn(x,windowInfo.cut,now))
  const mine=recent.filter(x=>!x.news&&['Direct','Possible'].includes(x.matchType)&&!x.muted)
  const metrics=[['for your products',1,mine],['being exploited',1,mine.filter(x=>x.p===0)],['news',2,recent.filter(x=>x.news)]]
+ metrics.push(['All',1,[...mine,...metrics[2][2]]])
  const selected=briefView&&metrics[briefView.index]
  if(selected)$('period').value=returning?'since':'auto'
- briefName=selected?'Morning Brief · '+selected[2].length+' '+selected[0]:''
+ briefName=selected?'Morning Brief · '+(briefView.index===3?mine.length+' for your products and '+metrics[2][2].length+' news':selected[2].length+' '+selected[0]):''
  $('brief').innerHTML='<strong>Morning Brief</strong><small class="long">since '+inline(returning?visitAt(now):windowInfo.cut)+'</small>'+metrics.map(([name,target,items],i)=>
- '<button type="button" data-metric="'+i+'" data-to="'+target+'" aria-pressed="'+(briefView?.index===i)+'"'+(items.length?'':' disabled')+'><b>'+items.length+'</b> '+name+'</button>').join('')+'<button id="briefRead" title="Hide the brief until tomorrow 06:00">✓ Done</button>'
+ '<button type="button" data-metric="'+i+'" data-to="'+target+'" aria-pressed="'+(briefView?.index===i)+'"'+(items.length?'':' disabled')+(i===3?' title="Show everything from the brief in one list">All':'><b>'+items.length+'</b> '+name)+'</button>').join('')+'<button id="briefRead" title="Hide the brief until tomorrow 06:00">✓ Done</button>'
  return selected?selected[2]:null
 }
 let briefName=''
@@ -1540,22 +1542,39 @@ function whySee(x){
  if(x.matchType==='Possible')return 'Possible match with '+quoteList(x.hit)+groups+'. The record does not identify the product clearly, so check whether it is yours.'
  return x.matchType?'Only the vendor name matched: '+quoteList(x.hit)+'.':'Not on your watchlist.'
 }
+let onlyPublished=false
+// Short name of the problem. The title decides first, then the weakness type, then the description.
+const FLAWS=[['Remote code execution',/remote code execution|arbitrary code|code execution|code injection|\brce\b|\beval\(/i,[94,95]],['Command injection',/command injection|command execution|os command/i,[77,78]],['SQL injection',/sql injection|\bsqli\b/i,[89]],['Cross-site scripting',/cross.?site scripting|\bxss\b|stored script/i,[79,80]],
+ ['Unsafe deserialization',/deserializ/i,[502]],['Path traversal',/path traversal|directory traversal|zip slip/i,[22,23,35,36,73]],['File upload',/(?:unrestricted|arbitrary) (?:file )?upload|file upload/i,[434]],['Request forgery (SSRF)',/server.?side request forgery|\bssrf\b/i,[918]],['Cross-site request forgery',/cross.?site request forgery|\bcsrf\b/i,[352]],['XML external entity',/\bxxe\b|xml external/i,[611]],
+ ['Authentication bypass',/(?:missing|improper|broken) authentication|auth\w* bypass|sign.?in bypass/i,[287,288,290,306,1390]],['Privilege escalation',/privilege escalation|escalation of privilege|elevation of privilege/i,[250,266,269]],['Missing authorization',/authorization|access control|\bidor\b/i,[284,285,639,862,863]],
+ ['Memory corruption',/use.after.free|out.of.bounds|buffer overflow|heap overflow|memory corruption|type confusion|double free|integer overflow/i,[119,120,121,122,125,190,415,416,787,843]],['Denial of service',/denial.of.service|\bdos\b|exhaustion|infinite loop|crash/i,[400,401,476,770,835]],['Open redirect',/open redirect/i,[601]],['Request smuggling',/smuggling|desync/i,[444]],['Information disclosure',/disclos|information (?:leak|exposure)|exposes|enumeration|sensitive information/i,[200,201,203,209,532]],['Hard-coded credentials',/hard.?coded/i,[321,798]],['Insecure defaults',/insecure default/i,[1188]]]
+function flaw(x){
+ const by=text=>FLAWS.find(f=>f[1].test(text||''))?.[0],ids=(x.cwe||[]).map(c=>Number(/\d+/.exec(c)?.[0]))
+ return (x.title!==x.desc&&by(x.title))||FLAWS.find(f=>f[2].some(n=>ids.includes(n)))?.[0]||by(x.desc)||''
+}
+// The affected product in short: the part that matched your watchlist and how many more there are.
+function affected(x){
+ const parts=(x.product||'').split(', ').filter(Boolean),hit=p=>x.hit.find(h=>normalize(p).includes(normalize(h)))
+ const main=(!mentioned(x)&&parts.find(hit))||parts[0]||(mentioned(x)?'Another product':x.hit[0])||'Not stated',own=hit(main)||x.hit[0]
+ const note=!own?'':mentioned(x)?'names your '+x.hit.slice(0,2).join(', '):normalize(main).includes(normalize(own))?'':'matched: '+own
+ return {main,more:parts.length-1,note}
+}
 function item(x,exporting=false){
  const links=Object.entries(x.links).filter(([,url])=>/^https?:\/\//i.test(url)),out=(url,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(text)+' ↗</a>'
- const id=esc(x.id),when=t=>exporting?time(t):clock(t),open='<details class="entry '+(x.news?'news ':'')+(x.read?'read':'unread')+'" data-id="'+id+'"><summary>'
+ const id=esc(x.id),when=t=>exporting?time(t):clock(t),open='<details class="entry '+(x.news?'news ':'cve ')+(x.read?'read':'unread')+'" data-id="'+id+'"><summary>'
  if(x.news){
   const cves=[...new Set((x.title+' '+(x.desc||'')).match(/CVE-\d{4}-\d{4,}/gi)||[])].map(s=>s.toUpperCase()).slice(0,4)
   return open+'<span class="unreadDot" title="'+(x.read?'Read':'Unread')+'">'+(x.read?'':'●')+'</span><span class="subject"><span class="title">'+esc(x.title)+'</span><span class="about"><span>'+esc(Object.keys(x.links).join(' · '))+'</span>'+describe(x)+(newsPinned(x)?'<span class="star" title="Bookmarked">★</span>':'')+'</span></span><span class="when">'+when(x.t)+'</span></summary><div class="extra"><p>'+esc(x.desc||x.title)+'</p>'+
    (exporting?'<p>'+links.map(([k,u])=>out(u,k)).join(' ')+'</p>':'<div class="rowActions">'+links.map(([k,u],i)=>'<a '+(i?'':'class="primary" ')+'target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+(links.length>1?'Read on '+esc(k):'Read article')+' ↗</a>').join('')+cves.map(c=>'<button data-find="'+c+'">Show '+c+'</button>').join('')+'<button data-review="'+id+'">'+(x.read?'Mark unread':'✓ Mark read')+'</button><button data-newspin="'+id+'">'+(newsPinned(x)?'★ Remove bookmark':'☆ Bookmark')+'</button></div>')+'</div></details>'
  }
  const adv=exporting||mode()==='advanced',seen=seenAt(x),s=score(x)
- const named=mentioned(x)?'<span>Affects '+esc(x.product||'another product')+' · names your '+esc(x.hit.slice(0,2).join(', '))+'</span>':'<span>'+esc(x.product||x.hit[0]||'Product not stated')+'</span>'
+ const product=affected(x),problem=flaw(x)?'<span>'+esc(flaw(x))+'</span>':'<span class="meta">Not classified</span>'
  const groups=x.groups.slice(0,3).map(g=>'<span class="g">'+esc(g)+'</span>').join('')+(x.groups.length>3?'<span class="g" title="'+esc(x.groups.slice(3).join(', '))+'">+'+(x.groups.length-3)+'</span>':'')
- const about='<span class="about">'+(adv?'<span>'+id+'</span>':'')+named+groups+(pin(x)?'<span class="star" title="Bookmarked">★</span>':'')+reportTag(x)+
+ const about='<span class="about">'+(adv?problem:'')+groups+(pin(x)?'<span class="star" title="Bookmarked">★</span>':'')+reportTag(x)+
   (phase(x)==='New'?'':'<span class="tag topic">'+esc(phase(x))+'</span>')+(x.activity==='Updated'||adv&&x.activity?'<span class="tag '+(x.activity==='New'?'Low':'Medium')+'" title="Since your last visit">'+x.activity+'</span>':'')+(x.read?'<span>✓ Read</span>':'')+(x.returned?'<span class="returned">'+esc(x.returned)+'</span>':'')+(adv&&!exporting?'<span class="deviceSummary">'+defenderLabel(x,publicDetails.get(x.id+'@'+x.rev))+'</span>':'')+'</span>'
  const signal=x.kev?'CISA KEV':x.exploited?'Vendor':x.vcKev?'VulnCheck KEV':x.exploitCode?'Exploit code':''
  const columns=adv?'<span class="num"><span class="pill '+s+'" title="CVSS · '+s+'">'+(x.score==null?'—':Number(x.score).toFixed(1))+'</span></span><span class="num '+(x.epss>=.5?'warn':'')+'" title="FIRST EPSS · 30-day probability">'+esc(pct(x.epss))+'</span><span class="num wide">'+(signal?'<span class="tag '+(signal==='Exploit code'?'watch':'kev')+'" title="'+esc(exploitation(x))+'">'+signal+'</span>':'—')+'</span><span class="when num wide">'+when(x.t)+'</span>':''
- const summary='<span class="P p'+x.p+'" title="'+esc(reasonText(x))+'">P'+x.p+'</span>'+matchBadge(x)+'<span class="subject"><span class="title">'+esc(x.title)+'</span>'+about+'</span>'+columns+'<span class="when">'+(seen?when(seen):adv?'—':'<small>Published</small>'+when(x.t))+'</span></summary>'
+ const summary='<span class="P p'+x.p+'" title="'+esc(reasonText(x))+'">P'+x.p+'</span>'+matchBadge(x)+'<span class="cveId">'+id+'</span><span class="subject"><span class="product" title="'+esc(x.product||'')+'"><span class="title">'+esc(product.main)+'</span>'+(product.more>0?'<small>+'+product.more+' more</small>':'')+(product.note?'<small>'+esc(product.note)+'</small>':'')+'</span>'+(adv?'':problem)+about+'</span>'+columns+'<span class="when">'+(onlyPublished&&!exporting?when(x.t):seen?when(seen):'<span title="PULSE did not record when it first saw this CVE. Published '+esc(time(x.t))+'">—</span>')+'</span></summary>'
  const facts=[['Why you see it',whySee(x)],['Priority','P'+x.p+' · '+esc(reasonText(x))],['Attacks and exploits',esc(exploitation(x))||'None reported'],
   ['Seen by PULSE',seen?when(seen):'Before tracking started'],['Published',esc(dates(x).replace('Published ',''))],
   adv?['CVSS · EPSS',(x.score==null?'Unscored':esc(x.score)+' '+s)+' · '+esc(pct(x.epss))+(x.percentile==null?'':' (percentile '+esc(pct(x.percentile))+', '+esc(data.epssDate)+')')]:null,
@@ -1563,7 +1582,7 @@ function item(x,exporting=false){
   x.zimbraFix?['Zimbra Collaboration','Fixed in '+esc(x.zimbraFix.join(', '))]:null,x.action?['Required action',esc(x.action)]:null].filter(Boolean)
  const others=links.filter(([k])=>!['NVD','CVE List'].includes(k)).map(([k,u])=>out(u,k)).join('')
  const changes=reportChanges(x)
- return open+summary+'<div class="extra">'+(changes.length&&!exporting?'<p class="changed">Changed after you reported it: '+esc(changes.join(', '))+'. Update the ticket, then choose <b>Ticket updated</b>.</p>':'')+''+(isReported(x)&&!x.work.reported&&!exporting?'<p class="meta">Linked to a ticket without a saved state, so later changes are not tracked. Choose Edit report and Save to start.</p>':'')+'<div class="detailGrid"><div><p><b>'+id+'</b></p><p>'+esc(x.desc||x.title)+'</p><dl class="facts">'+facts.map(([k,v])=>pair(k,v)).join('')+'</dl>'+(adv?exploitCode(x):'')+
+ return open+summary+'<div class="extra">'+(changes.length&&!exporting?'<p class="changed">Changed after you reported it: '+esc(changes.join(', '))+'. Update the ticket, then choose <b>Ticket updated</b>.</p>':'')+''+(isReported(x)&&!x.work.reported&&!exporting?'<p class="meta">Linked to a ticket without a saved state, so later changes are not tracked. Choose Edit report and Save to start.</p>':'')+'<div class="detailGrid"><div><p><b>'+id+(x.title&&x.title!==x.desc&&x.title!==x.id?' · '+esc(x.title):'')+'</b></p><p>'+esc(x.desc||x.title)+'</p><dl class="facts">'+facts.map(([k,v])=>pair(k,v)).join('')+'</dl>'+(adv?exploitCode(x):'')+
   '<div class="sourceLinks"><small>Sources</small>'+out('https://nvd.nist.gov/vuln/detail/'+x.id,'NVD')+out('https://www.cve.org/CVERecord?id='+x.id,'CVE.org')+others+'</div>'+(exporting?'':controls(x,adv))+'</div><aside class="versionBox" data-id="'+id+'">'+versionPanel(x,exporting?{}:null,exporting)+'</aside></div></div></details>'
 }
 function controls(x,adv){
@@ -1756,12 +1775,12 @@ function render(){
   i===tab&&!alertCve&&!stat?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')
  }
  // Controls that belong to this view
- $('viewTitle').textContent=alertCve?'Alert':stat?'Statistics':titles[tab]
+ $('viewTitle').textContent=alertCve?'Alert':stat?'Statistics':briefRows?'Morning Brief':titles[tab]
  $('period').hidden=plain;$('range').hidden=plain||$('period').value!=='range'
  $('statView').hidden=!stat&&!briefRows;$('backStats').hidden=!stat;$('alertView').hidden=!alertCve
  $('statName').textContent=stat?stat.label+' · '+stat.ids.size+' CVEs':briefRows?briefName:''
  for(const id of ['groupMenu','sev','order','more'])$(id).hidden=!adv||tab===2
- $('reading').hidden=!adv;$('unreadOnly').hidden=adv||plain;$('unreadOnly').setAttribute('aria-pressed',String($('reading').value==='Unread'))
+ $('reading').hidden=!!alertCve
  $('topic').hidden=!adv||tab!==2;$('savedView').hidden=!adv||tab!==4;$('saveView').hidden=!adv||tab!==1||!!briefRows
  $('scopeLabel').hidden=tab!==1;$('sortHelp').hidden=$('order').hidden||$('order').value!=='Smart Priority'
  const extra=['stage','trigger','scope'].filter(id=>$(id).selectedIndex>0).length+($('older').checked?1:0)
@@ -1822,6 +1841,8 @@ function render(){
   const list=mentions.length?mentions:rows.filter(mentioned),high=list.filter(x=>x.p<=1).length
   return '<div class="sec mentions"><h3>'+SECTIONS[3][0]+' <b>'+list.length+'</b></h3><p>'+SECTIONS[3][1]+(high?' <span class="warn">'+high+' with P0 or P1, worth a look.</span>':'')+'</p>'+(separate?'<button data-mentions="1" aria-expanded="'+menOpen+'">'+(menOpen?'Hide':'Show '+list.length)+'</button>':'')+'</div>'
  }
+ // One meaning per column: publication dates only when no entry on the page has a first sighting.
+ onlyPublished=!adv&&shown.every(x=>x.news||!seenAt(x))
  let previousKind=-1,html=''
  for(const x of shown){
   const k=kind(x)
@@ -1831,7 +1852,7 @@ function render(){
  const nothing=exact?(lookupMessage||'No local record.'):data.busy&&!data.items.length?'Downloading sources. The first time takes a few minutes.':tab===4?'Nothing reported yet. Open an entry and choose Mark as reported.':tab===3?'No bookmarks yet. Open an entry and choose Bookmark.':tab===1&&!q&&!filtersActive()&&status==='Unread'&&source.some(x=>x.read&&!mentioned(x))?'All caught up. Everything in this period is read.':'Nothing matches. Try a longer period or clear the filters.'
  if(!shown.length)html='<div class="empty">'+esc(nothing)+(elsewhere?'<br><button data-all="1">Search all vulnerabilities</button>':'')+'</div>'
  if(separate&&mentions.length&&!menOpen)html+=mentionHead()
- $('list').innerHTML=(tab===2||!shown.length?'':'<div class="cols"><span>Priority</span><span>Match</span><span>Vulnerability</span>'+(adv?'<span>CVSS</span><span>EPSS</span><span class="wide">Exploitation</span><span class="wide">Published</span>':'')+'<span>Seen by PULSE</span></div>')+html
+ $('list').innerHTML=(tab===2||!shown.length?'':'<div class="cols"><span>Priority</span><span>Match</span><span>CVE</span>'+(adv?'<span>Affected product</span><span>CVSS</span><span>EPSS</span><span class="wide">Exploitation</span><span class="wide">Published</span>':'<span class="subject"><span>Affected product</span><span>Problem</span><span>Groups and status</span></span>')+'<span>'+(onlyPublished?'Published':'Seen by PULSE')+'</span></div>')+html
  for(const d of $('list').querySelectorAll('.entry'))d.open=open.has(d.dataset.id)
  if(expandAlert&&rows.length){expandAlert=false;const d=$('list').querySelector('.entry');opened=d.dataset.id;d.open=true}
  if(focusKey)[...document.querySelectorAll('#chips button,#brief button')].find(b=>[b.id,b.dataset.metric,b.dataset.value].includes(focusKey))?.focus({preventScroll:true})

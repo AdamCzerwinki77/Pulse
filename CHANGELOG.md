@@ -5,6 +5,8 @@
 - New layout: navigation and sources on the left, Morning Brief next to the search, full-width list.
 - **Basic** and **Advanced** views. PULSE starts in Basic and remembers each person's choice.
 - My threats is split into **Act now**, **Check today** and **Later**. Direct, Possible and Mentioned labels are visible in both views.
+- Rows show the CVE ID, the affected product and the type of problem. The full description is in the details. Read entries are greyed out.
+- **All** in Morning Brief opens the whole brief as one list. The read status filter is also in Basic.
 - **Mentioned only** entries have their own section with an explanation and a count.
 - **Mark as reported** and the **Reported** list. PULSE shows what changed after the report. **Find in Jira** opens a search in the browser.
 - Select several priorities, matches, groups and news sources at once. Save filters as a view.

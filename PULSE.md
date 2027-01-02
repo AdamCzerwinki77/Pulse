@@ -34,6 +34,7 @@ Przykład kontrolny z historii projektu. Rekord UVdesk core-framework wspomina M
 - **Morning Brief** podsumowuje ostatnie 24 godziny, w poniedziałek od piątku 00:00 czasu lokalnego. Gdy jest zapisana poprzednia wizyta, brief liczy zmiany od niej, a nagłówek podaje ten moment. Okres **Since my last visit** wybiera się osobno.
 - Licznik w briefie lub **Statistics** ma prowadzić do wpisów, które złożyły się na wynik. Statystyki obsługują 24 h, 7 i 30 dni, lokalną historię i okres od poprzedniej wizyty, gdy jest dostępny.
 - Pełny identyfikator CVE przeszukuje całą bazę z pominięciem filtrów. Przy braku rekordu aplikacja próbuje go pobrać. Błąd źródła należy odróżnić od braku wyniku.
+- Wiersz listy pokazuje numer CVE, produkt i rodzaj problemu, bez opisu. Opis jest w szczegółach. Rodzaj problemu PULSE ustala z tytułu, CWE i opisu. Gdy się nie da, pokazuje **Not classified**, a nie zgaduje.
 - **Reported** oznacza sprawę zgłoszoną poza PULSE. W sprawie zapisuje się stan sygnałów z chwili zgłoszenia (`reported.seen`), a interfejs pokazuje różnice. PULSE niczego nie wysyła do Jira.
 - **Bookmarks** i sprawy służą do dalszej pracy. **Read** oznacza zapoznanie się z informacją. Nie potwierdza wdrożenia poprawki ani zamknięcia sprawy.
 
