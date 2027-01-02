@@ -9,6 +9,7 @@
 
 - **Koniec powtarzanych alertów.** Karta PULSE otwarta przed zmianą progów przywracała stare reguły i te same wpisy wracały w powiadomieniach.
 - **Jedno miejsce na alerty.** Progi dla grup i programów są tylko w **Windows alerts**. **Watchlist** decyduje o **My threats**.
+- **Jedna karta.** Kliknięcie powiadomienia nie zostawia kolejnych kart PULSE.
 - **Karty są zgodne.** Zmiana ustawień w jednej karcie od razu działa w pozostałych.
 
 ## Co nowego w 2.21
@@ -295,7 +296,7 @@ Wartości dcount są szacunkowe. Jeżeli urządzenia mogą się powtarzać, PULS
 
 Poniższe opcje systemowe dotyczą pracy bez kont. Po włączeniu kont korzystaj z **Private alerts → Save & enable alerts** w zalogowanej karcie.
 
-Wybierz **Settings → Windows alerts → Test banner**, a później **Save & enable alerts**. Powiadomienia sprawdza serwer PULSE po każdym pobraniu danych, także przy zamkniętej karcie przeglądarki. Wystarczy otwarte okno konsoli albo działający kontener. W wariancie Docker banery pokazuje przeglądarka jako powiadomienia systemowe, dopóki karta PULSE jest otwarta, także w tle (zob. [Docker w WSL](#działanie-w-tle-docker-w-wsl)). Kliknięcie powiadomienia otwiera CVE w PULSE. Ten sam wpis wraca w alercie dopiero wtedy, gdy zmieni się jego ocena, poprawka lub sygnał wykorzystania. Pierwsze włączenie i zapis watchlisty ustalają punkt odniesienia, więc starsze wpisy nie wywołują serii powiadomień.
+Wybierz **Settings → Windows alerts → Test banner**, a później **Save & enable alerts**. Powiadomienia sprawdza serwer PULSE po każdym pobraniu danych, także przy zamkniętej karcie przeglądarki. Wystarczy otwarte okno konsoli albo działający kontener. W wariancie Docker banery pokazuje przeglądarka jako powiadomienia systemowe, dopóki karta PULSE jest otwarta, także w tle (zob. [Docker w WSL](#działanie-w-tle-docker-w-wsl)). Kliknięcie powiadomienia otwiera CVE w PULSE. Zostaje jedna karta: alert pokaże się w otwartej karcie PULSE albo nowa karta ją zastąpi. Karta z niezapisanymi zmianami zostaje bez zmian. Firefox nie pozwala zamykać kart w ten sposób, więc może otworzyć drugą. Ten sam wpis wraca w alercie dopiero wtedy, gdy zmieni się jego ocena, poprawka lub sygnał wykorzystania. Pierwsze włączenie i zapis watchlisty ustalają punkt odniesienia, więc starsze wpisy nie wywołują serii powiadomień.
 
 Przy widocznym banerze Windows usłyszysz krótki dwuton. Gdy kilka banerów pojawia się jednocześnie, sygnał towarzyszy pierwszemu.
 

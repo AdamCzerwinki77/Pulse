@@ -205,5 +205,17 @@ class AlertPreferences(unittest.TestCase):
         self.assertEqual(len(self.sent), 2)
 
 
+class BannerLinks(unittest.TestCase):
+    def test_links_ask_for_the_open_tab(self):
+        try:
+            import banner
+        except ImportError:
+            self.skipTest('no tkinter')
+        home = 'http://127.0.0.1:8765/'
+        self.assertEqual(banner.dashboard_url({'group': 'a' * 32}), home + '#open:alert-group=' + 'a' * 32)
+        self.assertEqual(banner.dashboard_url({'cve': 'CVE-2027-12345'}), home + '#open:cve=CVE-2027-12345')
+        self.assertEqual(banner.dashboard_url({'url': 'https://news.example/1'}), 'https://news.example/1')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1917,6 +1917,29 @@ async function visitAlert(){
  change(0,0,key)
 }
 window.addEventListener('hashchange',visitAlert)
+// A desktop alert always opens a new tab (#open:…). Keep only one PULSE tab: the one that was
+// just in front shows the alert and the new tab closes. A tab left in the background closes instead.
+let hiddenAt=0
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now()})
+const alertTabs='BroadcastChannel' in window?new BroadcastChannel('pulse-alert-'+(account?.name||'')):null
+function unsavedWork(){
+ const list=$('dialog').open&&/^Notification/.test($('body').querySelector('h2')?.textContent||'')
+ return [...document.querySelectorAll('dialog[open]')].some(d=>d!==$('dialog')||!list)||[...document.querySelectorAll('#list input,#list textarea')].some(e=>e.type!=='checkbox'&&e.value!==e.defaultValue)
+}
+if(alertTabs)alertTabs.onmessage=({data:x})=>{
+ if(x.shown){if(x.shown===alertTabs.asked)window.close();return}
+ if(unsavedWork())return
+ if(!online||!hiddenAt||Math.abs(hiddenAt-x.at)>1500){window.close();return}
+ history.replaceState(null,'',x.hash)
+ if($('dialog').open)$('dialog').close()
+ visitAlert()
+ alertTabs.postMessage({shown:x.id})
+}
+if(location.hash.startsWith('#open:')){
+ const hash='#'+location.hash.slice(6)
+ history.replaceState(null,'',hash)
+ if(alertTabs){alertTabs.asked=crypto.randomUUID();alertTabs.postMessage({hash,id:alertTabs.asked,at:performance.timeOrigin})}
+}
 $('leaveAlert').onclick=()=>change(1)
 function change(i,sev=0,key='',metric=null){
  // Leaving the brief gives back the period chosen before it.

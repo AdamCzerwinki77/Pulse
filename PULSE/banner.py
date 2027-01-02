@@ -14,13 +14,13 @@ import webbrowser
 def dashboard_url(payload):
     group=payload.get('group','')
     if re.fullmatch('[a-f0-9]{32}',group):
-        return 'http://127.0.0.1:8765/#alert-group='+group
+        return 'http://127.0.0.1:8765/#open:alert-group='+group  # open: = use the PULSE tab that is already open
     # News banners open the article itself; only plain HTTPS links are accepted.
     link=str(payload.get('url') or '')
     if re.fullmatch(r'https://[^\s<>"\\]{1,1000}',link): return link
     # Older running servers only include the identifier in the banner title.
     key=payload.get('cve',payload.get('title','').partition(' · ')[0])
-    return 'http://127.0.0.1:8765/'+('#cve='+key if re.fullmatch(r'CVE-[0-9]{4}-[0-9]{4,}',key) else '')
+    return 'http://127.0.0.1:8765/'+('#open:cve='+key if re.fullmatch(r'CVE-[0-9]{4}-[0-9]{4,}',key) else '')
 
 APP_ID='PULSE.SecurityDesk'
 

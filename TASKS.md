@@ -62,7 +62,8 @@ Sprawdzenia dotyczą przygotowania repozytorium. Nie wykonywano pełnego scenari
 - Przyczyna odtworzona testem: karta otwarta przed zmianą progów wysyłała stare reguły przy każdym sprawdzeniu i przywracała je na serwerze.
 - Kryteria: stara karta nie zmienia reguł, pokazany alert nie wraca bez zmiany wpisu, także po błędzie dostarczenia (najwyżej 3 próby). Progi alertów tylko w **Windows alerts**, istniejące reguły zachowane.
 - Dowód (Linux, Chromium, dane syntetyczne): 67 testów Python, 154 sprawdzenia widoku, 15 sprawdzeń z dwiema kartami, `edge219.py`, aktualizacja 2.20 → 2.22 i 2.21 → 2.22 z przycisku oraz powrót. Niezależna recenzja zgłosiła 6 usterek i 5 drobnych uwag. Poprawione oprócz jednej: przy włączonym ntfy nieudany baner może wysłać to samo na telefon do 3 razy. Ponownej recenzji nie wykonano.
-- Pozostało: próba użytkownika w Windows i testy Windows w GitHub Actions.
+- Testy Windows przeszły dla cb98b80. Dodane przed publikacją na prośbę użytkownika: kliknięcie alertu zostawia jedną kartę. Sprawdzone w oknie Chromium (Linux): karta na wierzchu, w tle, z listą powiadomień i z niezapisanym Watchlist. Edge w Windows niesprawdzony, zmiana bez niezależnej recenzji.
+- Pozostało: próba użytkownika w Windows.
 
 ### P-011 · PULSE 2.21, odświeżenie interfejsu
 

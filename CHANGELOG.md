@@ -5,6 +5,7 @@
 - Fixed: the same Windows alert came back after every check. A PULSE tab opened before the alert thresholds changed kept restoring the old ones.
 - Fixed: an alert that was slow to appear could be shown again after every check.
 - Alert thresholds are only in **Windows alerts**. **Watchlist** now sets what appears in **My threats**. Existing rules are kept.
+- Clicking a Windows alert no longer leaves another PULSE tab open. The open tab shows the alert, or the new tab replaces it.
 - Changes to the watchlist and alerts apply at once in all open tabs of the browser.
 
 ## 2.21 · 2027-01-02
