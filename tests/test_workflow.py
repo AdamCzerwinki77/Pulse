@@ -77,7 +77,9 @@ class AlertPreferences(unittest.TestCase):
         self.items, self.sent = [], []
 
     def db(self):
-        return sqlite3.connect(self.path)
+        connection = sqlite3.connect(self.path)
+        self.addCleanup(connection.close)  # Windows cannot delete an open file
+        return connection
 
     def cycle(self, **body):
         def deliver(db, payload, desktop):
