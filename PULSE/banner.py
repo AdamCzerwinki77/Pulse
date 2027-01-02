@@ -22,6 +22,41 @@ def dashboard_url(payload):
     key=payload.get('cve',payload.get('title','').partition(' · ')[0])
     return 'http://127.0.0.1:8765/'+('#open:cve='+key if re.fullmatch(r'CVE-[0-9]{4}-[0-9]{4,}',key) else '')
 
+PAGE_TITLE='Pulse / Security desk'
+BROWSERS=('Chrome_WidgetWin_1','MozillaWindowClass')  # Edge and Chrome, Firefox
+
+def focus_pulse():
+    """Bring the browser window whose current tab is PULSE to the front. Windows allows it after a click here."""
+    user=ct.windll.user32
+    found=[]
+    def check(hwnd,_):
+        title,name=ct.create_unicode_buffer(300),ct.create_unicode_buffer(100)
+        user.GetWindowTextW(wt.HWND(hwnd),title,300)
+        user.GetClassNameW(wt.HWND(hwnd),name,100)
+        if user.IsWindowVisible(wt.HWND(hwnd)) and title.value.startswith(PAGE_TITLE) and name.value in BROWSERS:
+            found.append(hwnd)
+        return True
+    user.EnumWindows(ct.WINFUNCTYPE(wt.BOOL,wt.HWND,wt.LPARAM)(check),0)
+    if not found: return False
+    hwnd=wt.HWND(found[0])
+    if user.IsIconic(hwnd): user.ShowWindow(hwnd,9)
+    return bool(user.SetForegroundWindow(hwnd))
+
+def open_link(payload,focus=focus_pulse,browser=webbrowser.open):
+    """Show the alert in the PULSE tab that is already open, otherwise in a new one."""
+    url=dashboard_url(payload)
+    home,_,target=url.partition('#open:')
+    if home=='http://127.0.0.1:8765/':
+        try:
+            if focus():
+                if not target: return
+                # The server passes the alert to the tab and answers 1 when the tab has taken it.
+                print(json.dumps(dict(open='#'+target)),flush=True)
+                if sys.stdin.buffer.readline().strip()==b'1': return
+        except (OSError,ValueError):
+            pass
+    browser(url)
+
 APP_ID='PULSE.SecurityDesk'
 
 # The script is constant. Feed-derived text travels only as XML on stdin.
@@ -92,7 +127,9 @@ def show(payload):
     label(body,payload['title'],'#f1f5fb',11,True).pack(fill='x',pady=(px(4),0))
     label(body,payload['message'],'#bbcadc',10).pack(fill='x',pady=px(4))
     def open_dashboard():
-        webbrowser.open(dashboard_url(payload))
+        root.withdraw()
+        root.update()
+        open_link(payload)
         root.destroy()
     action=f"View all {payload['groupCount']}  →" if payload.get('group') else 'Open article  →' if payload.get('url') else 'Open PULSE  →'
     button(body,action,open_dashboard).pack(anchor='w')

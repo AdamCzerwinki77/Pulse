@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulse / Security desk</title>
 <style>
-/* PULSE 2.22 */
+/* PULSE 2.23 */
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#0b111a;color:#e8eef7;font:14px/1.5 "Segoe UI",system-ui,sans-serif;--side:#0f1724;--panel:#121c2b;--muted:#9babc0;--line:#253145;--mint:#58e6bf;color-scheme:dark}
 button,select,input{font:inherit;background:#162133;color:inherit;border:1px solid #303e52;border-radius:7px;padding:7px 12px;min-width:0}
@@ -149,7 +149,7 @@ body.app>header :is(button,input),#top :is(.bar,#advanced) :is(button,select,inp
 <div data-only="advanced"><button data-tab="0">All vulnerabilities</button><h4>Saved views</h4><div id="savedViews"></div><h4>Tools</h4><button id="stats">Statistics</button><button id="save">Export HTML</button></div>
 <details id="settings"><summary>Settings</summary><div class="sub"><button id="edit">Watchlist</button><button id="alerts">Windows alerts</button><button id="jiraSettings">Jira connection</button></div></details>
 <button id="rules">Guide</button></nav>
-<div class="foot"><details id="feeds"><summary id="health"><span><span id="healthDot">●</span> <span id="healthText">Connecting…</span><small id="stamp">Loading local data…</small></span></summary><div class="sub"><button id="refresh">↻ Check now</button><div id="feedList"></div><small>SECURITY DESK · 2.22</small></div></details></div></div>
+<div class="foot"><details id="feeds"><summary id="health"><span><span id="healthDot">●</span> <span id="healthText">Connecting…</span><small id="stamp">Loading local data…</small></span></summary><div class="sub"><button id="refresh">↻ Check now</button><div id="feedList"></div><small>SECURITY DESK · 2.23</small></div></details></div></div>
 <main id="main">
 <aside id="releaseNotice" role="status" hidden><strong class="mint" id="releaseTitle"></strong><button class="push" id="releaseView">View changelog</button><button id="releaseLater">Later</button></aside>
 <div id="top"><div class="bar"><h1 id="viewTitle">My threats</h1>
@@ -1079,7 +1079,7 @@ function showNotification(x){
  open.onclick=()=>{
  box.hidden=true
  if(openGroupAlert(x))return
- if(x.cve){if(location.hash==='#cve='+x.cve)visitAlert();else location.hash='#cve='+x.cve}
+ if(x.cve){showAlert('#cve='+x.cve)}
  else if(/^https:\/\//.test(x.url||''))window.open(x.url,'_blank','noopener')
  }
  box.append(text,open,close);box.hidden=false
@@ -1090,7 +1090,7 @@ function showNotification(x){
  n.onclick=()=>{
   window.focus();n.close()
   if(openGroupAlert(x))return
-  if(x.cve){if(location.hash==='#cve='+x.cve)visitAlert();else location.hash='#cve='+x.cve}
+  if(x.cve){showAlert('#cve='+x.cve)}
   else if(/^https:\/\//.test(x.url||''))window.open(x.url,'_blank','noopener')
  }
 }
@@ -1891,9 +1891,14 @@ function clearAlert(){
 }
 function openGroupAlert(x){
  if(!/^[a-f0-9]{32}$/.test(x.group||''))return false
- const hash='#alert-group='+x.group
- if(location.hash===hash)visitAlert();else location.hash=hash
+ showAlert('#alert-group='+x.group)
  return true
+}
+// Without a new history entry, so that the browser still lets PULSE close this tab.
+function showAlert(hash){
+ history.replaceState(null,'',hash)
+ if($('dialog').open)$('dialog').close()
+ visitAlert()
 }
 async function visitAlert(){
  const hash=location.hash
@@ -1930,11 +1935,14 @@ if(alertTabs)alertTabs.onmessage=({data:x})=>{
  if(x.shown){if(x.shown===alertTabs.asked)window.close();return}
  if(unsavedWork())return
  if(!online||!hiddenAt||Math.abs(hiddenAt-x.at)>1500){window.close();return}
- history.replaceState(null,'',x.hash)
- if($('dialog').open)$('dialog').close()
- visitAlert()
+ showAlert(x.hash)
  alertTabs.postMessage({shown:x.id})
 }
+// A click on a desktop alert brings this window to the front, and the tab asks what to show.
+setInterval(async()=>{
+ if(document.hidden||account||!online||data.alerts?.delivery?.mode!=='windows'||unsavedWork())return
+ try{const {hash}=await post('/open',{tab:true});if(hash)showAlert(hash)}catch{}
+},1000)
 if(location.hash.startsWith('#open:')){
  const hash='#'+location.hash.slice(6)
  history.replaceState(null,'',hash)
@@ -2200,7 +2208,7 @@ function setupUpdates(){
    x.error?'<p class="warn">'+esc(x.error)+'</p>'+info+auth:
    !x.configured?info+auth:ready?'<h3>Version '+esc(x.version)+' is available</h3><pre id="releaseNotes">'+esc(x.notes||'No release notes provided.')+'</pre>'+(x.manual?'<p class="warn">'+esc(x.manual)+'</p>':''):
    '<p class="mint">PULSE is up to date.</p>'
-  body.innerHTML='<small>PULSE '+esc(x.current||'2.22')+(x.repo?' · '+esc(x.repo):'')+'</small>'+content+
+  body.innerHTML='<small>PULSE '+esc(x.current||'2.23')+(x.repo?' · '+esc(x.repo):'')+'</small>'+content+
    '<div class="row">'+(ready?(x.manual?'':'<button class="primary" id="releaseInstall">Update now</button>')+'<button id="releaseDismiss">Later</button>':'')+
    '<button id="releaseCheck" '+(checking?'disabled':'')+'>Check for updates</button></div>'
   $('releaseCheck').onclick=()=>check('check')

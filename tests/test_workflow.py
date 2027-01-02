@@ -1,11 +1,14 @@
 from contextlib import closing
 import datetime as dt
+import io
 import json
 from pathlib import Path
 import sqlite3
 import sys
 import tempfile
+import threading
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'PULSE'))
@@ -215,6 +218,35 @@ class BannerLinks(unittest.TestCase):
         self.assertEqual(banner.dashboard_url({'group': 'a' * 32}), home + '#open:alert-group=' + 'a' * 32)
         self.assertEqual(banner.dashboard_url({'cve': 'CVE-2027-12345'}), home + '#open:cve=CVE-2027-12345')
         self.assertEqual(banner.dashboard_url({'url': 'https://news.example/1'}), 'https://news.example/1')
+
+    def test_click_uses_the_open_window(self):
+        try:
+            import banner
+        except ImportError:
+            self.skipTest('no tkinter')
+        cve, opened = {'cve': 'CVE-2027-12345'}, []
+        for focus, answer, expected in ((True, b'1', 0), (True, b'0', 1), (True, b'', 1), (False, b'1', 1)):
+            opened.clear()
+            out = io.StringIO()
+            with mock.patch('sys.stdin', mock.Mock(buffer=io.BytesIO(answer + b'\n'))), mock.patch('sys.stdout', out):
+                banner.open_link(cve, lambda: focus, opened.append)
+            self.assertEqual(len(opened), expected)
+            self.assertEqual('#cve=CVE-2027-12345' in out.getvalue(), focus)
+        opened.clear()
+        banner.open_link({'url': 'https://news.example/1'}, self.fail, opened.append)
+        self.assertEqual(opened, ['https://news.example/1'])
+
+    def test_server_passes_the_alert_to_one_tab(self):
+        self.assertFalse(workflow.ask_open_tab('#cve=<script>', 0))
+        self.assertFalse(workflow.ask_open_tab('#cve=CVE-2027-12345', .05))
+        self.assertIsNone(workflow.take_open_tab())  # too late: a new tab has opened
+        timer = threading.Timer(.05, lambda: taken.append(workflow.take_open_tab()))
+        taken = []
+        timer.start()
+        self.assertTrue(workflow.ask_open_tab('#cve=CVE-2027-12345', 2))
+        timer.join()
+        self.assertEqual(taken, ['#cve=CVE-2027-12345'])
+        self.assertIsNone(workflow.take_open_tab())
 
 
 if __name__ == '__main__':

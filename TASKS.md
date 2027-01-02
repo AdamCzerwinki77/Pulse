@@ -56,6 +56,12 @@ Sprawdzenia dotyczą przygotowania repozytorium. Nie wykonywano pełnego scenari
 
 ## Otwarte zadania
 
+### P-013 · PULSE 2.23, alert w otwartym oknie
+
+- D4, K5. Koordynator. Użytkownik potwierdził, że po 2.22 alerty się nie powtarzają. Zgłosił, że **Open PULSE** nadal otwiera nową kartę mimo otwartej.
+- Przypuszczenie, niepotwierdzone: w Windows zasłonięta lub zminimalizowana karta jest dla przeglądarki ukryta, więc rozpoznanie po widoczności zawodzi.
+- Kryteria: kliknięcie banera wyciąga okno z PULSE i pokazuje w nim alert. Bez takiego okna lub przy niezapisanych zmianach otwiera się nowa karta.
+
 ### P-012 · PULSE 2.22, powtarzane alerty
 
 - D4, K5. Koordynator. Zgłoszenie użytkownika: ten sam zbiorczy alert wraca co kilka minut, progi grup są w dwóch miejscach.

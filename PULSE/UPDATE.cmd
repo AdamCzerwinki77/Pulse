@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title PULSE 2.22 - aktualizacja
+title PULSE 2.23 - aktualizacja
 cd /d "%~dp0" || exit /b 1
 set "runner=py -3"
 py -3 -I -B -c "import sys; sys.exit(sys.version_info[:2] < (3,11))" >nul 2>&1

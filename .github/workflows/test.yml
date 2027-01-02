@@ -14,5 +14,6 @@ jobs:
           python-version: '3.12'
       - run: python -B -m unittest discover tests
       - run: python -B tests/edge219.py
+      - run: python -B tests/open_tab_windows.py
       - run: .\PULSE\START.cmd --check
       - run: python -B tools/build_release.py

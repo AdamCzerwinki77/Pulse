@@ -1,9 +1,13 @@
-# PULSE 2.22 · Security Desk
+# PULSE 2.23 · Security Desk
 
 **PULSE zbiera nowe podatności i wiadomości o incydentach w jednym lokalnym dashboardzie.** Pobiera je bezpośrednio z oficjalnej listy CVE, komunikatów producentów, katalogów wykorzystywanych luk i serwisów branżowych. Na początek otwórz **My threats**. Zobaczysz wpisy powiązane z oprogramowaniem z Twojego katalogu. PULSE porównuje publiczne zgłoszenia z listą produktów. Nie skanuje Twojej stacji.
 
 **Windows 10/11** · **Python 3.11+** · **Edge lub Chrome** · **Dostęp do internetu** · opcjonalnie **Docker w WSL** do pracy w tle
 
+
+## Co nowego w 2.23
+
+- **Alert w otwartym oknie.** Kliknięcie powiadomienia wyciąga na wierzch okno przeglądarki z PULSE, także zasłonięte lub zminimalizowane, i pokazuje w nim alert.
 
 ## Co nowego w 2.22
 
@@ -296,7 +300,7 @@ Wartości dcount są szacunkowe. Jeżeli urządzenia mogą się powtarzać, PULS
 
 Poniższe opcje systemowe dotyczą pracy bez kont. Po włączeniu kont korzystaj z **Private alerts → Save & enable alerts** w zalogowanej karcie.
 
-Wybierz **Settings → Windows alerts → Test banner**, a później **Save & enable alerts**. Powiadomienia sprawdza serwer PULSE po każdym pobraniu danych, także przy zamkniętej karcie przeglądarki. Wystarczy otwarte okno konsoli albo działający kontener. W wariancie Docker banery pokazuje przeglądarka jako powiadomienia systemowe, dopóki karta PULSE jest otwarta, także w tle (zob. [Docker w WSL](#działanie-w-tle-docker-w-wsl)). Kliknięcie powiadomienia otwiera CVE w PULSE. Zostaje jedna karta: alert pokaże się w otwartej karcie PULSE albo nowa karta ją zastąpi. Karta z niezapisanymi zmianami zostaje bez zmian. Firefox nie pozwala zamykać kart w ten sposób, więc może otworzyć drugą. Ten sam wpis wraca w alercie dopiero wtedy, gdy zmieni się jego ocena, poprawka lub sygnał wykorzystania. Pierwsze włączenie i zapis watchlisty ustalają punkt odniesienia, więc starsze wpisy nie wywołują serii powiadomień.
+Wybierz **Settings → Windows alerts → Test banner**, a później **Save & enable alerts**. Powiadomienia sprawdza serwer PULSE po każdym pobraniu danych, także przy zamkniętej karcie przeglądarki. Wystarczy otwarte okno konsoli albo działający kontener. W wariancie Docker banery pokazuje przeglądarka jako powiadomienia systemowe, dopóki karta PULSE jest otwarta, także w tle (zob. [Docker w WSL](#działanie-w-tle-docker-w-wsl)). Kliknięcie powiadomienia otwiera CVE w PULSE. Jeśli PULSE jest wybraną kartą w oknie przeglądarki, także zasłoniętym lub zminimalizowanym, to okno wyjdzie na wierzch i pokaże alert. Jeśli PULSE jest schowany za inną kartą, otworzy się nowa karta, a stara zamknie się, o ile przeglądarka na to pozwoli. Karta z niezapisanymi zmianami zostaje bez zmian. Wpis z Centrum powiadomień zawsze otwiera się w nowej karcie. Ten sam wpis wraca w alercie dopiero wtedy, gdy zmieni się jego ocena, poprawka lub sygnał wykorzystania. Pierwsze włączenie i zapis watchlisty ustalają punkt odniesienia, więc starsze wpisy nie wywołują serii powiadomień.
 
 Przy widocznym banerze Windows usłyszysz krótki dwuton. Gdy kilka banerów pojawia się jednocześnie, sygnał towarzyszy pierwszemu.
 

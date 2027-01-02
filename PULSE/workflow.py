@@ -102,6 +102,24 @@ def enrich(c,items,private=None):
 
 import sys
 from pathlib import Path
+open_tab=threading.Condition()
+open_request=dict(hash=None)
+
+def ask_open_tab(target,wait=3):
+    """Offer a clicked alert to the PULSE tab in front. True when the tab has taken it."""
+    if not re.fullmatch(r'#(?:alert-group=[a-f0-9]{32}|cve=CVE-[0-9]{4}-[0-9]{4,})',str(target)): return False
+    with open_tab:
+        open_request['hash']=target
+        taken=open_tab.wait_for(lambda: open_request['hash']!=target,wait)
+        if not taken: open_request['hash']=None
+        return taken
+
+def take_open_tab():
+    with open_tab:
+        target,open_request['hash']=open_request['hash'],None
+        open_tab.notify_all()
+        return target
+
 slots=set()
 slot_lock=threading.Lock()
 
@@ -118,12 +136,18 @@ def banner(payload):
                                   stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                                   creationflags=subprocess.CREATE_NO_WINDOW) as proc:
                 proc.stdin.write((json.dumps(dict(payload,slot=slot))+'\n').encode())
-                proc.stdin.close()
+                proc.stdin.flush()
                 result=proc.stdout.readline()
                 if result: outcome.update(json.loads(result))
                 else: outcome['error']=proc.stderr.read().decode(errors='replace')[-350:]
                 ready.set()
+                for line in proc.stdout:
+                    answer=ask_open_tab(json.loads(line).get('open'))
+                    proc.stdin.write(b'1\n' if answer else b'0\n')
+                    proc.stdin.flush()
                 proc.wait()
+        except (OSError,ValueError) as e:
+            logging.getLogger('pulse').warning('banner %r',e)
         finally:
             ready.set()
             with slot_lock: slots.discard(slot)

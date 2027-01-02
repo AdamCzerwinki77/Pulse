@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.23 · 2027-01-02
+
+- Clicking a Windows alert brings the browser window with PULSE to the front, also when it is covered or minimized, and shows the alert there. A new tab opens only when PULSE is not the current tab of any window.
+
 ## 2.22 · 2027-01-02
 
 - Fixed: the same Windows alert came back after every check. A PULSE tab opened before the alert thresholds changed kept restoring the old ones.

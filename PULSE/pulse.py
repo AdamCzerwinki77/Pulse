@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parent
 PORT = 8765
-VERSION = '2.22'
+VERSION = '2.23'
 REV_FORMAT = '2'  # bump when the rev fingerprint changes; browsers carry read marks over
 URL = f'http://127.0.0.1:{PORT}'
 HOSTS = {f'127.0.0.1:{PORT}',f'localhost:{PORT}'}
@@ -486,7 +486,7 @@ class Handler(BaseHTTPRequestHandler):
         host=self.headers.get('Host')
         if host not in HOSTS or self.headers.get('Origin')!='http://'+host: return self.send_error(403)
         if not accounts.authorize(self):return
-        if self.path in ('/updates','/defender-preview','/lookup','/case','/alerts','/draft','/teams-preview','/teams-send','/versions','/state','/jira'):
+        if self.path in ('/updates','/defender-preview','/lookup','/case','/alerts','/draft','/teams-preview','/teams-send','/versions','/state','/jira','/open'):
             if self.headers.get_content_type()!='application/json': return self.send_error(415)
             try:
                 length=int(self.headers.get('Content-Length',0))
@@ -500,6 +500,8 @@ class Handler(BaseHTTPRequestHandler):
                     result=update_service.handle(body,self.user,VERSION,lambda: threading.Thread(target=hand_over,daemon=True).start())
                 elif self.path=='/lookup':
                     result=lookup_cve(body['id'])
+                elif self.path=='/open':
+                    result={'hash':None if self.user else workflow.take_open_tab()}
                 elif self.path=='/state':
                     with self.ui_db() as c: result=state.save(c,body)
                 elif self.path=='/teams-preview':
