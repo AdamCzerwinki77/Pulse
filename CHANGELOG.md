@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.21 · 2027-01-01
+## 2.21 · 2027-01-02
 
 - New layout: navigation and sources on the left, Morning Brief next to the search, full-width list.
 - **Basic** and **Advanced** views. PULSE starts in Basic and remembers each person's choice.
