@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title PULSE 2.21 - close this window to stop
+title PULSE 2.22 - close this window to stop
 cd /d "%~dp0" || exit /b 1
 set "PULSE_TEAMS_WORKFLOW_URL="
 set "PULSE_TEAMS_DESTINATION="
@@ -20,7 +20,7 @@ if errorlevel 1 goto failed
 %runner% -B -c "import tkinter" >nul 2>&1
 if errorlevel 1 echo Warning: tkinter missing. Windows banners unavailable.
 if /i "%~1"=="--check" exit /b 0
-echo PULSE 2.21 - http://127.0.0.1:8765/
+echo PULSE 2.22 - http://127.0.0.1:8765/
 echo Keep this window open or minimized. Close it to stop.
 rem One line: an update may replace this file right after PULSE exits.
 %runner% -B pulse.py && exit /b 0

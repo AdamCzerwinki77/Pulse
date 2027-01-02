@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import re
+import sqlite3
 import subprocess
 import threading
 import time
@@ -127,7 +128,12 @@ def banner(payload):
             ready.set()
             with slot_lock: slots.discard(slot)
     threading.Thread(target=worker,daemon=True).start()
-    if not ready.wait(9) or not outcome.get('visible'):
+    if not ready.wait(9):
+        # Slow to start, for example while it is being scanned. It will still appear, so
+        # calling this a failure would show the same alert again after every check.
+        logging.getLogger('pulse').warning('banner slow to start')
+        return {'visible':True,'slow':True}
+    if not outcome.get('visible'):
         raise OSError(outcome.get('error','Desktop banner unavailable'))
     return outcome
 
@@ -149,6 +155,7 @@ def summary(x,count):
                 message=short(x.get('title') or x.get('desc') or reason,95)+score,urgent=reason!='Bookmark update')
 
 FORMAT_KEY,FORMAT='__format','2.11-rev2'
+TRIES_KEY,TRIES,RETRY='__tries',3,240  # failed deliveries: {id: [tries, time of the last one]}
 
 def grouped_alert(c, top, entries):
     payload=summary(top,len(entries))
@@ -183,7 +190,13 @@ def alert_cycle(db,snapshot,body,deliver=notify.deliver):
             saved=body['watchlist']
             if len(json.dumps(saved))>1500000: raise ValueError('Watchlist too large')
             earlier=matcher.Watchlist(read(c,'preferences',watch_key,None))
-            put(c,watch_key,{'rules':saved.get('rules') or {},'muted':saved.get('muted') or []})
+            # A tab opened before the rules changed still sends the old ones. Taking them would
+            # announce the same entries again every time two tabs take turns. Releases up to
+            # 2.21 send no stamp, so their checks cannot tell which rules are newer.
+            stored,at=read(c,'preferences',watch_key,None),body.get('watchlistAt')
+            if type(at) is not int: at=-1 if settings is None else 0
+            if not stored or at>=(stored.get('at') or 0):
+                put(c,watch_key,{'rules':saved.get('rules') or {},'muted':saved.get('muted') or [],'at':max(at,0)})
         watch=matcher.Watchlist(read(c,'preferences',watch_key,None))
         previous=read(c,'preferences',config_key,{'enabled':True})
         config=previous if settings is None else settings
@@ -201,53 +214,76 @@ def alert_cycle(db,snapshot,body,deliver=notify.deliver):
         first=old.get(FORMAT_KEY)!=FORMAT
         current={FORMAT_KEY:FORMAT}
         changed,fresh=[],set()
+        now=time.time()
+        tries=old.get(TRIES_KEY) or {}
+        def undo(key):
+            if key in old: current[key]=old[key]
+            else: current.pop(key,None)
+        def waiting(key):
+            # A few open tabs can check many times a minute. Give the desktop time to recover.
+            if settings is not None or now-tries.get(key,[0,0])[1]>=RETRY: return False
+            undo(key)
+            return True
         for x in snapshot()['items']:
             key=x['id']
+            # An announced entry stays known when it stops matching, so it is not new when it returns.
+            if key in old and (old[key]==['news'] or old[key][3]): current[key]=old[key]
             if x.get('news'):
                 if not config['news']: continue
                 hit=matcher.news_hit(x,watch,preferences=config.get('newsPreferences'))
                 if not hit: continue
                 x['newsHit']=hit
                 current[key]=['news']
-                if key not in old: changed.append(x)
+                if key not in old and not waiting(key): changed.append(x)
                 continue
             direct,blocked,_=matcher.classify(x,watch)
             x['matched']=direct
             hot=matcher.urgent(x)
             pin=x.get('work',{}).get('pinned',False)
             if (pin and blocked) or not (pin or direct): continue
-            current[key]=[x['rev'],hot,x.get('epss'),direct]
+            prev=old.get(key)
+            if prev==['news']: prev=None
+            # Announced once stays announced, also for a bookmark that is below the threshold for a while.
+            current[key]=[x['rev'],hot,x.get('epss'),direct or bool(prev and prev[3])]
             if body.get('saveNews') and earlier:
                 was,held,_=matcher.classify(x,earlier)
                 if not was and not (pin and not held): fresh.add(key)
-            prev=old.get(key)
-            if prev==['news']: prev=None
             if (direct and (not prev or not prev[3])) or (prev and (prev[:2]!=current[key][:2] or
                   (prev[2] is not None and x.get('epss') is not None and x['epss']-prev[2]>=.09999999))):
-                changed.append(x)
+                if not waiting(key): changed.append(x)
         if settings is not None and previous.get('enabled') and body.get('saveNews') and not first:
             # Saving alert preferences must not acknowledge pending CVE changes. Entries
             # that only the new rules cover start from now and are not announced.
             current={**{k:v for k,v in old.items() if v!=['news']},
                      **{k:v for k,v in current.items() if v==['news'] or k in fresh}}
+        pending={k:v for k,v in tries.items() if k not in {x['id'] for x in changed} and now-v[1]<RETRY}
+        if pending and settings is None: current[TRIES_KEY]=pending
         if changed and settings is None and not first:
-            # The private queue uses its own SQLite connection.
-            if deliver is notify.enqueue:c.commit()
+            # Saved before anything is shown: a later error must not repeat a visible alert.
+            put(c,baseline_key,current)
+            c.commit()
+            failed=False
             incidents=[x for x in changed if x.get('news')]
             others=[x for x in changed if not x.get('news')]
-            try:
-                if incidents:
-                    newest=max(incidents,key=lambda x:matcher.published(x))
-                    deliver(db,grouped_alert(c,newest,incidents),banner)
-                    if others:
-                        old.update({x['id']:current[x['id']] for x in incidents})
-                        put(c,baseline_key,old)
-                        c.commit()
-                if others:
-                    top=max(others,key=lambda x:(bool(x.get('kev') or x.get('exploited') or x.get('vcKev')),bool(x.get('exploitCode')),bool(x.get('news')),x.get('score') or 0,x.get('epss') or 0))
-                    deliver(db,grouped_alert(c,top,others),banner)
-            except (OSError,subprocess.SubprocessError):
+            for entries in (incidents,others):
+                if not entries: continue
+                if entries is incidents: top=max(entries,key=lambda x:matcher.published(x))
+                else: top=max(entries,key=lambda x:(bool(x.get('kev') or x.get('exploited') or x.get('vcKev')),bool(x.get('exploitCode')),x.get('score') or 0,x.get('epss') or 0))
+                try: deliver(db,grouped_alert(c,top,entries),banner)
+                except (OSError,subprocess.SubprocessError,sqlite3.Error) as e:
+                    logging.getLogger('pulse').warning('alert not shown %r',e)
+                    c.rollback()
+                    failed=True
+                    for x in entries:
+                        count=tries.get(x['id'],[0,0])[0]+1
+                        if count<TRIES:
+                            undo(x['id'])
+                            pending[x['id']]=[count,now]
+            if failed:
+                current.pop(TRIES_KEY,None)
+                if pending: current[TRIES_KEY]=pending
                 config['error']='Windows notification delivery failed'
+                put(c,baseline_key,current)
                 put(c,config_key,config)
                 return config
         if first or old!=current: put(c,baseline_key,current)

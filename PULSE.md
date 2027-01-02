@@ -1,6 +1,6 @@
 # PULSE Security Desk — założenia i odbiór zmian
 
-**Punkt odniesienia: wydanie 2.21 dla Windows.** Ten dokument służy głównemu agentowi do oceny zmian. [AGENTS.md](AGENTS.md) określa zasady współpracy, [TASKS.md](TASKS.md) zawiera przydziały i dowody odbioru, a [README aplikacji](PULSE/README.md) opisuje obsługę i konfigurację.
+**Punkt odniesienia: wydanie 2.22 dla Windows.** Ten dokument służy głównemu agentowi do oceny zmian. [AGENTS.md](AGENTS.md) określa zasady współpracy, [TASKS.md](TASKS.md) zawiera przydziały i dowody odbioru, a [README aplikacji](PULSE/README.md) opisuje obsługę i konfigurację.
 
 ## 1. Po co powstał PULSE
 
@@ -19,6 +19,7 @@ Przykład kontrolny z historii projektu. Rekord UVdesk core-framework wspomina M
 | 2.15 | Lokalny import CSV z Defendera, grupa Defender Inventory, wersje i oszacowanie liczby urządzeń na podstawie ostatniego importu. |
 | 2.16 | Osobiste reguły alertów Breaking News według źródeł, kategorii, słów i wykluczeń. |
 | 2.17 | Mentioned only, niezależne ukrywanie wzmianek i wyciszanie ich alertów, pomijanie nieuzasadnionych oszacowań urządzeń. |
+| 2.22 | Koniec powtarzanych alertów ze starej karty, progi alertów tylko w Windows alerts, ustawienia zgodne między kartami. |
 | 2.21 | Widoki Basic i Advanced, kolejka Act now / Check today / Later, osobna sekcja Mentioned only, zgłoszenia ze zmianami po zgłoszeniu, wielokrotny wybór filtrów, krótkie okresy i zakres dat. |
 | 2.20 | Bazy, profile i logi w folderze `data`, przenoszone przez aktualizator i przy powrocie do starszej wersji. |
 | 2.19 | Katalog firmowy poza kodem, przykładowy katalog w paczce, aktualizacje z GitHub Releases w aplikacji i powrót do poprzedniej wersji. |

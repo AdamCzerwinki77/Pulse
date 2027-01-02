@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulse / Security desk</title>
 <style>
-/* PULSE 2.21 */
+/* PULSE 2.22 */
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#0b111a;color:#e8eef7;font:14px/1.5 "Segoe UI",system-ui,sans-serif;--side:#0f1724;--panel:#121c2b;--muted:#9babc0;--line:#253145;--mint:#58e6bf;color-scheme:dark}
 button,select,input{font:inherit;background:#162133;color:inherit;border:1px solid #303e52;border-radius:7px;padding:7px 12px;min-width:0}
@@ -102,8 +102,7 @@ dialog:has(#catalog){width:min(920px,96%)}
 #catalog .stock:not([hidden]){grid-template-columns:minmax(160px,1.4fr) minmax(100px,1fr) repeat(2,minmax(178px,1fr))}
 .stock :is(.build,select,input[type=number]){width:100%;min-width:0;font-size:13px;padding:7px}.stock .rule{display:flex;gap:4px}.stock input[type=number]{max-width:65px}
 .stock:has(input:checked) label small{color:#99afc9}.stock:has(input:not(:checked)[type=checkbox]){opacity:.62}
-#groupPolicy.stock{display:grid;grid-template-columns:1fr 2fr;gap:12px;padding:12px;background:#101926;border:1px solid var(--line);border-radius:8px;align-items:end}
-#groupFields>div:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#groupPolicy select{height:36px}
+button.text{border:0;background:none;padding:0;min-height:0;height:auto;font:inherit;color:var(--mint);text-decoration:underline;cursor:pointer}
 .mentionChoices{display:flex;gap:8px 20px;flex-wrap:wrap;margin:8px 0}
 .newsToggle,#newsTopics label{display:flex;align-items:center;gap:8px;padding:5px 0}.newsToggle{font-weight:600;margin:12px 0}.newsToggle input,#newsTopics input{min-width:0;width:16px;height:16px;padding:0;accent-color:#58e6bf}
 .alertRow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.alertRow small{display:block;color:var(--muted);font-size:13px}.alertRow .rule{display:flex;gap:6px;flex:none}.alertRow select{width:250px;max-width:52vw;height:34px;padding:0 8px;font-size:14px}.alertRow input{width:70px;height:34px;padding:0 8px;font-size:14px}#alertSearch{width:100%;height:36px;margin:2px 0 4px}#body h4{margin:18px 0 4px;font-size:14px;color:var(--muted);font-weight:600}.mentionLine{display:flex;gap:9px;align-items:center;margin:14px 0}.mentionLine input{flex:none}
@@ -134,7 +133,7 @@ body.app>header :is(button,input),#top :is(.bar,#advanced) :is(button,select,inp
 @media(max-width:1560px){#brief .long{display:none}}
 @media(max-width:1250px){#brief{order:5;flex-basis:100%;flex-wrap:wrap}#brief .long{display:inline}.adv .wide{display:none}.adv :is(.cols,.entry>summary){grid-template-columns:38px 104px 126px minmax(0,1fr) 46px 58px 134px}.adv .entry.news>summary{grid-template-columns:38px minmax(0,1fr) 150px}}
 @media(max-width:1050px){.detailGrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:850px){#catalog .stock:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#newsSources,#newsTopics,#groupPolicy.stock,#groupFields>div:not([hidden]){grid-template-columns:1fr}
+@media(max-width:850px){#catalog .stock:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#newsSources,#newsTopics{grid-template-columns:1fr}
  body.app{height:auto;display:block}.shell{display:block}.side{border-right:0;border-bottom:1px solid var(--line)}main{overflow:visible}#top{position:static}.brand{width:auto}
  .cols,.adv .num{display:none}.entry>summary,.adv .entry>summary{grid-template-columns:38px minmax(0,1fr)}.entry>summary .subject{grid-column:2;grid-row:2}.entry>summary .when,.entry>summary .cveId{grid-column:2}body:not(.adv) .cve .subject{display:block}.entry.news>summary .subject{grid-row:1}}
 @media(max-width:490px){#catalog .stock:not([hidden]){grid-template-columns:1fr}.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:8px}}
@@ -150,7 +149,7 @@ body.app>header :is(button,input),#top :is(.bar,#advanced) :is(button,select,inp
 <div data-only="advanced"><button data-tab="0">All vulnerabilities</button><h4>Saved views</h4><div id="savedViews"></div><h4>Tools</h4><button id="stats">Statistics</button><button id="save">Export HTML</button></div>
 <details id="settings"><summary>Settings</summary><div class="sub"><button id="edit">Watchlist</button><button id="alerts">Windows alerts</button><button id="jiraSettings">Jira connection</button></div></details>
 <button id="rules">Guide</button></nav>
-<div class="foot"><details id="feeds"><summary id="health"><span><span id="healthDot">●</span> <span id="healthText">Connecting…</span><small id="stamp">Loading local data…</small></span></summary><div class="sub"><button id="refresh">↻ Check now</button><div id="feedList"></div><small>SECURITY DESK · 2.21</small></div></details></div></div>
+<div class="foot"><details id="feeds"><summary id="health"><span><span id="healthDot">●</span> <span id="healthText">Connecting…</span><small id="stamp">Loading local data…</small></span></summary><div class="sub"><button id="refresh">↻ Check now</button><div id="feedList"></div><small>SECURITY DESK · 2.22</small></div></details></div></div>
 <main id="main">
 <aside id="releaseNotice" role="status" hidden><strong class="mint" id="releaseTitle"></strong><button class="push" id="releaseView">View changelog</button><button id="releaseLater">Later</button></aside>
 <div id="top"><div class="bar"><h1 id="viewTitle">My threats</h1>
@@ -239,9 +238,12 @@ function sendState(){
 }
 function queueState(kind,key,value){pendingState.set(kind+':'+key,{kind,key,value});clearTimeout(stateTimer);stateTimer=setTimeout(sendState,400)}
 addEventListener('pagehide',sendState)
+// Watchlist settings changed in one tab also apply in the other open tabs.
+const sharedPrefs=['pulse.rules','pulse.muted','pulse.watch','pulse.versions','pulse.alerts','pulse.newsAlerts','pulse.socradarBaseline']
+const otherTabs='BroadcastChannel' in window?new BroadcastChannel('pulse-prefs-'+(account?.name||'')):null
 const store={
  getItem:k=>Object.hasOwn(STATE.prefs,k)?STATE.prefs[k]:null,
- setItem:(k,v)=>{STATE.prefs[k]=String(v);queueState('prefs',k,String(v))},
+ setItem:(k,v)=>{STATE.prefs[k]=String(v);queueState('prefs',k,String(v));if(sharedPrefs.includes(k))otherTabs?.postMessage([k,String(v)])},
  removeItem:k=>{delete STATE.prefs[k];queueState('prefs',k,null)}
 }
 // The owner can import from an older browser at any time, including after first launch.
@@ -369,64 +371,28 @@ function gate(rule,x){
  if(typeof rule==='number')return x.score!=null&&x.score>=rule
  return rule==='all'||(rule==='p0'&&x.p===0)||(rule==='p1'&&x.p<=1)
 }
-function ruleField(n,key,title,group=false){
- const rule=(group?rules.$groups[key][n]:rules[n]?.[key])??'inherit',numeric=typeof rule==='number'
- const options={inherit:group?'No rule':'Auto',all:'All',p0:'P0 only',p1:'P0 + P1',score:'CVSS ≥',off:'Off'}
- if(key==='banner')options.urgent='Urgent only'
+function ruleField(n,key,title){
+ const rule=rules[n]?.[key]??'inherit',numeric=typeof rule==='number'
+ const options={inherit:'Auto',all:'All',p0:'P0 only',p1:'P0 + P1',score:'CVSS ≥',off:'Off'}
  const label=esc(n+' '+title)
  return '<div><small>'+title+'</small><div class="rule"><select aria-label="'+label+'" class="'+key+'">'+Object.entries(options).map(([v,t])=>'<option value="'+v+'" '+(v===(numeric?'score':rule)?'selected':'')+'>'+t+'</option>').join('')+'</select><input aria-label="'+label+' minimum CVSS" type="number" min="0" max="10" step=".1" required value="'+(numeric?rule:9.8)+'" '+(numeric?'':'hidden')+'></div></div>'
 }
-function groupEditor(){
- const draft=structuredClone(rules.$groups)
- const picker=$('groupPicker'),fields=$('groupFields')
- for(const [name,list] of Object.entries(inventories)){
- picker.add(new Option(name+' · '+list.split('|').length,name))
- const row=document.createElement('div')
- row.dataset.group=name
- row.innerHTML=ruleField(name,'mine','My threats',true)+ruleField(name,'banner','Windows banners',true)
- fields.append(row)
- }
- function showGroup(){
- for(const row of fields.children)row.hidden=row.dataset.group!==picker.value
- }
- picker.onchange=showGroup
- showGroup()
- function preview(){
- for(const row of $('catalog').children){
- const name=row.querySelector('.build').dataset.name
- for(const key of ['mine','banner']){
- const select=row.querySelector('.'+key),{source,value}=inherited(name,key,draft)
- const caption=typeof value==='number'?'CVSS ≥ '+value:select.querySelector('option[value="'+value+'"]').text
- select.options[0].text='Auto · '+caption
- select.closest('.rule').previousElementSibling.textContent=(key==='mine'?'My threats':'Windows banners')+(select.value==='inherit'&&source?' · '+source:'')
- }
- }
- }
- function edit(e){
- const select=e.target.closest('.rule').querySelector('select'),num=select.nextElementSibling
- num.hidden=select.value!=='score'
- if(!num.hidden&&!num.validity.valid)return
- const name=select.closest('[data-group]').dataset.group
- const channel=draft[select.className]
- delete channel[name]
- if(select.value!=='inherit')channel[name]=num.hidden?select.value:num.valueAsNumber
- preview()
- }
- fields.oninput=edit
- $('catalog').addEventListener('change',e=>{if(e.target.tagName==='SELECT')preview()})
- preview()
- return ()=>{
- for(const num of fields.querySelectorAll('input:not([hidden])')){
- if(!num.checkValidity()){
- picker.value=num.closest('[data-group]').dataset.group;showGroup();num.focus();num.reportValidity();return
- }
+// Group rules for My threats come from PULSE 2.21 and older. They still work and can be removed here.
+function groupRules(){
+ const draft=structuredClone(rules.$groups),box=$('groupRules'),set=Object.entries(draft.mine)
+ const text=v=>typeof v==='number'?'CVSS ≥ '+v:{all:'All',p0:'P0 only',p1:'P0 + P1',off:'Off'}[v]
+ const auto=()=>{for(const select of $('catalog').querySelectorAll('.mine'))select.options[0].text='Auto · '+text(inherited(select.closest('.stock').querySelector('.build').dataset.name,'mine',draft).value)}
+ auto()
+ box.hidden=!set.length
+ if(set.length){
+  box.innerHTML='Group rules for My threats: '+set.map(([g,v])=>esc(g)+' · '+esc(text(v))).join(', ')+'. <button type="button" class="text">Remove</button>'
+  box.lastChild.onclick=()=>{draft.mine={};box.textContent='Group rules will be removed when you save the watchlist.';auto()}
  }
  return draft
- }
 }
 function inventoryEditor(){
  const box=$('catalog')
- box.innerHTML=[...catalog].sort(([a],[b])=>a.localeCompare(b)).map(([n,g])=>'<div class="source stock"><label><input type="checkbox" value="'+esc(n)+'" '+(disabled.has(n)?'':'checked')+'> '+esc(n)+'<br><small>'+esc(g.join(' · '))+'</small></label><div><small>Installed versions</small><input class="build" data-name="'+esc(n)+'" aria-label="'+esc(n)+' versions" maxlength="30000" placeholder="Versions" value="'+esc(recorded[n])+'"></div>'+ruleField(n,'mine','My threats')+ruleField(n,'banner','Windows banners')+'</div>').join('')
+ box.innerHTML=[...catalog].sort(([a],[b])=>a.localeCompare(b)).map(([n,g])=>'<div class="source stock"><label><input type="checkbox" value="'+esc(n)+'" '+(disabled.has(n)?'':'checked')+'> '+esc(n)+'<br><small>'+esc(g.join(' · '))+'</small></label><div><small>Installed versions</small><input class="build" data-name="'+esc(n)+'" aria-label="'+esc(n)+' versions" maxlength="30000" placeholder="Versions" value="'+esc(recorded[n])+'"></div>'+ruleField(n,'mine','My threats')+'</div>').join('')
  for(const row of box.children){
  const on=row.querySelector('input[type=checkbox]')
  on.onchange=()=>{for(const e of row.querySelectorAll('.rule select,.rule input'))e.disabled=!on.checked}
@@ -480,7 +446,11 @@ async function importBrowser(){
  changes.push({kind:'history',key:'visit',value:pack({base:legacy.snapshot,started:Date.now()})})
  }
  changes.push({kind:'prefs',key:'pulse.socradarBaseline',value:null})
+ const at=String(nextStamp())
+ changes.push({kind:'prefs',key:'pulse.rulesAt',value:at})
  await post('/state',{changes})
+ for(const [key,value] of Object.entries(prefs))if(sharedPrefs.includes(key))otherTabs?.postMessage([key,value])
+ otherTabs?.postMessage(['pulse.rulesAt',at])
  pendingState.clear();location.reload()
  }catch{$('importStatus').textContent='Import failed. Retry after checking the local server.';$('confirmImport').disabled=false}
  }
@@ -632,6 +602,7 @@ function defenderImport(){
      await post('/state',{changes})
      for(const change of changes)STATE.prefs[change.key]=change.value
      Object.assign(recorded,updated)
+     otherTabs?.postMessage(['pulse.versions',STATE.prefs['pulse.versions']])
      defender=result
      $('dialog').close()
      render()
@@ -1048,22 +1019,24 @@ $('alerts').onclick=async()=>{
    }
   }
   const next=enabled?readAlerts():null
-  const changed=enabled&&JSON.stringify(next)!==JSON.stringify(rules),before=rules
+  const changed=enabled&&JSON.stringify(next)!==JSON.stringify(rules)
   state.textContent='Saving…'
   const buttons=actions.map($)
   buttons.forEach(b=>b.disabled=true)
   try{
    if(account&&id!=='disable')await pollNotifications()
    if(browserAlerts()&&id!=='disable'){if(Notification.permission==='default')await Notification.requestPermission();browserNote();await pollNotifications()}
-   if(changed)rules=next
-   const value=await post('/alerts',test?{test:true}:alertRequest({enabled,news,newsPreferences:prefs,saveNews:true})).catch(e=>{rules=before;throw e})
-   if(changed){store.setItem('pulse.rules',JSON.stringify(rules));prepare();render()}
+   // The new rules and their stamp are stored together, and only after the server has accepted them.
+   const at=nextStamp()
+   const value=await post('/alerts',test?{test:true}:alertRequest({enabled,news,newsPreferences:prefs,saveNews:true,...(changed&&{watchlist:{rules:next,muted:[...disabled]},watchlistAt:at})}))
+   if(changed){rules=next;store.setItem('pulse.rules',JSON.stringify(rules));store.setItem('pulse.rulesAt',at);shareStamp();prepare();render()}
    if(test){
     if(value.queued)setTimeout(pollNotifications,300)
     state.textContent=value.queued?'Test alert queued.':'Banner displayed above the taskbar.'
     return
    }
    data.alerts={...data.alerts,...value}
+   if(value.enabled)store.setItem('pulse.socradarBaseline','1')
    store.setItem('pulse.alerts',String(value.enabled))
    store.setItem('pulse.newsAlerts',String(news))
    await sendState()
@@ -1433,7 +1406,7 @@ $('rules').onclick=()=>modal('Guide',`
 <h3>Match labels</h3>
 <p><span class="match directMatch">Direct</span> The affected product is on your watchlist. Check your version.</p>
 <p><span class="match possibleMatch">Possible</span> The record has incomplete product data, or one of your own keywords matched. Check whether the product is yours.</p>
-<p><span class="match mentionMatch">Mentioned</span> Another product has the vulnerability. Yours is only named in the description, for example “a plugin for WordPress”. These entries have their own section at the end of the queue, because usually there is nothing to do. Watchlist settings can hide them or turn on alerts for them. No label confirms that your systems are vulnerable.</p>
+<p><span class="match mentionMatch">Mentioned</span> Another product has the vulnerability. Yours is only named in the description, for example “a plugin for WordPress”. These entries have their own section at the end of the queue, because usually there is nothing to do. You can hide them in Watchlist or turn on alerts for them in the alert settings. No label confirms that your systems are vulnerable.</p>
 <h3>Priorities</h3>
 <p><span class="P p0" style="display:inline-block">P0</span> <b>Act now.</b> A catalog product with confirmed attacks: listed in CISA’s Known Exploited Vulnerabilities catalog (KEV), in VulnCheck KEV, or reported as exploited by the vendor.</p>
 <p><span class="P p1" style="display:inline-block">P1</span> <b>Check today.</b> Confirmed attacks on other products, EPSS ≥ 50%, or a catalog product with CVSS ≥ 9 or public exploit code (a Metasploit module, a nuclei template or a GitHub PoC reported by cve.now).</p>
@@ -1452,7 +1425,20 @@ const profile=store.getItem('pulse.profile')||crypto.randomUUID()
 store.setItem('pulse.profile',profile)
 function alertRequest(options){
  // The server matches records itself with this watchlist, so banners also arrive while the tab is closed.
- return {profile,...options,watchlist:{rules,muted:[...disabled]}}
+ return {profile,watchlist:{rules,muted:[...disabled]},watchlistAt:+(store.getItem('pulse.rulesAt')||0),...options}
+}
+// Marks these rules as the newest. The server ignores older ones from a tab left open.
+function nextStamp(){return Math.max(Date.now(),+(store.getItem('pulse.rulesAt')||0)+1)}
+// Sent after the rules, so a tab never holds the new mark with the old rules.
+function shareStamp(){otherTabs?.postMessage(['pulse.rulesAt',store.getItem('pulse.rulesAt')])}
+if(otherTabs)otherTabs.onmessage=({data:[key,value]})=>{
+ STATE.prefs[key]=value
+ if(key==='pulse.rules')rules=readRules()
+ else if(key==='pulse.muted'){disabled.clear();for(const n of JSON.parse(value))disabled.add(n)}
+ else if(key==='pulse.watch')terms=JSON.parse(value)
+ else if(key==='pulse.versions')Object.assign(recorded,JSON.parse(value))
+ else{if(data.alerts&&key==='pulse.alerts')data.alerts.enabled=value==='true';if(data.alerts&&key==='pulse.newsAlerts')data.alerts.news=value==='true';return}
+ prepare();render()
 }
 function checkBanners(reset=false){
  if(!data.alerts?.enabled)return
@@ -2090,9 +2076,9 @@ function render(){
 $('prev').onclick=()=>{page--;render();$('main').scrollTop=0};$('next').onclick=()=>{page++;render();$('main').scrollTop=0}
 $('exitStat').onclick=()=>restoreView(briefView.back)
 $('edit').onclick=()=>{
- $('body').innerHTML='<h2>Watchlist</h2><div id="groupPolicy" class="stock"><div><small>Group defaults</small><select id="groupPicker" aria-label="Group defaults"></select></div><div id="groupFields"></div></div><p class="meta">Auto follows the last group rule changed for each channel. Individual settings override it. No rule removes a group default. Save watchlist applies changes to all groups.</p><b>Mentioned only</b><div class="mentionChoices"><label><input id="hideMentions" type="checkbox"> Hide in My threats</label><label><input id="muteMentions" type="checkbox"> Mute alerts</label></div><p class="meta">Another product has the vulnerability and yours is only named in the title or description. My threats shows these in a separate section. Unmute to apply normal alert thresholds to these mentions. All vulnerabilities stays complete.</p><small>Personal keywords · comma separated</small><input id="terms" aria-label="Watchlist terms"><h3>Inventory · '+catalog.size+' products and technologies</h3><p class="meta">Uncheck a product to mute both channels. Choose independent rules below. P0 + P1 uses Smart Priority. CVSS includes the threshold and skips unscored CVEs. Any qualifying product can match.<br>Windows banners require enabled alerts and a direct match or an unmuted mention. Urgent only = KEV, exploitation reported by the vendor or VulnCheck KEV, public exploit code (Metasploit, nuclei, GitHub PoC), CVSS ≥ 9 or EPSS ≥ 50%. All vulnerabilities stays complete. Versions are comma-separated. Settings are stored locally for this account or installation.</p><input id="lookup" type="search" placeholder="Filter by product or group" style="width:100%"><div id="catalog" style="max-height:40vh;overflow:auto;margin:12px 0"></div><button class="primary" id="apply">Save watchlist</button>'
+ $('body').innerHTML='<h2>Watchlist</h2><p class="meta">Choose what appears in <b>My threats</b>. Alerts have their own settings: <button type="button" id="toAlerts" class="text">Windows alerts</button></p><p id="groupRules" class="meta" hidden></p><b>Mentioned only</b><div class="mentionChoices"><label><input id="hideMentions" type="checkbox"> Hide in My threats</label></div><p class="meta">Another product has the vulnerability and yours is only named in the title or description. My threats shows these in a separate section. All vulnerabilities stays complete.</p><b>Extra words for My threats</b><p class="meta">Also shows CVEs that contain these words, for example a vendor outside your inventory. They do not send alerts. Separate with commas.</p><input id="terms" aria-label="Extra words for My threats"><h3>Inventory · '+catalog.size+' products and technologies</h3><p class="meta">Uncheck a product to hide it in My threats and turn off its alerts. P0 + P1 uses Smart Priority. CVSS includes the threshold and skips unscored CVEs. Any qualifying product can match. All vulnerabilities stays complete. Versions are comma-separated. Settings are stored locally for this account or installation.</p><input id="lookup" type="search" placeholder="Filter by product or group" style="width:100%"><div id="catalog" style="max-height:40vh;overflow:auto;margin:12px 0"></div><button class="primary" id="apply">Save watchlist</button>'
  if(account){
- for(const field of $('body').querySelectorAll('p'))field.textContent=field.textContent.replace('Windows banners','Private alerts')
+ $('toAlerts').textContent='Private alerts'
  }
  const csvButton=document.createElement('button')
  csvButton.textContent='Import Defender CSV'
@@ -2108,17 +2094,15 @@ $('edit').onclick=()=>{
  }
  inventoryEditor()
  $('hideMentions').checked=!!rules.$mentions?.hide
- $('muteMentions').checked=rules.$mentions?.mute!==false
- const collectGroups=groupEditor()
+ const groups=groupRules()
+ $('toAlerts').onclick=()=>{$('dialog').close();$('alerts').click()}
  $('terms').value=terms.join(', ');$('dialog').showModal()
  $('apply').onclick=()=>{
- const groups=collectGroups()
- if(!groups)return
- const next={$groups:groups,...(rules.$default&&{$default:rules.$default}),$mentions:{hide:$('hideMentions').checked,mute:$('muteMentions').checked}}
+ const next={$groups:{...rules.$groups,mine:groups.mine},...(rules.$default&&{$default:rules.$default}),$mentions:{...rules.$mentions,hide:$('hideMentions').checked}}
  for(const row of $('catalog').children){
  const name=row.querySelector('.build').dataset.name
- next[name]={}
- for(const channel of ['mine','banner']){
+ next[name]=rules[name]?.banner===undefined?{}:{banner:rules[name].banner}
+ for(const channel of ['mine']){
  const select=row.querySelector('.'+channel),num=select.nextElementSibling
  if(select.value==='score'&&!num.disabled&&!num.checkValidity()){
  $('lookup').value='';$('lookup').oninput();num.focus();num.reportValidity();return
@@ -2127,14 +2111,14 @@ $('edit').onclick=()=>{
  next[name][channel]=select.value==='score'?(num.checkValidity()&&num.value!==''?num.valueAsNumber:9.8):select.value
  }
  }
- rules=next;store.setItem('pulse.rules',JSON.stringify(rules))
+ rules=next;store.setItem('pulse.rulesAt',nextStamp());store.setItem('pulse.rules',JSON.stringify(rules))
  disabled.clear()
  for(const el of $('catalog').querySelectorAll('input[type=checkbox]:not(:checked)'))disabled.add(el.value)
  for(const el of $('catalog').querySelectorAll('.build'))recorded[el.dataset.name]=el.value.trim()
  store.setItem('pulse.versions',JSON.stringify(recorded))
  store.setItem('pulse.muted',JSON.stringify([...disabled]))
  terms=[...new Set($('terms').value.split(',').map(s=>s.trim()).filter(Boolean))]
- store.setItem('pulse.watch',JSON.stringify(terms));$('dialog').close();prepare();render();checkBanners(true)}
+ store.setItem('pulse.watch',JSON.stringify(terms));shareStamp();$('dialog').close();prepare();render();checkBanners(true)}
 }
 function sources(){return Object.entries(data.sources).map(([k,[t,e]])=>'<div class="source">'+esc(k)+' <small>'+time(t*1000)+'</small> '+(e?'<span class="warn">'+esc(e)+'</span>':t?'<span class="mint">OK</span>':'Pending')+'</div>').join('')}
 const sourcePages={'CVE List':'https://www.cve.org/','NVD':'https://nvd.nist.gov/','CISA KEV':'https://www.cisa.gov/known-exploited-vulnerabilities-catalog','FIRST EPSS':'https://www.first.org/epss/','CVE.now':'https://cve.now/',
@@ -2193,7 +2177,7 @@ function setupUpdates(){
    x.error?'<p class="warn">'+esc(x.error)+'</p>'+info+auth:
    !x.configured?info+auth:ready?'<h3>Version '+esc(x.version)+' is available</h3><pre id="releaseNotes">'+esc(x.notes||'No release notes provided.')+'</pre>'+(x.manual?'<p class="warn">'+esc(x.manual)+'</p>':''):
    '<p class="mint">PULSE is up to date.</p>'
-  body.innerHTML='<small>PULSE '+esc(x.current||'2.21')+(x.repo?' · '+esc(x.repo):'')+'</small>'+content+
+  body.innerHTML='<small>PULSE '+esc(x.current||'2.22')+(x.repo?' · '+esc(x.repo):'')+'</small>'+content+
    '<div class="row">'+(ready?(x.manual?'':'<button class="primary" id="releaseInstall">Update now</button>')+'<button id="releaseDismiss">Later</button>':'')+
    '<button id="releaseCheck" '+(checking?'disabled':'')+'>Check for updates</button></div>'
   $('releaseCheck').onclick=()=>check('check')

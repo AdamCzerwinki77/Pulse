@@ -56,12 +56,20 @@ Sprawdzenia dotyczą przygotowania repozytorium. Nie wykonywano pełnego scenari
 
 ## Otwarte zadania
 
+### P-012 · PULSE 2.22, powtarzane alerty
+
+- D4, K5. Koordynator. Zgłoszenie użytkownika: ten sam zbiorczy alert wraca co kilka minut, progi grup są w dwóch miejscach.
+- Przyczyna odtworzona testem: karta otwarta przed zmianą progów wysyłała stare reguły przy każdym sprawdzeniu i przywracała je na serwerze.
+- Kryteria: stara karta nie zmienia reguł, pokazany alert nie wraca bez zmiany wpisu, także po błędzie dostarczenia (najwyżej 3 próby). Progi alertów tylko w **Windows alerts**, istniejące reguły zachowane.
+- Dowód (Linux, Chromium, dane syntetyczne): 67 testów Python, 154 sprawdzenia widoku, 15 sprawdzeń z dwiema kartami, `edge219.py`, aktualizacja 2.20 → 2.22 i 2.21 → 2.22 z przycisku oraz powrót. Niezależna recenzja zgłosiła 6 usterek i 5 drobnych uwag. Poprawione oprócz jednej: przy włączonym ntfy nieudany baner może wysłać to samo na telefon do 3 razy. Ponownej recenzji nie wykonano.
+- Pozostało: próba użytkownika w Windows i testy Windows w GitHub Actions.
+
 ### P-011 · PULSE 2.21, odświeżenie interfejsu
 
 - D1–D6, K1, K2, K5, K6. Koordynator, gałąź release/2.21. Podstawa: uwagi zespołu po próbach 2.18 i wybrany przez użytkownika układ C w obu widokach.
 - Zakres: `index.html`, `workflow.py` (stan zgłoszenia w sprawie), `edge219.py`, `test_workflow.py`, dokumentacja.
 - Kryteria: Direct, Possible i Mentioned widoczne w Basic. Wzmianki podpisane i zrozumiałe bez instrukcji. Zachowane Read, sprawy, zakładki i ustawienia po aktualizacji z 2.20.
-- Poza zakresem: przewodnik ze zrzutami (2.22). Tworzenie zgłoszeń Jira weszło do 2.21 na prośbę użytkownika.
+- Poza zakresem: przewodnik ze zrzutami (później). Tworzenie zgłoszeń Jira weszło do 2.21 na prośbę użytkownika.
 - Dowód (Linux, Chromium, dane syntetyczne): 40 testów Python, `edge219.py`, 124 sprawdzenia widoku, szerokości 480–1920 px, aktualizacja 2.20 → 2.21 z przycisku i powrót do 2.20 z zachowaniem Read, zakładek, spraw i ustawień.
 - Niezależna recenzja zgłosiła 10 usterek i trzy drobne uwagi. Koordynator poprawił wszystkie i dodał sprawdzenia. Ponownej recenzji nie wykonano.
 - Przy okazji: do 2.20 domyślny filtr ukrywał świeże CVE z numerem z poprzedniego roku. Poprawione w 2.21.

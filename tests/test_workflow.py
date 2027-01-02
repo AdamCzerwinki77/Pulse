@@ -1,4 +1,5 @@
 from contextlib import closing
+import datetime as dt
 import json
 from pathlib import Path
 import sqlite3
@@ -104,6 +105,102 @@ class AlertPreferences(unittest.TestCase):
         self.assertIn('10002', json.dumps(self.sent))
         self.assertNotIn('10001', json.dumps(self.sent))
         self.add(10003, 'Redis', 5)
+        self.cycle(check=True)
+        self.assertEqual(len(self.sent), 2)
+
+    def test_a_tab_with_old_rules_does_not_repeat_alerts(self):
+        old, new = {'rules': {}}, {'rules': {'$default': {'banner': 'off'}}}
+        self.cycle(enabled=True, watchlist=old, watchlistAt=0)
+        self.add(10004, 'Grafana', 9.8)
+        self.cycle(check=True, watchlist=old, watchlistAt=0)
+        self.assertEqual(len(self.sent), 1)
+        self.cycle(enabled=True, saveNews=True, watchlist=new, watchlistAt=5)
+        self.add(10005, 'Grafana', 9.9)
+        for stale in (dict(watchlistAt=0), {}):  # {}: a tab still running an older release
+            self.cycle(check=True, watchlist=new, watchlistAt=5)
+            self.cycle(check=True, watchlist=old, **stale)
+        self.assertEqual(len(self.sent), 1)
+        # Back to the earlier rules: only the entry that was never announced is new.
+        self.cycle(check=True, watchlist=old, watchlistAt=6)
+        self.assertEqual(len(self.sent), 2)
+        self.assertIn('10005', json.dumps(self.sent[-1]))
+        self.assertNotIn('10004', json.dumps(self.sent[-1]))
+
+    def test_an_entry_that_returns_is_announced_only_when_changed(self):
+        self.cycle(enabled=True, watchlist={})
+        self.add(10006, 'Grafana', 9.8)
+        self.cycle(check=True)
+        x = self.items.pop()
+        for score, rev, alerts in ((9.8, '1', 1), (5, '2', 1), (9.8, '1', 1), (9.9, '3', 2)):
+            self.items = [dict(x, score=score, rev=rev)]
+            self.cycle(check=True)
+            self.assertEqual(len(self.sent), alerts, rev)
+
+    def test_failed_delivery_is_retried_a_few_times(self):
+        calls = []
+        self.addCleanup(setattr, workflow, 'RETRY', workflow.RETRY)
+
+        def broken(db, payload, desktop):
+            calls.append(payload)
+            raise OSError('no desktop')
+        snapshot = lambda: {'items': [dict(x) for x in self.items]}  # noqa: E731
+        self.cycle(enabled=True, watchlist={})
+        self.add(10007, 'Grafana', 9.8)
+
+        def check():
+            workflow.alert_cycle(self.db, snapshot, dict(profile=self.PROFILE, check=True), broken)
+        for _ in range(4):
+            check()
+        self.assertEqual(len(calls), 1)  # many checks in a row are one try
+        workflow.RETRY = 0
+        check()
+        self.add(10009, 'Grafana', 9.7)
+        check()  # the last try of 10007, the first one of 10009
+        check()
+        check()
+        self.assertEqual(len(calls), 5)
+        self.assertNotIn('10007', json.dumps(calls[3:]))
+        check()
+        self.assertEqual(len(calls), 5)
+        self.add(10008, 'Grafana', 9.8)
+        self.cycle(check=True)
+        self.assertEqual(len(self.sent), 1)
+
+    def test_news_failure_does_not_lose_a_cve(self):
+        self.cycle(enabled=True, watchlist={})
+        self.add(10010, 'Grafana', 9.8)
+        now = dt.datetime.now(dt.timezone.utc).isoformat()
+        self.items.append(dict(id='news:1', news=True, title='Grafana zero-day actively exploited', date=now, rev='1',
+                               links={'Example': 'https://news.example/1'}, src=[]))
+        shown = []
+
+        def deliver(db, payload, desktop):
+            if 'NEWS' in payload['kind']:
+                raise sqlite3.OperationalError('database is locked')
+            shown.append(payload)
+        workflow.alert_cycle(self.db, lambda: {'items': [dict(x) for x in self.items]}, dict(profile=self.PROFILE, check=True), deliver)
+        self.assertEqual(len(shown), 1)
+        self.cycle(check=True)
+        self.assertEqual(self.sent, [])
+        self.addCleanup(setattr, workflow, 'RETRY', workflow.RETRY)
+        workflow.RETRY = 0
+        self.cycle(check=True)
+        self.assertEqual(len(self.sent), 1)
+        self.assertIn('NEWS', self.sent[0]['kind'])
+
+    def test_bookmark_is_not_announced_again_and_old_save_is_ignored(self):
+        wide, narrow = {'rules': {'$default': {'banner': 'all'}}}, {'rules': {'$default': {'banner': 'p0'}}}
+        self.cycle(enabled=True, watchlist=wide, watchlistAt=1)
+        self.add(10011, 'Grafana', 5)
+        self.items[0]['work'] = {'pinned': True}
+        self.cycle(check=True)
+        for at, rules in ((2, narrow), (3, wide)):
+            self.cycle(enabled=True, saveNews=True, watchlist=rules, watchlistAt=at)
+            self.cycle(check=True)
+        self.assertEqual(len(self.sent), 1)
+        # Saving only news in a tab with old rules keeps the newer ones.
+        self.cycle(enabled=True, saveNews=True, watchlist=narrow, watchlistAt=2)
+        self.add(10012, 'Grafana', 5)
         self.cycle(check=True)
         self.assertEqual(len(self.sent), 2)
 

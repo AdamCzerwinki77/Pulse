@@ -1,9 +1,15 @@
-# PULSE 2.21 · Security Desk
+# PULSE 2.22 · Security Desk
 
 **PULSE zbiera nowe podatności i wiadomości o incydentach w jednym lokalnym dashboardzie.** Pobiera je bezpośrednio z oficjalnej listy CVE, komunikatów producentów, katalogów wykorzystywanych luk i serwisów branżowych. Na początek otwórz **My threats**. Zobaczysz wpisy powiązane z oprogramowaniem z Twojego katalogu. PULSE porównuje publiczne zgłoszenia z listą produktów. Nie skanuje Twojej stacji.
 
 **Windows 10/11** · **Python 3.11+** · **Edge lub Chrome** · **Dostęp do internetu** · opcjonalnie **Docker w WSL** do pracy w tle
 
+
+## Co nowego w 2.22
+
+- **Koniec powtarzanych alertów.** Karta PULSE otwarta przed zmianą progów przywracała stare reguły i te same wpisy wracały w powiadomieniach.
+- **Jedno miejsce na alerty.** Progi dla grup i programów są tylko w **Windows alerts**. **Watchlist** decyduje o **My threats**.
+- **Karty są zgodne.** Zmiana ustawień w jednej karcie od razu działa w pozostałych.
 
 ## Co nowego w 2.21
 
@@ -179,7 +185,7 @@ Kliknij wiersz CVE. **Direct** wskazuje zgodność pola produktu lub identyfikat
 
 Wzmianki mają w **My threats** osobną sekcję **Mentioned only** pod resztą kolejki. Domyślnie jest zwinięta i zawsze pokazuje liczbę wpisów. Kliknij **Show** albo niebieski przycisk **Mentioned** nad listą. Przykład: luka we wtyczce do WordPressa wspomina WordPressa, ale dotyczy tylko wtyczki. Podobnie wtyczka innego autora z nazwą Twojego produktu, np. „Simple Grafana Panel”, jest wzmianką, a nie dopasowaniem **Direct**. Tak samo PULSE traktuje pakiety innych autorów (np. `autor/nginx-ui`) i narzędzia do produktu („… for Grafana”). Alerty o wzmiankach są domyślnie wyciszone.
 
-W **Settings → Watchlist → Mentioned only** zaznacz **Hide in My threats**, aby ukryć tę sekcję. Niezależnie działa **Mute alerts**, domyślnie włączone również dla zakładek. Po odznaczeniu obowiązują zwykłe progi alertów. Kliknij **Save watchlist**. Obie opcje dotyczą Twojego profilu. W **All vulnerabilities** nadal znajdziesz te CVE.
+W **Settings → Watchlist → Mentioned only** zaznacz **Hide in My threats**, aby ukryć tę sekcję, i kliknij **Save watchlist**. Alerty o wzmiankach włączysz osobno w **Settings → Windows alerts**. Domyślnie są wyciszone, również dla zakładek. Obie opcje dotyczą Twojego profilu. W **All vulnerabilities** nadal znajdziesz te CVE.
 
 **Affected versions** wskazuje podatne wersje, a **Fixed versions** zgłoszone poprawki. Dane pochodzą z oficjalnego rekordu CVE. **Check versions** porównuje proste numery wersji wpisane w watchliście z tymi zakresami. Jeśli brakuje danych, sprawdź komunikat producenta. Samo dopasowanie nie potwierdza podatności instalacji.
 
@@ -228,16 +234,16 @@ Każdy wiersz pokazuje medianę i liczbę CVE. Po kliknięciu wiersza zobaczysz 
 
 ## Watchlista i progi
 
-Otwórz **Settings → Watchlist**. W **Group defaults** wybierasz grupę do edycji. Pozostałe grupy nadal działają. Do filtrowania wyników służy **Group** w widoku Advanced.
+**Settings → Watchlist** decyduje, co widzisz w **My threats**. Progi powiadomień, także dla grup, ustawiasz tylko w **Settings → Windows alerts** ([opis](#o-jakich-podatnościach-powiadamiać)). Do filtrowania wyników według grupy służy **Group** w widoku Advanced.
 
-Tak ustawisz osobne progi dla **grupy Servers**:
-
-1. Ustaw **My threats → CVSS ≥ 8.0**. Wpisy bez oceny nie spełnią tego progu.
-2. Ustaw **Windows banners → P0 + P1**. Powiadomienia mogą mieć inne kryteria niż lista.
-3. Wyszukaj **PHP**. Pozostaw **Auto**, żeby odziedziczyć regułę grupy, lub wybierz **Off** tylko w kolumnie banerów. W **Installed versions** możesz wpisać wersje oddzielone przecinkami.
+1. Wyszukaj program, np. **PHP**.
+2. W kolumnie **My threats** wybierz próg, np. **CVSS ≥ 8.0**. Wpisy bez oceny nie spełnią tego progu. **Auto** pokazuje wszystkie.
+3. W **Installed versions** możesz wpisać wersje oddzielone przecinkami.
 4. Kliknij **Save watchlist**. PULSE zapisze ustawienia dla bieżącego konta albo dla lokalnej instalacji, jeżeli konta są wyłączone.
 
-Reguła produktu ma pierwszeństwo. Przy kilku grupach **Auto** stosuje ostatnio zmienioną regułę osobno dla każdego kanału. **No rule** usuwa regułę grupy. Odznaczenie produktu wycisza oba kanały. To samo CVE może nadal pasować do innego produktu.
+Odznaczenie programu ukrywa go w **My threats** i wyłącza jego alerty. To samo CVE może nadal pasować do innego programu. Reguły **My threats** ustawione dla grup w starszej wersji nadal działają. Watchlist pokazuje je u góry z przyciskiem **Remove**.
+
+**Extra words for My threats** to dodatkowe słowa, np. nazwa producenta spoza katalogu. PULSE pokaże też CVE, które je zawierają. Te słowa nie wysyłają alertów. Słowa do alertów o newsach wpisujesz osobno w **Windows alerts**.
 
 ### Defender Inventory
 
@@ -289,7 +295,7 @@ Wartości dcount są szacunkowe. Jeżeli urządzenia mogą się powtarzać, PULS
 
 Poniższe opcje systemowe dotyczą pracy bez kont. Po włączeniu kont korzystaj z **Private alerts → Save & enable alerts** w zalogowanej karcie.
 
-Wybierz **Settings → Windows alerts → Test banner**, a później **Save & enable alerts**. Powiadomienia sprawdza serwer PULSE po każdym pobraniu danych, także przy zamkniętej karcie przeglądarki. Wystarczy otwarte okno konsoli albo działający kontener. W wariancie Docker banery pokazuje przeglądarka jako powiadomienia systemowe, dopóki karta PULSE jest otwarta, także w tle (zob. [Docker w WSL](#działanie-w-tle-docker-w-wsl)). Kliknięcie powiadomienia otwiera CVE w PULSE. Pierwsze włączenie i zapis watchlisty ustalają punkt odniesienia, więc starsze wpisy nie wywołują serii powiadomień.
+Wybierz **Settings → Windows alerts → Test banner**, a później **Save & enable alerts**. Powiadomienia sprawdza serwer PULSE po każdym pobraniu danych, także przy zamkniętej karcie przeglądarki. Wystarczy otwarte okno konsoli albo działający kontener. W wariancie Docker banery pokazuje przeglądarka jako powiadomienia systemowe, dopóki karta PULSE jest otwarta, także w tle (zob. [Docker w WSL](#działanie-w-tle-docker-w-wsl)). Kliknięcie powiadomienia otwiera CVE w PULSE. Ten sam wpis wraca w alercie dopiero wtedy, gdy zmieni się jego ocena, poprawka lub sygnał wykorzystania. Pierwsze włączenie i zapis watchlisty ustalają punkt odniesienia, więc starsze wpisy nie wywołują serii powiadomień.
 
 Przy widocznym banerze Windows usłyszysz krótki dwuton. Gdy kilka banerów pojawia się jednocześnie, sygnał towarzyszy pierwszemu.
 
@@ -305,9 +311,9 @@ W **Settings → Windows alerts** ustawisz próg na trzech poziomach:
 2. **Groups**: osobny próg dla grupy, np. **P0 only** dla Desktop albo **Off**.
 3. **Software**: wyszukaj program i ustaw mu własny próg. Na liście widać programy, które już go mają.
 
-Reguła programu ma pierwszeństwo przed grupą, a grupa przed **All software**. Gdy program należy do kilku grup z regułami, liczy się ostatnio zmieniona. Zaznacz **Also when my software is only mentioned**, jeśli chcesz alertów także o wzmiankach. Kliknij **Save preferences**. Nowe progi dotyczą kolejnych zmian, a nie wpisów, które już są w PULSE. O zmianach w zakładkach PULSE powiadamia niezależnie od progu, chyba że program ma **Off**. **Off** dla grupy lub programu wycisza też pilne newsy o nim. **All software → Off** dotyczy tylko CVE. Te same progi grup i programów widać w **Watchlist** w kolumnie **Windows banners**.
+Reguła programu ma pierwszeństwo przed grupą, a grupa przed **All software**. Gdy program należy do kilku grup z regułami, liczy się ostatnio zmieniona. Zaznacz **Also when my software is only mentioned**, jeśli chcesz alertów także o wzmiankach. Kliknij **Save preferences**. Nowe progi dotyczą kolejnych zmian, a nie wpisów, które już są w PULSE. O zmianach w zakładkach PULSE powiadamia niezależnie od progu, chyba że program ma **Off**. **Off** dla grupy lub programu wycisza też pilne newsy o nim. **All software → Off** dotyczy tylko CVE.
 
-Banery uwzględniają bezpośrednie dopasowania, aktualizacje zakładek i opcjonalnie wzmianki. Wyciszenie wzmianek obejmuje też zakładki. Domyślne **P0 + P1** (w Watchlist: **Urgent only**) obejmuje KEV (CISA i VulnCheck), wykorzystanie potwierdzone przez producenta, publiczny exploit (Metasploit, nuclei, GitHub PoC zgłoszony przez cve.now), CVSS ≥ 9 lub EPSS ≥ 50%. Kilka zmian może trafić do jednego banera. Nagłówek banera podaje powód, np. **CISA KEV**, **EXPLOITED · VENDOR**, **VULNCHECK KEV** lub **PUBLIC EXPLOIT**.
+Banery uwzględniają bezpośrednie dopasowania, aktualizacje zakładek i opcjonalnie wzmianki. Wyciszenie wzmianek obejmuje też zakładki. Domyślne **P0 + P1** obejmuje KEV (CISA i VulnCheck), wykorzystanie potwierdzone przez producenta, publiczny exploit (Metasploit, nuclei, GitHub PoC zgłoszony przez cve.now), CVSS ≥ 9 lub EPSS ≥ 50%. Kilka zmian może trafić do jednego banera. Nagłówek banera podaje powód, np. **CISA KEV**, **EXPLOITED · VENDOR**, **VULNCHECK KEV** lub **PUBLIC EXPLOIT**.
 
 ### Powiadomienia na telefon (ntfy)
 

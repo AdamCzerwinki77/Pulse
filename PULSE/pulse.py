@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parent
 PORT = 8765
-VERSION = '2.21'
+VERSION = '2.22'
 REV_FORMAT = '2'  # bump when the rev fingerprint changes; browsers carry read marks over
 URL = f'http://127.0.0.1:{PORT}'
 HOSTS = {f'127.0.0.1:{PORT}',f'localhost:{PORT}'}
