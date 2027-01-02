@@ -21,8 +21,8 @@ body.app>header{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padd
 .seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:7px 0 0 7px}.seg button:last-child{border-radius:0 7px 7px 0;border-left:0}
 .seg [aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#06251c;font-weight:650}
 #logout{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#updates{font-size:13px}
-#brief{display:flex;gap:2px 4px;align-items:center;white-space:nowrap}#brief button{background:none;border-color:transparent;color:var(--mint);padding:5px 8px}
-#brief button:hover{border-color:var(--mint)}#brief button[aria-pressed=true]{background:#1c3340;border-color:var(--mint)}#brief button:disabled{color:var(--muted);border-color:transparent}#brief #briefRead,#brief #briefShow{color:var(--muted)}#brief #briefRead{margin-left:14px}#brief [data-metric="3"]{border-color:#2f6a5f;font-weight:650}
+#brief{display:flex;gap:6px;align-items:center;white-space:nowrap}#brief button{background:#121c2c;border-color:#2a384c;color:var(--mint);padding:5px 10px;border-radius:5px;margin:0}#brief small{margin-right:2px}
+#brief button:hover{border-color:var(--mint)}#brief button[aria-pressed=true]{background:#1c3340;border-color:var(--mint)}#brief button:disabled{color:var(--muted)}#brief #briefRead,#brief #briefShow{color:var(--muted)}#brief [data-metric="3"]{font-weight:650}
 .shell{display:grid;grid-template-columns:226px minmax(0,1fr);min-height:0}
 .side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 #nav{flex:1;min-height:0;overflow:auto;padding:12px 10px}
@@ -40,9 +40,10 @@ main{min-height:0;overflow:auto}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bar+.bar{margin-top:10px}.bar h1{margin-right:8px}#range{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#range input{padding:6px 8px}
 #chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#chips button{padding:5px 11px;font-weight:600}#chips button span{color:var(--muted);font-weight:500;margin-left:3px;font-variant-numeric:tabular-nums}
 #chips i{width:1px;height:22px;background:var(--line);margin:0 3px}#chips button[aria-pressed=true]{border-color:#0b111a;box-shadow:0 0 0 2px var(--mint)}
-.menu{position:relative}.menu summary{list-style:none;border:1px solid #303e52;background:#162133;border-radius:7px;padding:7px 12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.menu summary::-webkit-details-marker{display:none}.menu summary:after{content:' ⌄';color:var(--muted)}
+.olderToggle{display:flex;align-items:center;gap:7px;border:1px solid #303e52;background:#162133;border-radius:7px;padding:5px 11px;font-weight:600;cursor:pointer}.olderToggle[hidden]{display:none}.olderToggle:has(:checked){box-shadow:0 0 0 2px var(--mint)}.olderToggle input{margin:0;accent-color:var(--mint)}.olderToggle span{color:var(--muted);font-weight:500}
+.create:after{content:'soon';margin-left:7px;font-size:11px;color:var(--muted)}.menu{position:relative}.menu summary{list-style:none;border:1px solid #303e52;background:#162133;border-radius:7px;padding:7px 12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.menu summary::-webkit-details-marker{display:none}.menu summary:after{content:' ⌄';color:var(--muted)}
 .menu>div{position:absolute;top:110%;left:0;z-index:8;background:#1a273b;border:1px solid #3a4c68;border-radius:8px;padding:6px;min-width:210px;max-height:50vh;overflow:auto;box-shadow:0 10px 30px #0008}.menu label{display:flex;gap:8px;padding:6px 8px;border-radius:5px;cursor:pointer}.menu label:hover{background:#24344e}
-#advanced{display:flex;gap:12px 16px;flex-wrap:wrap;align-items:end;margin-top:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}#advanced label{color:var(--muted);font-size:12px}#advanced select{display:block;margin-top:4px;color:#e8eef7;font-size:14px;max-width:300px}#advanced .check{align-self:center;font-size:13px}
+#advanced{display:flex;gap:12px 16px;flex-wrap:wrap;align-items:end;margin-top:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}#advanced label{color:var(--muted);font-size:12px}#advanced select{display:block;margin-top:4px;color:#e8eef7;font-size:14px;max-width:300px}
 #context{margin-top:8px}#context:empty{display:none}#context button,.empty button{margin-left:8px;padding:4px 10px;color:var(--mint)}#sortHelp{padding:0 6px;color:var(--mint);background:none;border:0}
 #statView,#alertView{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px 0}#statName{color:var(--mint);overflow-wrap:anywhere}#statView button,#alertView button{padding:5px 10px;font-size:13px}
 #releaseNotice{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 20px 0;padding:10px 14px;background:#10292e;border:1px solid #285652;border-radius:8px}#releaseNotice button{padding:6px 10px}
@@ -68,14 +69,13 @@ footer{padding:16px 20px 6px;color:var(--muted);font-size:13px}.legal{padding:4p
 .pill,.tag{display:inline-block;padding:2px 7px;border-radius:5px;background:#243146;color:#bdcce1;width:fit-content;font-size:12px;font-weight:600}.pill{font-size:13px;font-variant-numeric:tabular-nums}.Critical,.kev{background:#451f2d;color:#ff879d}.High{background:#402f20;color:#ffb773}.Medium,.watch{color:#f3d37c;background:#3a3321}.Low{color:#73ddcc;background:#173634}.topic{color:#87cfec;background:#143044}
 .adv .entry.news>summary,.entry.news>summary{grid-template-columns:38px minmax(0,1fr) 150px}.unreadDot{text-align:center;color:var(--mint)}
 .sec{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:22px 20px 8px}.sec h3{margin:0;font-size:16px}.sec h3 b{font-weight:500;color:var(--muted);margin-left:4px}
-.sec.mentions{margin:12px 20px 8px;padding:5px 6px 5px 12px;width:fit-content;max-width:calc(100% - 40px);border:1px solid #2d527a;border-left:3px solid #8fc7ff;border-radius:7px;background:#10213a;align-items:center}.sec.mentions h3{color:#8fc7ff;font-size:13px}.sec.mentions p{margin:0;max-width:none;font-size:12px;color:#c5d5e8}.sec.mentions button{padding:3px 10px;font-size:12px;border-color:#4a7bab;color:#cfe6ff;font-weight:600}
+.sec.mentions{margin:12px 20px 8px;padding:7px 8px 7px 14px;border:1px solid #2d527a;border-left:3px solid #8fc7ff;border-radius:7px;background:#10213a;align-items:center}.sec.mentions h3{color:#8fc7ff;font-size:15px}.sec.mentions p{margin:0;max-width:none;flex:1 1 320px;font-size:13.5px;color:#c5d5e8}.sec.mentions button{margin-left:auto;padding:4px 12px;font-size:13.5px;border-color:#4a7bab;color:#cfe6ff;font-weight:600}
 .empty{padding:54px 20px;text-align:center;color:var(--muted)}
 /* Details */
 .extra{padding:16px 20px 22px;background:var(--panel);color:#d3deec;overflow-wrap:anywhere}.extra p{margin:0 0 10px}
 .detailGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,34%,460px);gap:26px;align-items:start}
 .facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 20px;margin:14px 0}.facts dt{color:var(--muted)}.facts dd{margin:0;max-width:80ch}
 .rowActions,.sourceLinks,.extra .actionList{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.extra .actionList{flex-basis:100%;margin-top:2px}.rowActions a{border-radius:7px;padding:7px 12px;border:1px solid #303e52}.sourceLinks a{margin-right:8px}
-.extra button.mail{color:#a6d6ff;background:#142e49;border-color:#37638c}
 .changed{border:1px solid #6b5426;background:#2b2415;color:#ffd27a;border-radius:7px;padding:8px 12px;margin-bottom:12px!important}
 .versionBox{border:1px solid var(--line);border-radius:8px;padding:14px;background:#0f1826;font-size:13px}
 .versionBox,.inventoryReview{overflow-wrap:anywhere;line-height:1.55;min-width:0}
@@ -140,6 +140,7 @@ dialog:has(#catalog){width:min(920px,96%)}
 <form id="range" hidden><input type="datetime-local" id="from" aria-label="From" required><span>to</span><input type="datetime-local" id="until" aria-label="To" required><button>Apply</button></form>
 <span class="grow"></span><select id="reading" aria-label="Read status"><option>All statuses</option><option>Unread</option><option>Read</option><option>New</option><option>Updated</option></select><button id="pageRead" disabled>✓ Mark shown as read</button><button id="allRead" hidden disabled>Mark all as read…</button></div>
 <div class="bar"><div id="chips" role="group" aria-label="Filters"></div>
+<label class="olderToggle" id="olderLabel" title="Show new CVEs whose ID is from two or more years ago. P0 and P1 for your products are always shown."><input type="checkbox" id="older"> Older CVE IDs <span id="olderCount"></span></label>
 <details class="menu" id="groupMenu"><summary id="groupLabel">Group</summary><div id="groups"></div></details>
 <select id="sev" aria-label="Severity"><option>All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Unscored</option></select>
 <select id="topic" aria-label="Topic" hidden><option value="">All topics</option></select>
@@ -151,7 +152,7 @@ dialog:has(#catalog){width:min(920px,96%)}
 <label>Case status<select id="stage"><option value="">All case statuses</option></select></label>
 <label>Review reason<select id="trigger"><option value="">All reasons</option><option>Inventory only</option><option value="KEV">Actively exploited (KEV)</option><option value="Vendor exploited">Exploited per vendor advisory</option><option value="VulnCheck KEV">Exploited per VulnCheck KEV</option><option value="Public exploit">Public exploit (Metasploit, nuclei, GitHub PoC)</option><option>New KEV</option><option>New fix</option><option>High EPSS</option><option>EPSS rise</option><option>Urgent review</option></select></label>
 <label id="scopeLabel">Also show in My threats<select id="scope"><option value="">Product matches only</option><option value="Vendor only">Vendor name matches</option><option value="all">Vendor matches and urgent CVEs outside the watchlist</option></select></label>
-<label class="check" title="Include newly published CVEs whose ID is from two or more years ago"><input type="checkbox" id="older"> Include CVE IDs older than last year</label></div>
+</div>
 <div class="meta" id="context"></div><div class="warn" id="storage"></div></div>
 <div id="statView" hidden><button id="backStats">← Statistics</button><strong id="statName"></strong><button id="exitStat">← Back</button></div>
 <div id="alertView" hidden><button id="leaveAlert">← My threats</button> <small id="alertHint"></small></div>
@@ -1068,8 +1069,9 @@ function oldNumber(x){
 function publicationIn(x,cut,now){
  if(!arrivedIn(x,cut,now))return false
  // Urgent entries for watched products are never hidden because of their number.
- return x.news||$('older').checked||!oldNumber(x)||x.p<=1&&['Direct','Possible'].includes(x.matchType)
+ return x.news||$('older').checked||!oldNumber(x)||alwaysShown(x)
 }
+function alwaysShown(x){return x.p<=1&&['Direct','Possible'].includes(x.matchType)}
 // Some signals have a day but no time (KEV): they count for the whole day.
 function signalIn(x,cut,now){
  const from=x.signalT%86400000?cut:Math.floor(cut/86400000)*86400000
@@ -1337,7 +1339,7 @@ $('rules').onclick=()=>modal('Guide',`
 <h3>Times and periods</h3>
 <p><b>Seen by PULSE</b> is the moment PULSE first received the CVE. Entries from the very first download show their publication time. <b>Since my last visit</b> lists entries that are new or changed since you last had PULSE open, up to 7 days back. Older CVEs return to the list after a new exploitation signal.</p>
 <h3>Reports</h3>
-<p><b>Reported</b> lists CVEs you marked. <b>Changed after report</b> appears when a CVE gets a KEV entry, public exploit code, a fix or a new CVSS after you marked it. <b>Find in Jira</b> only opens a search in your browser.</p>
+<p><b>Reported</b> lists CVEs you marked. <b>Changed after report</b> appears when a CVE gets a KEV entry, public exploit code, a fix or a new CVSS after you marked it. <b>Actions → Find in Jira</b> only opens a search in your browser.</p>
 <h3>Basic and Advanced</h3>
 <p>Both show the same queue. Advanced adds CVSS, EPSS, exploitation and publication columns, Defender data in the list, groups, sorting, more filters, saved views, all vulnerabilities, case status, drafts and statistics. <b>All vulnerabilities</b> also contains entries you muted.</p>
 <p><b>Severity</b> uses CVSS: Critical from 9.0, High from 7.0, Medium from 4.0. <b>EPSS</b> estimates the probability of exploitation in the next 30 days. A full CVE ID in the search box looks through the whole database and ignores filters.</p>
@@ -1406,7 +1408,7 @@ function prepare(){
 }
 function mailButton(x,exporting){
  if(x.news||exporting===true)return ''
- return '<button class="mail" data-mail="'+esc(x.id)+'" title="Open a Polish draft without sending">✉ Draft in Outlook</button> <button class="mail" data-teams="'+esc(x.id)+'">Teams preview</button>'
+ return '<button class="mail" data-mail="'+esc(x.id)+'" title="Open a Polish draft without sending">Draft in Outlook</button><button class="mail" data-teams="'+esc(x.id)+'" title="Prepare a message to copy. Nothing is sent">Draft for Teams</button>'
 }
 let drafting=false
 $('list').addEventListener('click',async event=>{
@@ -1587,9 +1589,9 @@ function item(x,exporting=false){
 }
 function controls(x,adv){
  const id=esc(x.id),url=ticketUrl(x),changed=reportChanges(x).length
- const report=(url?'<a class="primary" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Open '+esc(ticketName(url))+' ↗</a>':'')+(changed?'<button data-ticket="'+id+'">✓ Ticket updated</button>':'')+'<button '+(isReported(x)?'':'class="primary" ')+'data-report="'+id+'">'+(isReported(x)?'Edit report':'Mark as reported')+'</button>'
- return (adv?versionRows(x):'')+'<div class="rowActions">'+report+'<button data-review="'+id+'">'+(x.read?'Mark unread':'✓ Mark read')+'</button><button data-pin="'+id+'">'+(pin(x)?'★ Remove bookmark':'☆ Bookmark')+'</button><button data-jira="'+id+'">Find in Jira</button>'+
-  (adv?'<button data-case="'+id+'">Case · '+esc(phase(x))+'</button><button class="actionToggle" aria-expanded="false">Actions ▾</button><div class="actionList" hidden>'+mailButton(x,false)+'<button data-versions="'+id+'">Check versions</button><button data-trend="'+id+'">EPSS history</button></div>':'')+'</div>'
+ const report=(url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Open '+esc(ticketName(url))+' ↗</a>':'')+(changed?'<button data-ticket="'+id+'">✓ Ticket updated</button>':'')+'<button data-report="'+id+'">'+(isReported(x)?'Edit report':'Mark as reported')+'</button>'
+ return (adv?versionRows(x):'')+'<div class="rowActions">'+report+'<button data-review="'+id+'">'+(x.read?'Mark unread':'✓ Mark read')+'</button><button data-pin="'+id+'">'+(pin(x)?'★ Remove bookmark':'☆ Bookmark')+'</button><button class="actionToggle" aria-expanded="false">Actions ▾</button><div class="actionList" hidden>'+mailButton(x,false)+'<button data-jira="'+id+'">Find in Jira</button><button class="create" data-create="'+id+'" title="Comes in the next version">Create Jira ticket</button>'+
+  (adv?'<button data-case="'+id+'">Case · '+esc(phase(x))+'</button><button data-versions="'+id+'">Check versions</button><button data-trend="'+id+'">EPSS history</button>':'')+'</div></div>'
 }
 // ---- News bookmarks: kept with the other settings, by article address ----
 function newsPins(){try{const v=JSON.parse(store.getItem('pulse.newsPins'));if(Array.isArray(v))return v}catch{}return []}
@@ -1621,7 +1623,7 @@ const jiraSearch=id=>window.open(jiraBase()+'/issues/?jql='+encodeURIComponent('
 $('jiraSettings').onclick=()=>jiraDialog()
 $('list').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return
- const d=b.dataset,x=rows.find(v=>v.id===(d.report||d.ticket||d.jira||d.newspin))
+ const d=b.dataset,x=rows.find(v=>v.id===(d.report||d.ticket||d.jira||d.create||d.newspin))
  if(d.find)return change(0,0,d.find)
  if(d.mentions){
   menOpen=!menOpen
@@ -1634,6 +1636,8 @@ $('list').addEventListener('click',async e=>{
  if(d.all)return change(0,0,$('query').value)
  if(!x)return
  if(d.report)return reportDialog(x)
+ // Placeholder: nothing is sent yet.
+ if(d.create)return toast('Creating tickets comes in the next version. Nothing was sent to Jira.')
  if(d.jira)return jiraBase()?jiraSearch(x.id):jiraDialog(()=>jiraSearch(x.id))
  if(d.newspin){
   newsPinSet.has(x.id)?newsPinSet.delete(x.id):newsPinSet.add(x.id)
@@ -1642,7 +1646,7 @@ $('list').addEventListener('click',async e=>{
  b.disabled=true
  try{await updateCase(x.id,{reported:reportState(x)})}catch{b.disabled=false;toast('Could not save. Check the local server.')}
 })
-$('context').addEventListener('click',e=>{if(e.target.closest('[data-older]')){$('older').checked=true;filtered()}else if(e.target.closest('[data-all]'))change(0,0,$('query').value)})
+$('context').addEventListener('click',e=>{if(e.target.closest('[data-all]'))change(0,0,$('query').value)})
 // ---- Opening an entry: one at a time, scrolled so the whole of it is visible ----
 let opened='',touched=0
 for(const name of ['wheel','touchmove','keydown','mousedown'])$('main').addEventListener(name,()=>touched=Date.now(),{passive:true})
@@ -1783,7 +1787,7 @@ function render(){
  $('reading').hidden=!!alertCve
  $('topic').hidden=!adv||tab!==2;$('savedView').hidden=!adv||tab!==4;$('saveView').hidden=!adv||tab!==1||!!briefRows
  $('scopeLabel').hidden=tab!==1;$('sortHelp').hidden=$('order').hidden||$('order').value!=='Smart Priority'
- const extra=['stage','trigger','scope'].filter(id=>$(id).selectedIndex>0).length+($('older').checked?1:0)
+ const extra=['stage','trigger','scope'].filter(id=>$(id).selectedIndex>0).length
  $('advanced').hidden=$('more').hidden||!moreOpen
  $('more').textContent='More filters'+(extra?' ('+extra+')':'');$('more').setAttribute('aria-expanded',String(moreOpen));$('more').classList.toggle('mint',!!extra)
  $('groupLabel').textContent='Group'+(F.group.size?': '+[...F.group].join(' + '):'')
@@ -1827,10 +1831,10 @@ function render(){
  // Text under the filters
  const hints=[],elsewhere=q&&!exact&&tab===1&&!briefRows?cv.filter(x=>x.text.includes(q)&&!queue.includes(x)).length:0
  if(exact)hints.push('Exact CVE · All dates and groups'+(lookupMessage?' · '+esc(lookupMessage):''))
- if(extra&&!moreOpen&&!$('more').hidden)hints.push('Filters · '+esc([...['stage','trigger','scope'].filter(id=>$(id).selectedIndex>0).map(id=>$(id).selectedOptions[0].text),...($('older').checked?['Include CVE IDs older than last year']:[])].join(' / ')))
+ if(extra&&!moreOpen&&!$('more').hidden)hints.push('Filters · '+esc(['stage','trigger','scope'].filter(id=>$(id).selectedIndex>0).map(id=>$(id).selectedOptions[0].text).join(' / ')))
  if(tab>=3)hints.push('All dates')
- const older=plain||briefRows||exact||tab===2||$('older').checked||$('period').value==='since'?0:data.items.filter(x=>!x.news&&oldNumber(x)&&arrivedIn(x,cut,until)&&!publishedIn(x,cut,until)&&(tab===0||included(x,'focus'))).length
- if(older)hints.push(older+' with CVE IDs older than last year hidden<button data-older="1">Show</button>')
+ $('olderLabel').hidden=plain||!!exact||tab===2||!!stat||!!alertCve
+ $('olderCount').textContent=$('olderLabel').hidden||briefRows||$('period').value==='since'?'':data.items.filter(x=>!x.news&&oldNumber(x)&&arrivedIn(x,cut,until)&&!alwaysShown(x)&&!signalIn(x,cut,until)&&(tab===0||included(x,'focus'))).length
  if(elsewhere)hints.push(elsewhere+' more outside your watchlist<button data-all="1">Show</button>')
  $('context').innerHTML=hints.join('   •   ')
  // Rows

@@ -26,7 +26,7 @@ Kliknij wpis. Lista przewinie się tak, aby pokazać całe szczegóły. **Why yo
 
 Panel **Exposure assessment** pokazuje ocenę dopasowania i dane Defendera. Tabela zawiera do pięciu wersji, najpierw te w podatnym zakresie. **Show all versions** rozwija resztę. **In range** oznacza zgodność z zakresem wersji. **Outside** oznacza wersję poza zakresem. **Unknown** oznacza brak podstaw do rozstrzygnięcia. Sekcja **Who is exposed** pojawia się tylko przy dostępnych informacjach. Rozwiń **Attack conditions**, aby sprawdzić szczegóły CVSS.
 
-Pod opisem są **Sources** z odnośnikami do NVD, CVE.org i producenta oraz przyciski zgłoszenia, przeczytania i zakładki. W widoku Advanced znajdziesz też **Case** i menu **Actions** z pozycjami **Draft in Outlook**, **Teams preview**, **Check versions** i **EPSS history**. Czas jest lokalny.
+Pod opisem są **Sources** z odnośnikami do NVD, CVE.org i producenta oraz przyciski zgłoszenia, przeczytania, zakładki i **Actions**. **Actions** rozwija **Draft in Outlook**, **Draft for Teams**, **Find in Jira** i **Create Jira ticket** (jeszcze nieaktywne, pojawi się w kolejnej wersji). W widoku Advanced są tam też **Case**, **Check versions** i **EPSS history**. Czas jest lokalny.
 
 ## Pierwsze pięć minut z PULSE
 
@@ -155,13 +155,13 @@ Port PULSE jest dostępny tylko z tego komputera (`127.0.0.1:8765`). Kontener dz
 - **Morning Brief** obok wyszukiwarki podsumowuje zmiany. W poniedziałek obejmuje czas od piątku od 00:00, w pozostałe dni ostatnie 24 godziny lub czas od poprzedniej wizyty.
 - **My threats** pokazuje nieprzeczytane dopasowania w kolejności od najpilniejszych. Jeden wiersz podaje numer CVE, produkt, którego dotyczy, i rodzaj problemu. Dokładny opis zobaczysz po kliknięciu. **Not classified** oznacza, że źródła nie pozwalają ustalić rodzaju problemu. Aby zobaczyć też przeczytane, zmień **Unread** na **All statuses**. Przeczytane są wyszarzone.
 - Kolorowe przyciski nad listą działają jak filtry. Możesz włączyć kilka naraz, np. **P0** i **P1** albo **Direct** i **Possible**. **Clear filters** usuwa wszystkie.
-- **All vulnerabilities** w widoku Advanced pokazuje także CVE spoza watchlisty. Jeśli nie widzisz szukanego CVE, rozszerz okres, sprawdź status przeczytania i opcję **More filters → Include CVE IDs older than last year**.
+- **All vulnerabilities** w widoku Advanced pokazuje także CVE spoza watchlisty. Jeśli nie widzisz szukanego CVE, rozszerz okres, sprawdź status przeczytania i przełącznik **Older CVE IDs** nad listą.
 
 Kliknij liczbę w **Morning Brief**, aby zobaczyć wpisy z tego podsumowania, również przeczytane. **All** pokazuje cały brief na jednej liście: najpierw CVE od najpilniejszych, potem newsy. Kliknij ten sam przycisk ponownie lub wybierz **← Back**, aby wrócić. **✓ Done** chowa brief do 6:00 następnego dnia. Nowy brief obejmie tylko to, co przyszło później. **Done** nie oznacza CVE jako przeczytanych.
 
 ### Okres
 
-Obok nagłówka wybierz ostatnią godzinę, 2, 8 lub 24 godziny, 3 lub 7 dni albo **Custom range** z datą i godziną. Lista obejmuje CVE opublikowane w tym czasie oraz takie, które w tym czasie dotarły do PULSE, jeśli od publikacji minęło najwyżej 7 dni. Starsze CVE wraca po nowym sygnale ataków. Katalogi KEV podają sam dzień, więc taki wpis widać przez cały dzień także w krótkich okresach. CVE z numerem starszym niż zeszłoroczny są domyślnie ukryte, z wyjątkiem P0 i P1 dla Twoich produktów. Lista podaje ich liczbę i przycisk **Show**. **Since my last visit** pokazuje wpisy nowe i zmienione od poprzedniej wizyty. Wizyta kończy się po 30 minutach bez otwartego PULSE.
+Obok nagłówka wybierz ostatnią godzinę, 2, 8 lub 24 godziny, 3 lub 7 dni albo **Custom range** z datą i godziną. Lista obejmuje CVE opublikowane w tym czasie oraz takie, które w tym czasie dotarły do PULSE, jeśli od publikacji minęło najwyżej 7 dni. Starsze CVE wraca po nowym sygnale ataków. Katalogi KEV podają sam dzień, więc taki wpis widać przez cały dzień także w krótkich okresach. CVE z numerem starszym niż zeszłoroczny są domyślnie ukryte, z wyjątkiem P0 i P1 dla Twoich produktów. Pokazuje je przełącznik **Older CVE IDs** nad listą, w obu widokach. Liczba obok mówi, ilu wpisów dotyczy. **Since my last visit** pokazuje wpisy nowe i zmienione od poprzedniej wizyty. Wizyta kończy się po 30 minutach bez otwartego PULSE.
 
 Okresy krótsze niż doba i **Custom range** nie są zapamiętywane, aby następnego dnia lista nie była niepełna.
 
@@ -322,7 +322,7 @@ Kliknij **Save & enable alerts** lub **Save preferences**. Nowe reguły dotyczą
 - **Find in Jira** otwiera w przeglądarce wyszukiwanie numeru CVE. Za pierwszym razem podaj adres Jira. Token nie jest potrzebny, a PULSE nie tworzy zgłoszeń.
 - **Mark read** usuwa wpis z kolejki. **Undo** cofa oznaczenie, także po **Mark shown as read**, które obejmuje bieżącą stronę. Później wybierz status **Read**, otwórz wpis i kliknij **Mark unread**. Wpis wraca jako nieprzeczytany tylko po istotnej zmianie: nowej ocenie CVSS, nowej poprawce, wpisie do KEV, potwierdzeniu wykorzystania lub pojawieniu się exploita. Sama zmiana opisu go nie przywraca. Oznaczenie wpisu jako przeczytanego nie zamyka sprawy.
 - **Bookmark** zapisuje CVE lub artykuł w **Bookmarks**. W **Case** ustawisz status i dodasz lokalną notatkę. W sekcji **Lead time** zobaczysz, kiedy PULSE pierwszy raz zobaczył CVE. Możesz tam też dopisać, kiedy to samo CVE dotarło z Defendera, SOCRadar lub CERT Polska.
-- **Draft in Outlook** otwiera polski szkic bez adresatów w domyślnej aplikacji pocztowej. **Teams preview** pokazuje to samo podsumowanie do skopiowania. Jeśli skonfigurowano kanał Teams (zob. [Konfiguracja](#konfiguracja)), pojawi się też przycisk wysyłki na kanał. Przed przekazaniem wiadomości sprawdź opis, wersje i link do źródła.
+- **Draft in Outlook** otwiera polski szkic bez adresatów w domyślnej aplikacji pocztowej. **Draft for Teams** pokazuje to samo podsumowanie do skopiowania. Jeśli skonfigurowano kanał Teams (zob. [Konfiguracja](#konfiguracja)), pojawi się też przycisk wysyłki na kanał. Przed przekazaniem wiadomości sprawdź opis, wersje i link do źródła.
 
 ## News
 
@@ -448,7 +448,7 @@ Nie wpisuj poufnych danych w notatkach. Katalog produktów, baza i raporty są p
 - **Docker: błąd przy budowie obrazu („toomanyrequests” lub brak połączenia).** Docker Hub ogranicza pobieranie albo blokuje je proxy. Spróbuj później albo użyj firmowego lustra przez `PYTHON_IMAGE`, zob. [Docker w WSL](#działanie-w-tle-docker-w-wsl).
 - **Docker: PULSE nie otwiera się w przeglądarce po restarcie komputera.** WSL nie startuje sam: otwórz Ubuntu z menu Start. Jeśli PULSE znika po zamknięciu okna Ubuntu, sprawdź plik `.wslconfig`.
 - **Docker: brak banerów.** Karta PULSE musi być otwarta. W **Windows alerts** sprawdź, czy powiadomienia są dozwolone. Jeśli są zablokowane, kliknij ikonę kłódki obok adresu i zezwól na powiadomienia. Sprawdź też, czy Windows nie wycisza powiadomień przeglądarki (Ustawienia → System → Powiadomienia, tryb **Nie przeszkadzać**).
-- **Szukane CVE nie jest widoczne.** W **All vulnerabilities** rozszerz okres, ustaw status na wszystkie i zaznacz **Include CVE IDs older than last year**.
+- **Szukane CVE nie jest widoczne.** W **All vulnerabilities** rozszerz okres, ustaw status na wszystkie i zaznacz **Older CVE IDs**.
 
 ## Znane ograniczenia
 
