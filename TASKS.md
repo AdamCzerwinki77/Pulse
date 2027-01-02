@@ -61,6 +61,7 @@ Sprawdzenia dotyczą przygotowania repozytorium. Nie wykonywano pełnego scenari
 - D4, K5. Koordynator. Użytkownik potwierdził, że po 2.22 alerty się nie powtarzają. Zgłosił, że **Open PULSE** nadal otwiera nową kartę mimo otwartej.
 - Przypuszczenie, niepotwierdzone: w Windows zasłonięta lub zminimalizowana karta jest dla przeglądarki ukryta, więc rozpoznanie po widoczności zawodzi.
 - Kryteria: kliknięcie banera wyciąga okno z PULSE i pokazuje w nim alert. Bez takiego okna lub przy niezapisanych zmianach otwiera się nowa karta.
+- Na prośbę użytkownika: News w Basic bez przycisków źródeł. Kolejność bez zmian: polskie serwisy, potem najnowsze.
 
 ### P-012 · PULSE 2.22, powtarzane alerty
 

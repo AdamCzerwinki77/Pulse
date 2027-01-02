@@ -8,6 +8,7 @@
 ## Co nowego w 2.23
 
 - **Alert w otwartym oknie.** Kliknięcie powiadomienia wyciąga na wierzch okno przeglądarki z PULSE, także zasłonięte lub zminimalizowane, i pokazuje w nim alert.
+- **Prostsze News w Basic.** Został wybór okresu i statusu, a przyciski źródeł są w **Advanced**. Polskie serwisy nadal są na górze.
 
 ## Co nowego w 2.22
 
@@ -348,7 +349,7 @@ Kliknij **Save & enable alerts** lub **Save preferences**. Nowe reguły dotyczą
 
 ## News
 
-Tu znajdziesz informacje o incydentach, wyciekach i phishingu, także bez numeru CVE. Najwyżej trafiają artykuły Sekuraka, CERT Polska i Niebezpiecznika, a następnie pozostałe źródła. W każdej grupie najnowsze wpisy są na górze. Kliknij artykuł, aby zobaczyć streszczenie i odnośnik. Przyciski nad listą filtrują źródła, możesz wybrać kilka. W widoku Advanced wybierzesz też temat.
+Tu znajdziesz informacje o incydentach, wyciekach i phishingu, także bez numeru CVE. Najwyżej trafiają artykuły Sekuraka, CERT Polska i Niebezpiecznika, a następnie pozostałe źródła. W każdej grupie najnowsze wpisy są na górze. Kliknij artykuł, aby zobaczyć streszczenie i odnośnik. W widoku Advanced przyciski nad listą filtrują źródła, możesz wybrać kilka. Wybierzesz tam też temat.
 
 **Mark all as read** w **All vulnerabilities** dotyczy tylko CVE. Newsy mają oddzielny status przeczytania.
 

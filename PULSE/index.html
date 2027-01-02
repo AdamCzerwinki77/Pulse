@@ -2055,7 +2055,7 @@ function render(){
  }
  if(exact)rows=data.items.filter(x=>x.id===exact&&!x.news)
  exactSearch(exact,rows.some(x=>!x.zimbraFix||'CVE List' in x.links||'NVD' in x.links))
- $('chips').hidden=!!exact||!!alertCve
+ $('chips').hidden=!!exact||!!alertCve||(tab===2&&!adv)
  // Mentions are a section of their own. Folded by default, always with its count.
  const separate=folded&&!alertCve&&!exact,mentions=separate?rows.filter(mentioned):[]
  foldedMentions=separate&&!menOpen?mentions.length:0
