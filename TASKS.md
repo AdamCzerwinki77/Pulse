@@ -62,6 +62,7 @@ Sprawdzenia dotyczą przygotowania repozytorium. Nie wykonywano pełnego scenari
 - Przypuszczenie, niepotwierdzone: w Windows zasłonięta lub zminimalizowana karta jest dla przeglądarki ukryta, więc rozpoznanie po widoczności zawodzi.
 - Kryteria: kliknięcie banera wyciąga okno z PULSE i pokazuje w nim alert. Bez takiego okna lub przy niezapisanych zmianach otwiera się nowa karta.
 - Na prośbę użytkownika: News w Basic bez przycisków źródeł. Kolejność bez zmian: polskie serwisy, potem najnowsze.
+- Dowód: testy Windows w GitHub Actions dla d8826d1, w tym `tests/open_tab_windows.py`: prawdziwy Edge i kliknięcie w baner przy oknie zminimalizowanym, zasłoniętym i z inną kartą na wierzchu. Na Linuksie 70 testów Python, 159 sprawdzeń widoku, `edge219.py`, aktualizacja 2.22 → 2.23 i powrót. Zmiana bez niezależnej recenzji.
 
 ### P-012 · PULSE 2.22, powtarzane alerty
 
