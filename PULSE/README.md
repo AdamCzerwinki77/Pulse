@@ -177,7 +177,7 @@ Wpisz lub wklej pełny identyfikator, np. CVE-2026-137834. Wielkość liter jest
 
 Kliknij wiersz CVE. **Direct** wskazuje zgodność pola produktu lub identyfikatora CPE z katalogiem. **Possible** obejmuje m.in. dopasowania przy niepełnych danych produktu i własne słowa kluczowe. **Mentioned** oznacza, że w tytule lub opisie znaleziono produkt z katalogu, ale rekord wskazuje inny produkt. PULSE pomija wtedy liczenie urządzeń dla samej wzmianki.
 
-Wzmianki mają w **My threats** osobną sekcję **Mentioned only** pod resztą kolejki. Domyślnie jest zwinięta i zawsze pokazuje liczbę wpisów. Kliknij **Show** albo niebieski przycisk **Mentioned** nad listą. Przykład: luka we wtyczce do WordPressa wspomina WordPressa, ale dotyczy tylko wtyczki.
+Wzmianki mają w **My threats** osobną sekcję **Mentioned only** pod resztą kolejki. Domyślnie jest zwinięta i zawsze pokazuje liczbę wpisów. Kliknij **Show** albo niebieski przycisk **Mentioned** nad listą. Przykład: luka we wtyczce do WordPressa wspomina WordPressa, ale dotyczy tylko wtyczki. Podobnie wtyczka innego autora z nazwą Twojego produktu, np. „Simple Grafana Panel”, jest wzmianką, a nie dopasowaniem **Direct**.
 
 W **Settings → Watchlist → Mentioned only** zaznacz **Hide in My threats**, aby ukryć tę sekcję. Niezależnie działa **Mute alerts**, domyślnie włączone również dla zakładek. Po odznaczeniu obowiązują zwykłe progi alertów. Kliknij **Save watchlist**. Obie opcje dotyczą Twojego profilu. W **All vulnerabilities** nadal znajdziesz te CVE.
 
@@ -297,7 +297,17 @@ W powiadomieniu o pojedynczej podatności kliknij **Open PULSE**, aby od razu ot
 
 Gdy baner zniknie, naciśnij **Win + N** w Windows 11. W Centrum powiadomień znajdziesz wpisy **PULSE Security Desk** z krótkim opisem i odnośnikiem do CVE. Aby otworzyć szczegóły, pozostaw uruchomiony serwer PULSE. Windows może usuwać starsze wpisy. Jeśli widzisz tylko baner, sprawdź ustawienia powiadomień Windows dla PULSE. Zapis korzysta z lokalnego Windows PowerShell i rejestruje nazwę aplikacji w profilu użytkownika.
 
-Banery uwzględniają bezpośrednie dopasowania, aktualizacje zakładek i opcjonalnie wzmianki. Wyciszenie wzmianek obejmuje też zakładki. Domyślne **Urgent only** obejmuje KEV (CISA i VulnCheck), wykorzystanie potwierdzone przez producenta, publiczny exploit (Metasploit, nuclei, GitHub PoC zgłoszony przez cve.now), CVSS ≥ 9 lub EPSS ≥ 50%. Kilka zmian może trafić do jednego banera. Nagłówek banera podaje powód, np. **CISA KEV**, **EXPLOITED · VENDOR**, **VULNCHECK KEV** lub **PUBLIC EXPLOIT**.
+### O jakich podatnościach powiadamiać?
+
+W **Settings → Windows alerts** ustawisz próg na trzech poziomach:
+
+1. **All software**: ogólny próg, np. **P0 + P1** (domyślny) albo **CVSS ≥ 7**.
+2. **Groups**: osobny próg dla grupy, np. **P0 only** dla Desktop albo **Off**.
+3. **Software**: wyszukaj program i ustaw mu własny próg. Na liście widać programy, które już go mają.
+
+Reguła programu ma pierwszeństwo przed grupą, a grupa przed **All software**. Gdy program należy do kilku grup z regułami, liczy się ostatnio zmieniona. Zaznacz **Also when my software is only mentioned**, jeśli chcesz alertów także o wzmiankach. Kliknij **Save preferences**. Nowe progi dotyczą kolejnych zmian, a nie wpisów, które już są w PULSE. O zmianach w zakładkach PULSE powiadamia niezależnie od progu, chyba że program ma **Off**. **Off** dla grupy lub programu wycisza też pilne newsy o nim. **All software → Off** dotyczy tylko CVE. Te same progi grup i programów widać w **Watchlist** w kolumnie **Windows banners**.
+
+Banery uwzględniają bezpośrednie dopasowania, aktualizacje zakładek i opcjonalnie wzmianki. Wyciszenie wzmianek obejmuje też zakładki. Domyślne **P0 + P1** (w Watchlist: **Urgent only**) obejmuje KEV (CISA i VulnCheck), wykorzystanie potwierdzone przez producenta, publiczny exploit (Metasploit, nuclei, GitHub PoC zgłoszony przez cve.now), CVSS ≥ 9 lub EPSS ≥ 50%. Kilka zmian może trafić do jednego banera. Nagłówek banera podaje powód, np. **CISA KEV**, **EXPLOITED · VENDOR**, **VULNCHECK KEV** lub **PUBLIC EXPLOIT**.
 
 ### Powiadomienia na telefon (ntfy)
 

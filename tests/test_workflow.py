@@ -1,7 +1,9 @@
+from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
 import sys
+import tempfile
 import unittest
 
 sys.dont_write_bytecode = True
@@ -59,6 +61,49 @@ class ReportedCases(unittest.TestCase):
                 workflow.edit(self.c, dict(id=KEY, reported=bad))
             self.c.rollback()
         self.assertFalse(self.c.execute('SELECT 1 FROM cases').fetchone())
+
+
+class AlertPreferences(unittest.TestCase):
+    PROFILE = 'a' * 36
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / 'test.sqlite'
+        with closing(self.db()) as c:
+            c.executescript('CREATE TABLE items(src,id,payload); CREATE TABLE epss(id,probability); CREATE TABLE status(src,stamp)')
+            workflow.install(c)
+            c.commit()
+        self.items, self.sent = [], []
+
+    def db(self):
+        return sqlite3.connect(self.path)
+
+    def cycle(self, **body):
+        def deliver(db, payload, desktop):
+            self.sent.append(payload)
+        snapshot = lambda: {'items': [dict(x) for x in self.items]}  # noqa: E731
+        return workflow.alert_cycle(self.db, snapshot, dict(profile=self.PROFILE, **body), deliver)
+
+    def add(self, number, product, score):
+        self.items.append(dict(id=f'CVE-2027-{number}', product=product, title=product + ' flaw', desc='A flaw.', score=score, rev='1',
+                               date='2027-01-01T00:00:00Z', links={}, src=[]))
+
+    def test_new_thresholds_keep_pending_alerts_and_stay_quiet_about_old_entries(self):
+        self.cycle(enabled=True, watchlist={})
+        self.add(10001, 'Redis', 5)
+        self.cycle(check=True)
+        self.assertEqual(self.sent, [])
+        self.add(10002, 'Grafana', 9.9)  # waits for the next check
+        rules = {'$default': {'banner': 'all'}}
+        self.cycle(enabled=True, saveNews=True, watchlist={'rules': rules})
+        self.cycle(check=True)
+        self.assertEqual(len(self.sent), 1)
+        self.assertIn('10002', json.dumps(self.sent))
+        self.assertNotIn('10001', json.dumps(self.sent))
+        self.add(10003, 'Redis', 5)
+        self.cycle(check=True)
+        self.assertEqual(len(self.sent), 2)
 
 
 if __name__ == '__main__':

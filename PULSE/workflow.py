@@ -178,9 +178,11 @@ def alert_cycle(db,snapshot,body,deliver=notify.deliver):
     watch_key='watchlist:'+profile
     settings=None if body.get('check') else {'enabled':bool(body['enabled']),'news':bool(body.get('news',True))}
     with lock, db() as c:
+        earlier=None
         if isinstance(body.get('watchlist'),dict):
             saved=body['watchlist']
             if len(json.dumps(saved))>1500000: raise ValueError('Watchlist too large')
+            earlier=matcher.Watchlist(read(c,'preferences',watch_key,None))
             put(c,watch_key,{'rules':saved.get('rules') or {},'muted':saved.get('muted') or []})
         watch=matcher.Watchlist(read(c,'preferences',watch_key,None))
         previous=read(c,'preferences',config_key,{'enabled':True})
@@ -198,7 +200,7 @@ def alert_cycle(db,snapshot,body,deliver=notify.deliver):
         # silently instead of announcing every tracked CVE as updated.
         first=old.get(FORMAT_KEY)!=FORMAT
         current={FORMAT_KEY:FORMAT}
-        changed=[]
+        changed,fresh=[],set()
         for x in snapshot()['items']:
             key=x['id']
             if x.get('news'):
@@ -215,15 +217,19 @@ def alert_cycle(db,snapshot,body,deliver=notify.deliver):
             pin=x.get('work',{}).get('pinned',False)
             if (pin and blocked) or not (pin or direct): continue
             current[key]=[x['rev'],hot,x.get('epss'),direct]
+            if body.get('saveNews') and earlier:
+                was,held,_=matcher.classify(x,earlier)
+                if not was and not (pin and not held): fresh.add(key)
             prev=old.get(key)
             if prev==['news']: prev=None
             if (direct and (not prev or not prev[3])) or (prev and (prev[:2]!=current[key][:2] or
                   (prev[2] is not None and x.get('epss') is not None and x['epss']-prev[2]>=.09999999))):
                 changed.append(x)
         if settings is not None and previous.get('enabled') and body.get('saveNews') and not first:
-            # Saving news filters must not acknowledge pending CVE changes.
-            current={k:v for k,v in current.items() if v==['news']}
-            current.update({k:v for k,v in old.items() if v!=['news']})
+            # Saving alert preferences must not acknowledge pending CVE changes. Entries
+            # that only the new rules cover start from now and are not announced.
+            current={**{k:v for k,v in old.items() if v!=['news']},
+                     **{k:v for k,v in current.items() if v==['news'] or k in fresh}}
         if changed and settings is None and not first:
             # The private queue uses its own SQLite connection.
             if deliver is notify.enqueue:c.commit()

@@ -64,6 +64,27 @@ def match(x, disabled=(), include_muted=True):
     return found
 
 
+# A plugin or theme for WordPress, as Patchstack, Wordfence, WPScan and VulDB describe it.
+ADDON_TITLE = re.compile(r'^WordPress .+\b(?:plugin|theme)\b', re.I)
+ADDON_TEXT = re.compile(r'^.{1,160}?\b(?:WordPress (?:plugin|theme)|(?:plugin|theme)s?\b.{0,40}\b(?:on|for) WordPress)\b', re.I)
+
+
+ADDON_NAME = re.compile(r'^(?:WordPress|The) (.{1,120}?) (?:WordPress )?(?:plugin|theme)\b', re.I)
+
+
+def product_match(x):
+    """Catalog names in the affected product. "Someone's Grafana plugin" is not Grafana:
+    for WordPress add-ons the whole name has to match, with or without the vendor."""
+    found = match({'product': x['product']}) if x.get('product') else []
+    title, desc = str(x.get('title') or ''), str(x.get('desc') or '')
+    if not found or not (ADDON_TITLE.search(title) or ADDON_TEXT.search(title) or ADDON_TEXT.search(desc)):
+        return found
+    parts = [normalize(p) for p in x['product'].split(', ')]
+    named = [normalize(m[1]) for m in map(ADDON_NAME.search, (title, desc)) if m]
+    exact = {patterns.get(v) for v in [*parts, *(p.partition(' ')[2] for p in parts), *named]}
+    return [n for n in found if n in exact]
+
+
 def cpe_product(c):
     parts = str(c.get('criteria', '')).split(':')
     if len(parts) < 5: return None
@@ -73,6 +94,8 @@ def cpe_product(c):
     if vendor == 'microsoft' and re.match(r'windows_server(?:_|$)', product): return 'Windows Server'
     exact = next((n for n, v in cpe_names.items() if v == vendor + ':' + product), None)
     if exact: return exact
+    if len(parts) > 10 and parts[10] == 'wordpress' and product_key(vendor) != product_key(product):
+        return None  # an add-on named after the product
     name = product_index.get(product_key(product)) or product_index.get(product_key(vendor + ' ' + product))
     return name if name and name not in ambiguous and name not in cpe_names else None
 
@@ -91,14 +114,16 @@ class Watchlist:
         mentions = rules.get('$mentions')
         self.mute_mentions = not isinstance(mentions, dict) or mentions.get('mute') is not False
         self.groups = {k: groups.get(k) if isinstance(groups.get(k), dict) else {} for k in ('mine', 'banner')}
+        default = rules.get('$default') if isinstance(rules.get('$default'), dict) else {}
+        self.default = default.get('banner', 'urgent')
         self.rules = {k: v for k, v in rules.items() if k != '$groups' and isinstance(v, dict)}
         self.disabled = {n for n in saved.get('muted') or [] if isinstance(n, str)}
 
-    def effective(self, name, key):
+    def effective(self, name, key, default=None):
         value = self.rules.get(name, {}).get(key)
         if value is not None: return value
         source = next((g for g in reversed(list(self.groups[key])) if g in catalog.get(name, [])), None)
-        return self.groups[key][source] if source else ('all' if key == 'mine' else 'urgent')
+        return self.groups[key][source] if source else ('all' if key == 'mine' else default or self.default)
 
 
 def gate(rule, x):
@@ -116,7 +141,7 @@ def classify(x, watch):
     """Return (banner, block_pin, direct names) for a CVE, as applyRules() does."""
     mapped = unique(n for n in map(cpe_product, x.get('cpe') or []) if n)
     names = unique(mapped + match(x))
-    direct = unique(mapped + (match({'product': x['product']}) if names and x.get('product') else []))
+    direct = unique(mapped + (product_match(x) if names else []))
     label = (x.get('product') or '').strip().lower()
     known = label not in ('', 'na', 'n/a', 'unknown', 'unspecified', 'none', 'not available', 'not applicable', 'not reported', '-')
     mentioned = bool(names and not direct and known)
@@ -130,7 +155,7 @@ def classify(x, watch):
                  for n in (names if mentioned and not watch.mute_mentions else direct))
     if mentioned and watch.mute_mentions:
         return False, True, direct
-    block = bool(names) and not banner and not any(n not in watch.disabled and watch.effective(n, 'banner') == 'urgent' for n in names)
+    block = bool(names) and not banner and not any(n not in watch.disabled and watch.effective(n, 'banner') != 'off' for n in names)
     return banner, block, direct
 
 
@@ -214,4 +239,4 @@ def news_hit(x, watch, max_age_hours=48, preferences=None):
     elif PL_INCIDENT_SOURCES.intersection(x.get('links', {})) and PL_INCIDENT.search(text):
         return ['Security incident']
     if not NEWS_URGENT.search(text): return []
-    return [n for n in match(x, watch.disabled, include_muted=False) if watch.effective(n, 'banner') != 'off']
+    return [n for n in match(x, watch.disabled, include_muted=False) if watch.effective(n, 'banner', 'urgent') != 'off']  # "All software" is about CVEs only

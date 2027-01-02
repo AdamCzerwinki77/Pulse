@@ -106,6 +106,7 @@ dialog:has(#catalog){width:min(920px,96%)}
 #groupFields>div:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#groupPolicy select{height:36px}
 .mentionChoices{display:flex;gap:8px 20px;flex-wrap:wrap;margin:8px 0}
 .newsToggle,#newsTopics label{display:flex;align-items:center;gap:8px;padding:5px 0}.newsToggle{font-weight:600;margin:12px 0}.newsToggle input,#newsTopics input{min-width:0;width:16px;height:16px;padding:0;accent-color:#58e6bf}
+.alertRow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.alertRow small{display:block;color:var(--muted);font-size:13px}.alertRow .rule{display:flex;gap:6px;flex:none}.alertRow select{width:250px;max-width:52vw;height:34px;padding:0 8px;font-size:14px}.alertRow input{width:70px;height:34px;padding:0 8px;font-size:14px}#alertSearch{width:100%;height:36px;margin:2px 0 4px}#body h4{margin:18px 0 4px;font-size:14px;color:var(--muted);font-weight:600}.mentionLine{display:flex;gap:9px;align-items:center;margin:14px 0}.mentionLine input{flex:none}
 #newsSources,#newsTopics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 20px}#newsSources label{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}#newsSources select{min-width:116px;padding:6px 9px}
 #newsMode,#newsCustom>label input{display:block;width:100%;margin:6px 0 12px}.newsActions{position:sticky;bottom:0;background:#101825;padding:10px 0;border-top:1px solid var(--line);margin-top:12px}.newsActions .row{margin-top:7px}
 .source.deviceRow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px 16px;overflow-wrap:anywhere}
@@ -311,6 +312,16 @@ function match(x){
  }
  return [...found]
 }
+// A plugin or theme for WordPress, as Patchstack, Wordfence, WPScan and VulDB describe it. Same rules as matcher.py.
+const addonTitle=/^WordPress .+\b(?:plugin|theme)\b/i,addonName=/^(?:WordPress|The) (.{1,120}?) (?:WordPress )?(?:plugin|theme)\b/i,addonText=/^.{1,160}?\b(?:WordPress (?:plugin|theme)|(?:plugin|theme)s?\b.{0,40}\b(?:on|for) WordPress)\b/i
+// "Someone's Grafana plugin" is not Grafana: for add-ons the whole name has to match, with or without the vendor.
+function productMatch(x){
+ const found=x.product?match({product:x.product,includeMuted:!x.news}):[],title=x.title||'',desc=x.desc||''
+ if(!found.length||!(addonTitle.test(title)||addonText.test(title)||addonText.test(desc)))return found
+ const named=[title,desc].map(t=>addonName.exec(t)?.[1]).filter(Boolean).map(normalize)
+ const exact=new Set([...x.product.split(', ').map(normalize).flatMap(p=>[p,p.split(' ').slice(1).join(' ')]),...named].map(p=>patterns.get(p)))
+ return found.filter(n=>exact.has(n))
+}
 function readRules(){
  const saved=JSON.parse(store.getItem('pulse.rules')||'{}')
  // Earlier versions stored default values for every row, including untouched ones.
@@ -326,7 +337,7 @@ function readRules(){
 let rules=readRules()
 function inherited(name,key,groups){
  const source=Object.keys(groups[key]).reverse().find(g=>catalog.get(name)?.includes(g))
- return {source,value:source?groups[key][source]:key==='mine'?'all':'urgent'}
+ return {source,value:source?groups[key][source]:key==='mine'?'all':rules.$default?.banner??'urgent'}
 }
 function effective(name,key){
  return rules[name]?.[key]??inherited(name,key,rules.$groups).value
@@ -552,12 +563,13 @@ function productKey(s){return normalize(s).replace(/[\s._-]/g,'')}
 const productIndex=new Map([...patterns].map(([alias,name])=>[productKey(alias),name]))
 for(const [k,v] of Object.entries(window.PULSE_CATALOG.productExtras))productIndex.set(k,v)
 function cpeProduct(c){
- const [vendor,product]=c.criteria.split(':').slice(3,5)
+ const parts=c.criteria.split(':'),[vendor,product]=parts.slice(3,5)
  const mapped=cpeAliases[vendor+':'+product]
  if(mapped)return mapped
  if(vendor==='microsoft'&&/^windows_server(?:_|$)/.test(product))return 'Windows Server'
  const exact=Object.keys(cpeNames).find(n=>cpeNames[n]===vendor+':'+product)
  if(exact)return exact
+ if(parts[10]==='wordpress'&&productKey(vendor)!==productKey(product))return null
  const name=productIndex.get(productKey(product))||productIndex.get(productKey(vendor+' '+product))
  return name&&!ambiguous.has(name)&&!cpeNames[name]?name:null
 }
@@ -907,6 +919,53 @@ $('exitStat').onclick=()=>restoreView(briefView.back)
 function notificationTerms(){
  return [...patterns].filter(([alias,name])=>!disabled.has(name)).map(([alias])=>alias)
 }
+// ---- CVE alerts: a threshold for everything, for a group or for one program. Saved with the watchlist rules. ----
+const alertLevels={off:'Off',p0:'P0 only',urgent:'P0 + P1',all:'All priorities',score:'CVSS ≥'}
+const alertText=v=>typeof v==='number'?'CVSS ≥ '+v:alertLevels[v==='p1'?'urgent':v]
+function alertField(kind,name,value,auto){
+ const numeric=typeof value==='number',now=value==='p1'?'urgent':value
+ return '<div class="alertRow"><span>'+esc(name)+(kind==='software'?'<small>'+esc(catalog.get(name).join(' · '))+'</small>':'')+'</span><div class="rule" data-kind="'+kind+'" data-name="'+esc(name)+'"><select aria-label="Alerts: '+esc(name)+'">'+(auto?'<option value="">'+esc(auto)+'</option>':'')+Object.entries(alertLevels).map(([v,t])=>'<option value="'+v+'"'+(v===(numeric?'score':now)?' selected':'')+'>'+t+'</option>').join('')+'</select><input type="number" aria-label="Minimum CVSS: '+esc(name)+'" min="0" max="10" step=".1" required value="'+(numeric?value:7)+'"'+(numeric?'':' hidden')+'></div></div>'
+}
+function alertControls(){
+ return '<h3>Vulnerabilities</h3><p class="meta">From which priority should PULSE alert you? A rule for a program wins over its group, and a group wins over <b>All software</b>.</p><div id="alertAll"></div><h4>Groups</h4><div id="alertGroups"></div><h4>Software</h4><input id="alertSearch" type="search" placeholder="Find software to set its own rule" aria-label="Find software"><div id="alertSoftware"></div><label class="mentionLine"><input type="checkbox" id="alertMentions"> Also when my software is only mentioned, for example in a plugin for it</label>'
+}
+// Returns a function that gives the edited rules.
+function alertEditor(){
+ const draft=structuredClone(rules),lists={all:$('alertAll'),group:$('alertGroups'),software:$('alertSoftware')}
+ const base=()=>draft.$default?.banner??'urgent',found=new Set()
+ const own=name=>draft[name]?.banner,auto=name=>{const {source,value}=inherited(name,'banner',draft.$groups);return source?'Group · '+alertText(value)+' ('+source+')':'All software · '+alertText(base())}
+ const names=[...catalog.keys()].sort((a,b)=>a.localeCompare(b))
+ for(const n of names)if(own(n)!==undefined)found.add(n)
+ const showGroups=()=>{lists.group.innerHTML=Object.keys(inventories).map(g=>alertField('group',g,draft.$groups.banner[g],'All software · '+alertText(base()))).join('')}
+ const showSoftware=()=>{
+  const q=normalize($('alertSearch').value),hits=names.filter(n=>q?normalize([n,...(aliases[n]||[]),...catalog.get(n)].join(' ')).includes(q):found.has(n))
+  lists.software.innerHTML=hits.slice(0,30).map(n=>disabled.has(n)?'<div class="alertRow"><span>'+esc(n)+'</span><small>Turned off in Watchlist</small></div>':alertField('software',n,own(n),auto(n))).join('')+'<p class="meta">'+(q?hits.length>30?'First 30 of '+hits.length+'. Type more to narrow the list.':hits.length?'':'Nothing found. Software comes from your Watchlist.':hits.length>30?'First 30 of '+hits.length+' programs with their own rule.':hits.length?'':'No program has its own rule yet.')+'</p>'
+ }
+ lists.all.innerHTML=alertField('all','All software',base())
+ $('alertMentions').checked=rules.$mentions?.mute===false
+ showGroups();showSoftware()
+ $('alertSearch').oninput=showSoftware
+ // Only the texts change, so a list that is being clicked stays in place.
+ const refresh=()=>{
+  for(const box of lists.group.querySelectorAll('.rule'))box.firstChild.options[0].text='All software · '+alertText(base())
+  for(const box of lists.software.querySelectorAll('.rule'))box.firstChild.options[0].text=auto(box.dataset.name)
+ }
+ const edit=e=>{
+  const box=e.target.closest('.rule'),[select,num]=box.children,{kind,name}=box.dataset
+  num.hidden=select.value!=='score'
+  if(!num.hidden)num.value=num.value===''?7:Math.min(10,Math.max(0,Math.round(num.value*10)/10))
+  const value=select.value==='score'?num.valueAsNumber:select.value
+  if(kind==='all'){draft.$default={banner:value};refresh()}
+  else if(kind==='group'){delete draft.$groups.banner[name];if(value!=='')draft.$groups.banner[name]=value;refresh()}
+  else{(draft[name]??={}).banner=value;if(value==='')delete draft[name].banner;else found.add(name)}
+ }
+ for(const list of Object.values(lists))list.onchange=edit
+ return ()=>{
+  const mute=!$('alertMentions').checked
+  if(mute!==(rules.$mentions?.mute!==false))draft.$mentions={...draft.$mentions,mute}
+  return draft
+ }
+}
 function newsControls(options){
  const prefs=options.preferences||{mode:'default',sources:{},topics:['Data breach','Security incident'],keywords:'',exclude:''}
  const inputs=options.sources.map(source=>{
@@ -941,8 +1000,9 @@ $('alerts').onclick=async()=>{
  if(!loading.isConnected||!$('dialog').open)return
  const a={...data.alerts,enabled:options.enabled}
  modal(account?'Private alerts':'Windows alerts',
- '<p class="meta">'+(account?'Alerts appear inside this signed-in tab only.':'CVE alerts follow your watchlist rules. Keep the PULSE server running.')+'</p>'+
- newsControls(options)+'<div class="newsActions"><small id="alertState" role="status">'+esc(a.error||(a.enabled?'Enabled':'Off'))+'</small><div class="row"><button id="enable" class="primary">'+(a.enabled?'Save preferences':'Save & enable alerts')+'</button><button id="testAlert">'+(account?'Test alert':'Test banner')+'</button><button id="disable">Turn off all alerts</button></div></div>')
+ '<p class="meta">'+(account?'Alerts appear inside this signed-in tab only.':'Keep the PULSE window running. Alerts also come when the browser is closed.')+'</p>'+
+ alertControls()+'<h3>News</h3>'+newsControls(options)+'<div class="newsActions"><small id="alertState" role="status">'+esc(a.error||(a.enabled?'Enabled':'Off'))+'</small><div class="row"><button id="enable" class="primary">'+(a.enabled?'Save preferences':'Save & enable alerts')+'</button><button id="testAlert">'+(account?'Test alert':'Test banner')+'</button><button id="disable">Turn off all alerts</button></div></div>')
+ const readAlerts=alertEditor()
  function showNews(){
   $('newsOptions').hidden=!$('newsAlerts').checked
   $('newsCustom').hidden=$('newsMode').value!=='custom'
@@ -964,13 +1024,17 @@ $('alerts').onclick=async()=>{
     state.textContent='Select a category or enter a keyword for filtered sources.';return
    }
   }
+  const next=enabled?readAlerts():null
+  const changed=enabled&&JSON.stringify(next)!==JSON.stringify(rules),before=rules
   state.textContent='Saving…'
   const buttons=actions.map($)
   buttons.forEach(b=>b.disabled=true)
   try{
    if(account&&id!=='disable')await pollNotifications()
    if(browserAlerts()&&id!=='disable'){if(Notification.permission==='default')await Notification.requestPermission();browserNote();await pollNotifications()}
-   const value=await post('/alerts',test?{test:true}:alertRequest({enabled,news,newsPreferences:prefs,saveNews:true}))
+   if(changed)rules=next
+   const value=await post('/alerts',test?{test:true}:alertRequest({enabled,news,newsPreferences:prefs,saveNews:true})).catch(e=>{rules=before;throw e})
+   if(changed){store.setItem('pulse.rules',JSON.stringify(rules));prepare();render()}
    if(test){
     if(value.queued)setTimeout(pollNotifications,300)
     state.textContent=value.queued?'Test alert queued.':'Banner displayed above the taskbar.'
@@ -1388,7 +1452,7 @@ function applyRules(x,names,direct,personal){
  const r=effective(n,'banner')
  return !disabled.has(n)&&(r==='urgent'?urgent:gate(r,x))
  })
- x.blockPin=(mentionedOnly&&mute)||!!names.length&&!x.banner&&!names.some(n=>!disabled.has(n)&&effective(n,'banner')==='urgent')
+ x.blockPin=(mentionedOnly&&mute)||!!names.length&&!x.banner&&!names.some(n=>!disabled.has(n)&&effective(n,'banner')!=='off')
  x.muted=names.length>0&&!mine.length
  if(mentionedOnly)x.matchType='Mentioned only'
  if(mine.length===names.length)return
@@ -1407,7 +1471,7 @@ function prepare(){
  x.groups=[...new Set(names.flatMap(n=>catalog.get(n)))]
  if(personal.length)x.groups.push('Personal')
  x.hit=[...new Set([...names,...personal])]
- const direct=[...new Set([...mapped,...(names.length&&x.product?match({product:x.product,includeMuted:!x.news}):[])])]
+ const direct=[...new Set([...mapped,...(names.length?productMatch(x):[])])]
  x.matchType=direct.length?'Direct':names.length||personal.some(t=>!vendorNames.has(t.toLowerCase()))?'Possible':personal.length?'Vendor only':''
  if(direct.length)x.hit=[...new Set([...direct,...x.hit])]
  x.text+=' '+x.hit.join(' ').toLowerCase()
@@ -2027,7 +2091,7 @@ $('edit').onclick=()=>{
  $('apply').onclick=()=>{
  const groups=collectGroups()
  if(!groups)return
- const next={$groups:groups,$mentions:{hide:$('hideMentions').checked,mute:$('muteMentions').checked}}
+ const next={$groups:groups,...(rules.$default&&{$default:rules.$default}),$mentions:{hide:$('hideMentions').checked,mute:$('muteMentions').checked}}
  for(const row of $('catalog').children){
  const name=row.querySelector('.build').dataset.name
  next[name]={}
